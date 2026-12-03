@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-12-03T10:02:23.874Z",
+  "model": "qwen2.5:1.5b",
+  "sourceReport": "2026-12-03T10:00:19.957Z",
+  "status": "NO_USABLE_SOURCE",
+  "trace": [],
+  "evidence": [],
+  "decision": "ABSTAIN"
+}

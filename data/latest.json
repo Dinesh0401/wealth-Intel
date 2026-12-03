@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-12-03T10:00:19.957Z",
+  "purpose": "Public company headline research; no investment recommendations",
+  "source": "GDELT DOC 2.0",
+  "dataStatus": "PARTIAL_OR_UNAVAILABLE",
+  "evidenceGate": "ABSTAIN — headlines are leads, not verified facts or return forecasts",
+  "companies": [
+    {
+      "company": "Reliance Industries",
+      "status": "SOURCE_UNAVAILABLE",
+      "articles": [],
+      "errors": [
+        "Provider request failed"
+      ],
+      "agents": {
+        "discovery": {
+          "catalystLinks": []
+        },
+        "risk": {
+          "riskLinks": []
+        },
+        "financial": {
+          "outlookLinks": []
+        },
+        "evidence": {
+          "officialFilingVerified": false,
+          "valuationVerified": false,
+          "decision": "ABSTAIN",
+          "missing": [
+            "Verified company identity and official filing",
+            "Current valuation and audited financial metrics",
+            "Independent counter-thesis and prospective evaluation"
+          ]
+        }
+      }
+    },
+    {
+      "company": "Tata Consultancy Services",
+      "status": "SOURCE_UNAVAILABLE",
+      "articles": [],
+      "errors": [
+        "Provider request failed"
+      ],
+      "agents": {
+        "discovery": {
+          "catalystLinks": []
+        },
+        "risk": {
+          "riskLinks": []
+        },
+        "financial": {
+          "outlookLinks": []
+        },
+        "evidence": {
+          "officialFilingVerified": false,
+          "valuationVerified": false,
+          "decision": "ABSTAIN",
+          "missing": [
+            "Verified company identity and official filing",
+            "Current valuation and audited financial metrics",
+            "Independent counter-thesis and prospective evaluation"
+          ]
+        }
+      }
+    },
+    {
+      "company": "Infosys",
+      "status": "SOURCE_UNAVAILABLE",
+      "articles": [],
+      "errors": [
+        "Provider request failed"
+      ],
+      "agents": {
+        "discovery": {
+          "catalystLinks": []
+        },
+        "risk": {
+          "riskLinks": []
+        },
+        "financial": {
+          "outlookLinks": []
+        },
+        "evidence": {
+          "officialFilingVerified": false,
+          "valuationVerified": false,
+          "decision": "ABSTAIN",
+          "missing": [
+            "Verified company identity and official filing",
+            "Current valuation and audited financial metrics",
+            "Independent counter-thesis and prospective evaluation"
+          ]
+        }
+      }
+    },
+    {
+      "company": "State Bank of India",
+      "status": "SOURCE_UNAVAILABLE",
+      "articles": [],
+      "errors": [
+        "Provider request failed"
+      ],
+      "agents": {
+        "discovery": {
+          "catalystLinks": []
+        },
+        "risk": {
+          "riskLinks": []
+        },
+        "financial": {
+          "outlookLinks": []
+        },
+        "evidence": {
+          "officialFilingVerified": false,
+          "valuationVerified": false,
+          "decision": "ABSTAIN",
+          "missing": [
+            "Verified company identity and official filing",
+            "Current valuation and audited financial metrics",
+            "Independent counter-thesis and prospective evaluation"
+          ]
+        }
+      }
+    },
+    {
+      "company": "HDFC Bank",
+      "status": "SOURCE_UNAVAILABLE",
+      "articles": [],
+      "errors": [
+        "Provider request failed"
+      ],
+      "agents": {
+        "discovery": {
+          "catalystLinks": []
+        },
+        "risk": {
+          "riskLinks": []
+        },
+        "financial": {
+          "outlookLinks": []
+        },
+        "evidence": {
+          "officialFilingVerified": false,
+          "valuationVerified": false,
+          "decision": "ABSTAIN",
+          "missing": [
+            "Verified company identity and official filing",
+            "Current valuation and audited financial metrics",
+            "Independent counter-thesis and prospective evaluation"
+          ]
+        }
+      }
+    }
+  ]
+}
