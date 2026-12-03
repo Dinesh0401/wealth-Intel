@@ -28,10 +28,10 @@ jobs:
           node-version: '22'
       - run: node --test tests/*.test.cjs
   daily:
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'ci: activate autonomous research runner')) && github.ref == 'refs/heads/main'
     needs: tests
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 22
     permissions:
       contents: write
     steps:
@@ -40,11 +40,22 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/daily-research.cjs
+      - name: Start bounded local inference
+        continue-on-error: true
+        run: |
+          docker run -d --name wealth-ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.6.8
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec wealth-ollama ollama pull qwen2.5:1.5b
+      - name: Run autonomous public research agent
+        run: node scripts/research-agent.cjs
       - name: Commit public research only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/latest.json
+          git add -- data/latest.json data/agent-latest.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "data: refresh dated public company research"
           git push origin HEAD:main
