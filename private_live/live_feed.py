@@ -75,7 +75,7 @@ class FeedState:
                         raise ValueError()
                     self.quotes[key] = {"key":key,"name":self.keys[key],"price":price,
                         "previous":previous or None,"change_pct":100*(price/previous-1) if previous else None,
-                        "trade_ms":traded,"packet_ms":packet,"received_ms":now,"kind":kind}
+                        "trade_ms":traded,"packet_ms":packet,"received_ms":now,"kind":kind if old else "initial_feed"}
                 except (ValueError, TypeError, KeyError, OverflowError):
                     self.rejected += 1
 
