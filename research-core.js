@@ -20,10 +20,12 @@ function evidenceSummary(facts,selection){
  const ids=[...new Set(selection)];if(ids.some(i=>!Number.isInteger(i)||i<0||i>=facts.length))throw Error("Invalid selection");
  const rows=ids.map(i=>facts[i]);return {facts:rows,entities:[...new Set(rows.map(x=>x.entity))],periods:[...new Set(rows.map(x=>[x.start,x.end].join(" / ")))],units:[...new Set(rows.map(x=>x.unit))],status:"EXTRACTED_NOT_VERIFIED",warning:"Check company identity, period, units and consolidated/standalone dimensions before using figures."};
 }
+function marketDay(t){if(!Number.isFinite(Date.parse(t)))throw Error("Invalid timestamp");return new Date(Date.parse(t)+19800000).toISOString().slice(0,10);}
 function paperEval(spec,rows,asOf){
  if(!spec||!Array.isArray(rows)||!Number.isFinite(spec.initial)||spec.initial<=0||!Number.isFinite(spec.cost)||spec.cost<0||spec.cost>=1||!["fixed","cash"].includes(spec.strategy)||!Number.isFinite(Date.parse(spec.locked))||!Number.isFinite(Date.parse(asOf))||Date.parse(asOf)<Date.parse(spec.locked))throw Error("Invalid paper experiment");
- const lock=Date.parse(spec.locked),day=spec.locked.slice(0,10);
- const clean=rows.filter(x=>typeof x.date==="string"&&x.date>day&&x.date<=asOf.slice(0,10)&&Number.isFinite(x.nav)&&x.nav>0).sort((a,b)=>a.date.localeCompare(b.date));
+ const day=marketDay(spec.locked),endDay=marketDay(asOf);
+ const validDate=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
+ const clean=rows.filter(x=>validDate(x.date)&&x.date>day&&x.date<=endDay&&Number.isFinite(x.nav)&&x.nav>0).sort((a,b)=>a.date.localeCompare(b.date));
  if(clean.some((x,i)=>i>0&&x.date===clean[i-1].date))throw Error("Duplicate NAV date");
  if(clean.length<2)return {status:"WAITING",observations:clean.length};
  const start=clean[0],end=clean.at(-1),gross=end.nav/start.nav,benchmark=spec.initial*(1-spec.cost)*gross*(1-spec.cost),value=spec.strategy==="fixed"?benchmark:spec.initial;
