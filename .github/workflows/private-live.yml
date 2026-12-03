@@ -1,0 +1,24 @@
+name: Private live feed validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'private_live/**'
+      - '.github/workflows/private-live.yml'
+  pull_request:
+    paths:
+      - 'private_live/**'
+      - '.github/workflows/private-live.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m compileall -q private_live
+      - run: python -m unittest discover -s private_live -p 'test_*.py' -v
