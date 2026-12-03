@@ -13,7 +13,7 @@ class TestFeed(unittest.TestCase):
         self.packet(kind,feeds={self.k:{"ltpc":{"ltp":price,"cp":previous,"ltt":str(int(self.now*1000-age))}}})
     def row(self):return self.s.snapshot()["quotes"][0]
     def test_live(self):
-        self.tick();self.assertEqual(self.row()["status"],"LIVE_TICK");self.assertAlmostEqual(self.row()["change_pct"],25)
+        self.tick();self.assertEqual(self.row()["status"],"INITIAL_SNAPSHOT");self.now+=1;self.tick();self.assertEqual(self.row()["status"],"LIVE_TICK");self.assertAlmostEqual(self.row()["change_pct"],25)
     def test_stale(self):
         self.tick();self.now+=31;self.assertEqual(self.row()["status"],"STALE_LAST_TRADE")
     def test_initial(self):
