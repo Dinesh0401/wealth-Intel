@@ -1,0 +1,34 @@
+# Private live NSE market feed
+
+The public GitHub Pages app is an educational research workspace. This separate, owner-only application uses the Upstox V3 LTPC WebSocket for personal market-data access. It never uploads quotes, credentials, or broker data to GitHub. Do not share this server, expose it to the internet, or use its data for a public educational or paper-trading platform.
+
+## Setup
+
+1. Sign in to your own Upstox account and generate a read-only Analytics Token under Developer Apps → Analytics. Review the current API usage policy first. The token is free according to the current documentation; never paste it into a chat, public repository, browser developer console, or GitHub Actions.
+2. On a trusted computer, clone or update this repository and open a terminal in its root.
+3. Run:
+
+```sh
+python -m pip install -r private_live/requirements.txt
+python -m unittest discover -s private_live -p "test_*.py" -v
+python private_live/app.py
+```
+
+Enter the token at the hidden local prompt. Open http://127.0.0.1:8765 and use the printed username and randomly generated session password. The token stays in process memory only. The server listens only on loopback.
+
+## Phone access
+
+For your own trusted phone, use a private encrypted network such as Tailscale. Sign in on both devices, restrict access to your own devices, and run `tailscale serve 8765` on the computer. Open the private HTTPS address printed by Tailscale on your phone and use the local dashboard credentials. Do not enable Funnel, port forwarding, or public access. Keep the computer and stream running. Check your broker's data terms before using any remote display.
+
+## Interpretation
+
+The feed is read-only. Live ticks are received over WebSocket; the browser refreshes its view every second. Initial snapshots, stale trades, closed sessions, missing market status and connection failures are distinguished. The sample watchlist contains two indices and four stocks. Instrument identifiers and entitlements still need validation against the actual account. There are no order endpoints or trading strategies in this module.
+
+## Verification boundary
+
+Automated tests use fixtures, not actual credentials. A live integration test requires your authorization and an eligible market session. No live feed is claimed before a valid tick arrives.
+
+- [Analytics Token](https://upstox.com/developer/api-documentation/analytics-token/)
+- [V3 market feed](https://upstox.com/developer/api-documentation/v3/get-market-data-feed/)
+- [Usage policy](https://upstox.com/developer/api-documentation/api-usage-policy/)
+- [Private HTTPS access](https://tailscale.com/docs/reference/tailscale-cli/serve)
