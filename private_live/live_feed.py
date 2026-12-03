@@ -1,0 +1,130 @@
+"""Personal, read-only Upstox V3 stream. Never publish the feed."""
+import json
+import math
+import threading
+import time
+
+WATCH = {"NSE_INDEX|Nifty 50": "NIFTY 50", "NSE_INDEX|Nifty Bank": "BANK NIFTY",
+         "NSE_EQ|INE002A01018": "RELIANCE", "NSE_EQ|INE467B01029": "TCS",
+         "NSE_EQ|INE009A01021": "INFY", "NSE_EQ|INE062A01020": "SBIN"}
+
+class FeedState:
+    def __init__(self, keys=WATCH, clock=time.time):
+        self.keys = dict(keys)
+        self.clock = clock
+        self.lock = threading.Lock()
+        self.connected = False
+        self.state = "WAITING_FOR_CONNECTION"
+        self.quotes = {}
+        self.segments = {}
+        self.last_packet = None
+        self.rejected = 0
+
+    def connection(self, state):
+        with self.lock:
+            self.connected = state == "CONNECTED"
+            self.state = state
+            if self.connected:
+                self.last_packet = None
+                self.quotes.clear()
+                self.segments.clear()
+
+    def ingest(self, message):
+        now = int(self.clock() * 1000)
+        try:
+            data = json.loads(message) if isinstance(message, (str, bytes)) else message
+            if not isinstance(data, dict):
+                raise ValueError()
+            kind = data.get("type")
+            if kind not in ("initial_feed", "live_feed", "market_info"):
+                raise ValueError()
+            packet = int(data["currentTs"])
+            if packet <= 0 or packet > now + 5000:
+                raise ValueError()
+        except (ValueError, TypeError, KeyError, OverflowError):
+            with self.lock:
+                self.rejected += 1
+            return
+        with self.lock:
+            if not self.connected:
+                return
+            if self.last_packet is not None and packet < self.last_packet:
+                self.rejected += 1
+                return
+            self.last_packet = packet
+            if kind == "market_info":
+                info = data.get("marketInfo", {})
+                status = info.get("segmentStatus", {}) if isinstance(info, dict) else {}
+                if isinstance(status, dict):
+                    self.segments.update({k:v for k,v in status.items() if k in ("NSE_EQ","NSE_INDEX") and isinstance(v,str)})
+                return
+            feeds = data.get("feeds", {})
+            if not isinstance(feeds, dict):
+                self.rejected += 1
+                return
+            for key, feed in feeds.items():
+                if key not in self.keys:
+                    continue
+                try:
+                    q = feed["ltpc"]
+                    price, previous, traded = float(q["ltp"]), float(q.get("cp", 0)), int(q["ltt"])
+                    if not math.isfinite(price) or price <= 0 or not math.isfinite(previous) or previous < 0 or not 0 < traded <= packet + 5000:
+                        raise ValueError()
+                    old = self.quotes.get(key)
+                    if old and traded < old["trade_ms"]:
+                        raise ValueError()
+                    self.quotes[key] = {"key":key,"name":self.keys[key],"price":price,
+                        "previous":previous or None,"change_pct":100*(price/previous-1) if previous else None,
+                        "trade_ms":traded,"packet_ms":packet,"received_ms":now,"kind":kind}
+                except (ValueError, TypeError, KeyError, OverflowError):
+                    self.rejected += 1
+
+    def snapshot(self):
+        now = int(self.clock()*1000)
+        with self.lock:
+            rows = []
+            for key,name in self.keys.items():
+                row = dict(self.quotes.get(key, {"key":key,"name":name}))
+                segment = key.split("|",1)[0]
+                # Index session may follow NSE_EQ if no separate index status exists.
+                market = self.segments.get(segment, self.segments.get("NSE_EQ") if segment=="NSE_INDEX" else None)
+                row["market_status"] = market or "UNKNOWN"
+                if not self.connected:
+                    status = "DISCONNECTED"
+                elif "trade_ms" not in row:
+                    status = "AWAITING_TICK"
+                elif market and market not in ("NORMAL_OPEN", "OPEN"):
+                    status = "SESSION_NOT_OPEN"
+                elif now-row["trade_ms"]>30000 or now-row["packet_ms"]>30000 or now-row["received_ms"]>30000:
+                    status = "STALE_LAST_TRADE"
+                elif market not in ("NORMAL_OPEN","OPEN"):
+                    status = "SESSION_UNKNOWN"
+                elif row["kind"] != "live_feed":
+                    status = "INITIAL_SNAPSHOT"
+                else:
+                    status = "LIVE_TICK"
+                row["status"]=status
+                rows.append(row)
+            return {"connection":self.state,"source":"Upstox V3 LTPC (personal use)",
+                    "as_of_ms":now,"rejected":self.rejected,"quotes":rows}
+
+def connect(state, token):
+    import upstox_client
+    config=upstox_client.Configuration()
+    config.access_token=token
+    streamer=upstox_client.MarketDataStreamerV3(upstox_client.ApiClient(config))
+    def opened(*_):
+        state.connection("CONNECTED")
+        try:
+            streamer.subscribe(list(state.keys), "ltpc")
+        except Exception:
+            state.connection("SUBSCRIPTION_FAILED")
+    streamer.on("open",opened)
+    streamer.on("message",state.ingest)
+    streamer.on("error",lambda *_:state.connection("FEED_ERROR"))
+    streamer.on("close",lambda *_:state.connection("DISCONNECTED"))
+    streamer.on("reconnecting",lambda *_:state.connection("RECONNECTING"))
+    streamer.on("autoReconnectStopped",lambda *_:state.connection("RECONNECT_STOPPED"))
+    streamer.auto_reconnect(True, 5, 5)
+    streamer.connect()
+    return streamer
