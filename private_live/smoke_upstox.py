@@ -23,6 +23,8 @@ def safe_http_detail(exc):
     """Return fixed diagnostic labels only; never echo a response body."""
     try:
         body = exc.read(16384)
+        if not body:
+            return "DETAIL_UNAVAILABLE"
         try:
             data = json.loads(body)
         except (ValueError, TypeError):
