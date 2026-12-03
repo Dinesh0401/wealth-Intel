@@ -2,7 +2,7 @@ import io
 import json
 import time
 import unittest
-from smoke_upstox import authorized_uri, classify, SafeFailure, KEY, quote_probe
+from smoke_upstox import authorized_uri, classify, SafeFailure, KEY, quote_probe, safe_http_detail
 class Response(io.BytesIO):
     pass
 class Fake:
@@ -42,4 +42,21 @@ class QuoteProbeTests(unittest.TestCase):
         class Forbidden:
             def open(self, req, timeout):
                 raise urllib.error.HTTPError(req.full_url,403,"Forbidden",None,None)
-        self.assertEqual(quote_probe("fake",Forbidden()),"QUOTE_HTTP_403")
+        self.assertEqual(quote_probe("fake",Forbidden()),"QUOTE_HTTP_403 DETAIL_UNAVAILABLE")
+
+class SafeDetailTests(unittest.TestCase):
+    def test_known_api_code_only(self):
+        import urllib.error
+        body=Response(b'{"errors":[{"errorCode":"UDAPI100067","message":"private body"}]}')
+        exc=urllib.error.HTTPError("https://api.upstox.com/",403,"Forbidden",None,body)
+        self.assertEqual(safe_http_detail(exc),"DETAIL_UDAPI100067")
+    def test_unknown_code_is_not_echoed(self):
+        import urllib.error
+        body=Response(b'{"errors":[{"errorCode":"private-secret"}]}')
+        exc=urllib.error.HTTPError("https://api.upstox.com/",403,"Forbidden",None,body)
+        self.assertEqual(safe_http_detail(exc),"DETAIL_JSON_OTHER")
+    def test_cloudflare(self):
+        import urllib.error
+        body=Response(b"<html>Cloudflare Error 1010</html>")
+        exc=urllib.error.HTTPError("https://api.upstox.com/",403,"Forbidden",None,body)
+        self.assertEqual(safe_http_detail(exc),"DETAIL_CLOUDFLARE_1010")
