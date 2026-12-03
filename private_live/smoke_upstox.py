@@ -19,6 +19,33 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 
+def safe_http_detail(exc):
+    """Return fixed diagnostic labels only; never echo a response body."""
+    try:
+        body = exc.read(16384)
+        try:
+            data = json.loads(body)
+        except (ValueError, TypeError):
+            lower = body.lower()
+            if b"cloudflare" in lower:
+                return "DETAIL_CLOUDFLARE_1010" if b"1010" in lower else "DETAIL_CLOUDFLARE"
+            if b"<html" in lower or b"<!doctype html" in lower:
+                return "DETAIL_HTML_BLOCK"
+            return "DETAIL_NON_JSON"
+        known = {"UDAPI100050", "UDAPI100067", "UDAPI100073", "UDAPI100016",
+                 "UDAPI10000", "UDAPI100015", "UDAPI10005", "UDAPI100500"}
+        if isinstance(data, dict):
+            for item in data.get("errors", []) or []:
+                if not isinstance(item, dict):
+                    continue
+                for key in ("errorCode", "error_code", "code"):
+                    code = item.get(key)
+                    if isinstance(code, str) and code in known:
+                        return "DETAIL_" + code
+        return "DETAIL_JSON_OTHER"
+    except Exception:
+        return "DETAIL_UNAVAILABLE"
+
 def authorized_uri(token, opener=None):
     if not token or "\n" in token or "\r" in token:
         raise SafeFailure("SECRET_MISSING_OR_INVALID")
@@ -30,7 +57,7 @@ def authorized_uri(token, opener=None):
         with opener.open(req, timeout=15) as response:
             payload = json.loads(response.read(65536))
     except urllib.error.HTTPError as exc:
-        raise SafeFailure("AUTH_HTTP_" + str(exc.code)) from None
+        raise SafeFailure("AUTH_HTTP_" + str(exc.code) + " " + safe_http_detail(exc)) from None
     except Exception:
         raise SafeFailure("AUTH_NETWORK_OR_RESPONSE_FAILURE") from None
     try:
@@ -80,7 +107,7 @@ def quote_probe(token, opener=None):
                 return "QUOTE_AUTHORIZATION_ACCEPTED"
         return "QUOTE_RESPONSE_INVALID"
     except urllib.error.HTTPError as exc:
-        return "QUOTE_HTTP_" + str(exc.code)
+        return "QUOTE_HTTP_" + str(exc.code) + " " + safe_http_detail(exc)
     except Exception:
         return "QUOTE_NETWORK_OR_RESPONSE_FAILURE"
 
@@ -90,7 +117,7 @@ def run():
         uri = authorized_uri(token)
     except SafeFailure as exc:
         print(str(exc), flush=True)
-        if str(exc) in ("AUTH_HTTP_401", "AUTH_HTTP_403"):
+        if str(exc).split()[0] in ("AUTH_HTTP_401", "AUTH_HTTP_403"):
             print(quote_probe(token), flush=True)
         return 1
     finally:
