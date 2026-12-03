@@ -61,12 +61,37 @@ def classify(packet):
     except (KeyError, ValueError, TypeError, OverflowError):
         return None
 
+def quote_probe(token, opener=None):
+    """A separate read-only endpoint diagnostic; never prints prices or response bodies."""
+    if not token or "\n" in token or "\r" in token:
+        return "QUOTE_SECRET_MISSING"
+    opener = opener or urllib.request.build_opener(
+        NoRedirect(), urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+    url = "https://api.upstox.com/v3/market-quote/ltp?" + urllib.parse.urlencode({"instrument_key": KEY})
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token,
+        "Accept": "application/json"}, method="GET")
+    try:
+        with opener.open(req, timeout=15) as response:
+            payload = json.loads(response.read(65536))
+        if payload.get("status") != "success" or not isinstance(payload.get("data"), dict):
+            return "QUOTE_RESPONSE_INVALID"
+        for item in payload["data"].values():
+            if item.get("instrument_token") == KEY and math.isfinite(float(item["last_price"])) and float(item["last_price"]) > 0:
+                return "QUOTE_AUTHORIZATION_ACCEPTED"
+        return "QUOTE_RESPONSE_INVALID"
+    except urllib.error.HTTPError as exc:
+        return "QUOTE_HTTP_" + str(exc.code)
+    except Exception:
+        return "QUOTE_NETWORK_OR_RESPONSE_FAILURE"
+
 def run():
     token = os.environ.pop("UPSTOX_ANALYTICS_TOKEN", "").strip()
     try:
         uri = authorized_uri(token)
     except SafeFailure as exc:
         print(str(exc), flush=True)
+        if str(exc) in ("AUTH_HTTP_401", "AUTH_HTTP_403"):
+            print(quote_probe(token), flush=True)
         return 1
     finally:
         del token
