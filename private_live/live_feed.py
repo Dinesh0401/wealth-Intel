@@ -109,22 +109,41 @@ class FeedState:
                     "as_of_ms":now,"rejected":self.rejected,"quotes":rows}
 
 def connect(state, token):
-    import upstox_client
-    config=upstox_client.Configuration()
-    config.access_token=token
-    streamer=upstox_client.MarketDataStreamerV3(upstox_client.ApiClient(config))
-    def opened(*_):
-        state.connection("CONNECTED")
+    """Connect to a one-use authorized socket with TLS certificate verification."""
+    import ssl
+    import uuid
+    import websocket
+    from google.protobuf.json_format import MessageToDict
+    from upstox_client.feeder.proto.MarketDataFeedV3_pb2 import FeedResponse
+    from smoke_upstox import authorized_uri, SafeFailure
+    for attempt in range(6):
+        sock = None
         try:
-            streamer.subscribe(list(state.keys), "ltpc")
+            state.connection("CONNECTING" if attempt == 0 else "RECONNECTING")
+            uri = authorized_uri(token)
+            sock = websocket.create_connection(uri, timeout=30, redirect_limit=0,
+                sslopt={"cert_reqs": ssl.CERT_REQUIRED, "check_hostname": True})
+            state.connection("CONNECTED")
+            request = {"guid": str(uuid.uuid4()), "method": "sub",
+                       "data": {"mode": "ltpc", "instrumentKeys": list(state.keys)}}
+            sock.send_binary(json.dumps(request).encode())
+            while True:
+                frame = sock.recv()
+                if not frame:
+                    raise ConnectionError()
+                if isinstance(frame, bytes):
+                    state.ingest(MessageToDict(FeedResponse.FromString(frame)))
+        except SafeFailure as exc:
+            state.connection(str(exc))
+            return
         except Exception:
-            state.connection("SUBSCRIPTION_FAILED")
-    streamer.on("open",opened)
-    streamer.on("message",state.ingest)
-    streamer.on("error",lambda *_:state.connection("FEED_ERROR"))
-    streamer.on("close",lambda *_:state.connection("DISCONNECTED"))
-    streamer.on("reconnecting",lambda *_:state.connection("RECONNECTING"))
-    streamer.on("autoReconnectStopped",lambda *_:state.connection("RECONNECT_STOPPED"))
-    streamer.auto_reconnect(True, 5, 5)
-    streamer.connect()
-    return streamer
+            state.connection("FEED_ERROR")
+        finally:
+            if sock is not None:
+                try:
+                    sock.close()
+                except Exception:
+                    pass
+        if attempt < 5:
+            time.sleep(5)
+    state.connection("RECONNECT_STOPPED")
