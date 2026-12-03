@@ -1,0 +1,50 @@
+name: Research validation and daily intelligence
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.js'
+      - '**.cjs'
+      - 'index.html'
+      - '.github/workflows/research.yml'
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '15 14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: research-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.cjs
+  daily:
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/daily-research.cjs
+      - name: Commit public research only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/latest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "data: refresh dated public company research"
+          git push origin HEAD:main
