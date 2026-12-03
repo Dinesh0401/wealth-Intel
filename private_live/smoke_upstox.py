@@ -1,0 +1,123 @@
+"""Read-only authorization and WebSocket smoke test. Never log response data."""
+import json
+import math
+import os
+import ssl
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+
+AUTH_URL = "https://api.upstox.com/v3/feed/market-data-feed/authorize"
+KEY = "NSE_INDEX|Nifty 50"
+
+class SafeFailure(Exception):
+    """Only predefined public diagnostics."""
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def authorized_uri(token, opener=None):
+    if not token or "\n" in token or "\r" in token:
+        raise SafeFailure("SECRET_MISSING_OR_INVALID")
+    opener = opener or urllib.request.build_opener(
+        NoRedirect(), urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+    req = urllib.request.Request(AUTH_URL, headers={
+        "Authorization": "Bearer " + token, "Accept": "application/json"}, method="GET")
+    try:
+        with opener.open(req, timeout=15) as response:
+            payload = json.loads(response.read(65536))
+    except urllib.error.HTTPError as exc:
+        raise SafeFailure("AUTH_HTTP_" + str(exc.code)) from None
+    except Exception:
+        raise SafeFailure("AUTH_NETWORK_OR_RESPONSE_FAILURE") from None
+    try:
+        uri = payload["data"]["authorized_redirect_uri"]
+        u = urllib.parse.urlsplit(uri)
+        host = u.hostname or ""
+        if payload["status"] != "success" or u.scheme != "wss" or not (host == "upstox.com" or host.endswith(".upstox.com")) or u.username or u.password or u.port not in (None, 443):
+            raise ValueError()
+    except Exception:
+        raise SafeFailure("AUTH_RESPONSE_INVALID") from None
+    return uri
+
+def classify(packet):
+    if not isinstance(packet, dict):
+        return None
+    if packet.get("type") == "market_info":
+        return "MARKET_STATUS_RECEIVED"
+    try:
+        q = packet["feeds"][KEY]["ltpc"]
+        price = float(q["ltp"])
+        timestamp = int(q["ltt"])
+        server_timestamp = int(packet["currentTs"])
+        if not math.isfinite(price) or price <= 0 or not 0 < timestamp <= server_timestamp + 5000:
+            return None
+        if server_timestamp > int(time.time()*1000)+5000:
+            return None
+        return "VALID_MARKET_SNAPSHOT_RECEIVED"
+    except (KeyError, ValueError, TypeError, OverflowError):
+        return None
+
+def run():
+    token = os.environ.pop("UPSTOX_ANALYTICS_TOKEN", "").strip()
+    try:
+        uri = authorized_uri(token)
+    except SafeFailure as exc:
+        print(str(exc), flush=True)
+        return 1
+    finally:
+        del token
+    print("AUTHORIZATION_ACCEPTED", flush=True)
+    try:
+        import websocket
+        from google.protobuf.json_format import MessageToDict
+        from upstox_client.feeder.proto.MarketDataFeedV3_pb2 import FeedResponse
+    except Exception:
+        print("DECODER_DEPENDENCY_UNAVAILABLE", flush=True)
+        return 1
+    sock = None
+    status_seen = snapshot_seen = False
+    try:
+        sock = websocket.create_connection(uri, timeout=8, redirect_limit=0,
+            sslopt={"cert_reqs": ssl.CERT_REQUIRED, "check_hostname": True})
+        print("WEBSOCKET_CONNECTED", flush=True)
+        request = {"guid": str(uuid.uuid4()), "method": "sub",
+                   "data": {"mode": "ltpc", "instrumentKeys": [KEY]}}
+        sock.send_binary(json.dumps(request).encode())
+        deadline = time.monotonic()+35
+        while time.monotonic()<deadline:
+            try:
+                frame = sock.recv()
+            except websocket.WebSocketTimeoutException:
+                continue
+            if not isinstance(frame, bytes):
+                continue
+            packet = MessageToDict(FeedResponse.FromString(frame))
+            result = classify(packet)
+            if result == "MARKET_STATUS_RECEIVED" and not status_seen:
+                status_seen = True
+                print(result, flush=True)
+            if result == "VALID_MARKET_SNAPSHOT_RECEIVED":
+                snapshot_seen = True
+                print(result, flush=True)
+                break
+        if not snapshot_seen:
+            print("NO_VALID_SNAPSHOT_WITHIN_TEST_WINDOW", flush=True)
+            return 1
+        print("PASS_READ_ONLY_STREAM", flush=True)
+        return 0
+    except Exception:
+        print("WEBSOCKET_OR_DECODER_FAILURE", flush=True)
+        return 1
+    finally:
+        if sock is not None:
+            try:
+                sock.close()
+            except Exception:
+                pass
+
+if __name__ == "__main__":
+    raise SystemExit(run())
