@@ -1,5 +1,6 @@
 """Research persistence tests on PostgreSQL 16 with synthetic users and evidence."""
 import concurrent.futures,os
+from decimal import Decimal
 from dataclasses import replace
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
@@ -12,6 +13,11 @@ from wealthintel.infrastructure.migrations import migrate
 from wealthintel.modules.research.domain import ResearchRun,ResearchRequest,RunState,Coverage,Evidence,Claim,EvidenceRef,Verification
 from wealthintel.modules.research.adapters.postgres import PostgresResearchRepository,ResearchConflict
 from wealthintel.shared.domain import Invalid
+from wealthintel.modules.research.adapters.queue import ResearchQueue,Outbox
+from wealthintel.modules.research.adapters.worker import ResearchWorker
+from wealthintel.modules.paper.domain import Registration,Strategy
+from wealthintel.modules.paper.adapters.postgres import PaperRepository
+from wealthintel.modules.catalog.domain import ProviderKey
 
 NOW=datetime.now(timezone.utc)
 TABLES=("research_requests","research_runs","research_evidence","research_claims","research_claim_evidence","research_reports")
@@ -22,18 +28,26 @@ def env():
     with psycopg.connect(admin,autocommit=True) as c:c.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
     dsn=make_conninfo(admin,dbname=name)
     db=Database(make_conninfo(os.environ["TEST_APP_DSN"],dbname=name),minimum=1,maximum=4)
+    worker=Database(make_conninfo(os.environ["TEST_WORKER_DSN"],dbname=name),minimum=1,maximum=4)
     owners=[uuid4() for _ in range(10)];instrument=uuid4()
     try:
         migrate(dsn,Path(__file__).resolve().parents[1]/"migrations")
         with psycopg.connect(dsn) as c:
-            c.execute("GRANT USAGE ON SCHEMA public TO wealth_app")
+            c.execute("GRANT USAGE ON SCHEMA public TO wealth_app,wealth_worker")
+            c.execute("GRANT SELECT,UPDATE ON research_jobs TO wealth_worker")
+            c.execute("CREATE POLICY worker_queue ON research_jobs TO wealth_worker USING (true) WITH CHECK (true)")
+            c.execute("GRANT SELECT,INSERT,UPDATE ON research_jobs TO wealth_app")
+            c.execute("GRANT SELECT,INSERT ON research_outbox,paper_registrations TO wealth_app")
+            c.execute("GRANT UPDATE(delivered_at) ON research_outbox TO wealth_app")
             c.execute("GRANT SELECT,INSERT ON research_requests,research_evidence,research_claims,research_claim_evidence,research_reports TO wealth_app")
             c.execute("GRANT SELECT,INSERT,UPDATE ON research_runs TO wealth_app")
             for u in owners:c.execute("INSERT INTO users VALUES(%s,%s)",(u,str(u)))
             c.execute("INSERT INTO instruments(id,canonical_key,name,kind,currency,distribution) VALUES(%s,'fixture:research','Fixture','fund','INR','growth')",(instrument,))
-        db.open();yield dsn,db,owners,instrument
+            c.execute("INSERT INTO sources(source_key,name) VALUES('fixture','Fixture')")
+            c.execute("INSERT INTO instrument_sources VALUES('fixture','1',%s)",(instrument,))
+        db.open();worker.open();yield dsn,db,owners,instrument,ResearchQueue(worker)
     finally:
-        db.close()
+        worker.close();db.close()
         with psycopg.connect(admin,autocommit=True) as c:c.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
 
 def queued(owner,instrument,key="same"):
@@ -45,30 +59,36 @@ def report(run,coverage=Coverage.COMPLETE):
     return run.publish(coverage,[e],[claim],NOW+timedelta(seconds=1))
 
 def test_concurrent_idempotency_and_cas(env):
-    _,db,owners,i=env;repo=PostgresResearchRepository(db)
+    _,db,owners,i,queue=env;repo=PostgresResearchRepository(db)
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
         rows=list(pool.map(lambda _:repo.create_or_get(queued(owners[0],i)),range(10)))
     assert len({r.id for r in rows})==1
     q=rows[0]
     with pytest.raises(ResearchConflict):repo.create_or_get(replace(queued(owners[0],i),request=replace(q.request,id=uuid4(),question="different")))
+    lease=queue.claim();assert lease.run_id==q.id
     started=q.start(NOW)
     def cas(_):
-        try:repo.compare_and_swap(started,1);return True
+        try:repo.compare_and_swap(started,1,lease_token=lease.token);return True
         except ResearchConflict:return False
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:out=list(pool.map(cas,range(2)))
     assert sorted(out)==[False,True]
     final=report(started)
-    repo.compare_and_swap(final,2)
+    repo.compare_and_swap(final,2,lease_token=lease.token)
     assert repo.get(owners[0],q.id)==final
-    with pytest.raises(Invalid):repo.compare_and_swap(replace(final,version=4),3)
+    with pytest.raises(Invalid):repo.compare_and_swap(replace(final,version=4),3,lease_token=lease.token)
     print("PHASE3D_IDEMPOTENCY_CAS_PUBLICATION PASS",flush=True)
 
 def test_ten_owners_report_isolation_and_forged_citations(env):
-    dsn,db,owners,i=env;repo=PostgresResearchRepository(db)
-    def create(owner):
-        q=repo.create_or_get(queued(owner,i));r=q.start(NOW);repo.compare_and_swap(r,1)
-        f=report(r,Coverage.PARTIAL);repo.compare_and_swap(f,2);return f
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:rows=list(pool.map(create,owners))
+    dsn,db,owners,i,queue=env;repo=PostgresResearchRepository(db)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+        queued_runs=list(pool.map(lambda owner:repo.create_or_get(queued(owner,i)),owners))
+        leases=list(pool.map(lambda _:queue.claim(),range(10)))
+    assert len({l.run_id for l in leases})==10
+    by_run={l.run_id:l for l in leases}
+    def create(q):
+        lease=by_run[q.id];r=q.start(NOW);repo.compare_and_swap(r,1,lease_token=lease.token)
+        f=report(r,Coverage.PARTIAL);repo.compare_and_swap(f,2,lease_token=lease.token);return f
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:rows=list(pool.map(create,queued_runs))
     denied=0
     for owner,mine in zip(owners,rows):
         assert repo.get(owner,mine.id)==mine
@@ -94,7 +114,7 @@ def test_ten_owners_report_isolation_and_forged_citations(env):
 
 def test_terminal_state_and_atomic_failure(env):
     dsn,db,owners,i=env;repo=PostgresResearchRepository(db)
-    q=repo.create_or_get(queued(owners[0],i));r=q.start(NOW);repo.compare_and_swap(r,1)
+    q=repo.create_or_get(queued(owners[0],i));lease=queue.claim();r=q.start(NOW);repo.compare_and_swap(r,1,lease_token=lease.token)
     # Inject failure at the final publication step: all prior writes must roll back.
     with psycopg.connect(dsn) as c:
         c.execute("ALTER TABLE research_reports ADD CONSTRAINT injected_reject CHECK(false) NOT VALID")
@@ -104,8 +124,62 @@ def test_terminal_state_and_atomic_failure(env):
     with db.transaction(owners[0]) as c:
         for t in TABLES[2:]:assert c.execute(sql.SQL("SELECT count(*) AS n FROM {}").format(sql.Identifier(t))).fetchone()["n"]==0
     with psycopg.connect(dsn) as c:c.execute("ALTER TABLE research_reports DROP CONSTRAINT injected_reject")
-    failed=r.fail(NOW+timedelta(seconds=1));repo.compare_and_swap(failed,2)
+    failed=r.fail(NOW+timedelta(seconds=1));repo.compare_and_swap(failed,2,lease_token=lease.token)
     assert repo.get(owners[0],r.id)==failed
     q2=repo.create_or_get(queued(owners[0],i,"cancel"));cancel=q2.cancel(NOW);repo.compare_and_swap(cancel,1)
     assert repo.get(owners[0],q2.id)==cancel
     print("PHASE3D_ATOMIC_REPORT_ROLLBACK PASS",flush=True)
+
+
+def test_queue_reclaim_retry_cancel_and_outbox(env):
+    dsn,db,owners,i,queue=env;repo=PostgresResearchRepository(db);outbox=Outbox(db)
+    q=repo.create_or_get(queued(owners[0],i))
+    first=queue.claim();assert first.run_id==q.id and first.attempts==1
+    with pytest.raises(ResearchConflict):repo.compare_and_swap(q.start(NOW),1)
+    r=q.start(NOW);repo.compare_and_swap(r,1,lease_token=first.token)
+    queue.retry(first)
+    assert queue.claim() is None
+    with psycopg.connect(dsn) as c:c.execute("UPDATE research_jobs SET next_due=now()")
+    second=queue.claim();assert second.attempts==2
+    with pytest.raises(ResearchConflict):repo.compare_and_swap(report(r),2,lease_token=first.token)
+    with psycopg.connect(dsn) as c:c.execute("UPDATE research_jobs SET lease_until=now()-interval '1 second'")
+    third=queue.claim();assert third.attempts==3 and not third.recovery_only
+    with psycopg.connect(dsn) as c:c.execute("UPDATE research_jobs SET lease_until=now()-interval '1 second'")
+    recovery=queue.claim();assert recovery.recovery_only
+    with pytest.raises(ResearchConflict):repo.compare_and_swap(report(r),2,lease_token=recovery.token)
+    final=r.fail(NOW+timedelta(seconds=1));repo.compare_and_swap(final,2,lease_token=recovery.token)
+    assert queue.claim() is None
+    events=outbox.pending(owners[0]);assert {e["event_type"] for e in events}=={"queued","running","failed"}
+    assert not outbox.acknowledge(owners[1],events[0]["id"])
+    assert outbox.acknowledge(owners[0],events[0]["id"])
+    assert not outbox.acknowledge(owners[0],events[0]["id"])
+    assert len(outbox.pending(owners[0]))==2
+    q2=repo.create_or_get(queued(owners[0],i,"cancel"));lease=queue.claim()
+    repo.compare_and_swap(q2.cancel(NOW),1)
+    with pytest.raises(ResearchConflict):repo.compare_and_swap(q2.start(NOW),1,lease_token=lease.token)
+    with pytest.raises(Invalid):queue.retry(lease)
+    assert queue.claim() is None
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        with queue.database.reference() as c:c.execute("SELECT * FROM research_requests")
+    print("PHASE3D_QUEUE_RETRY_FENCE_OUTBOX PASS",flush=True)
+
+def test_worker_tick_and_paper_registrations(env):
+    dsn,db,owners,i,queue=env;repo=PostgresResearchRepository(db)
+    q=repo.create_or_get(queued(owners[0],i))
+    def evaluator(run):
+        e=Evidence(uuid4(),run.id,"fixture","https://example.org/data",NOW,NOW,"a"*64)
+        return Coverage.COMPLETE,[e],[Claim(uuid4(),"Fixture claim",Verification.VERIFIED,(EvidenceRef(e.id,1),))]
+    result=ResearchWorker(queue,repo,evaluator).tick()
+    assert result.state==RunState.COMPLETED and repo.get(owners[0],q.id)==result
+    assert queue.claim() is None
+    paper=PaperRepository(db)
+    key=ProviderKey("fixture","1")
+    for owner in owners:
+        reg=Registration(uuid4(),owner,i,"fixture",NOW,Decimal("10000"),Strategy.FIXED)
+        assert paper.register(reg,key)==reg and paper.get(owner,reg.id)==reg
+        assert paper.list(owner)==(reg,)
+        assert paper.get(owners[(owners.index(owner)+1)%10],reg.id) is None
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            with db.transaction(owner) as c:c.execute("UPDATE paper_registrations SET capital=1")
+    with pytest.raises(Invalid):paper.register(Registration(uuid4(),owners[0],i,"fixture",NOW+timedelta(days=1),Decimal("100"),Strategy.CASH),key)
+    print("PHASE3D_WORKER_PAPER PASS",flush=True)
