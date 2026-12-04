@@ -7,7 +7,7 @@ from ..ingestion import parse_nav
 
 class ObservationStore:
     def __init__(self,database):self.database=database
-    def ingest_nav(self,raw,instrument,key,retrieved_at):
+    def ingest_nav(self,raw,instrument,key,retrieved_at,*,attempt_id=None,http_attempts=0):
         batch=parse_nav(raw,instrument,key,retrieved_at)
         with self.database.reference(write=True) as c:
             # Serialize ingestion and review decisions for this source.
@@ -18,7 +18,9 @@ class ObservationStore:
               WHERE s.source_key=%s AND s.external_key=%s AND i.id=%s""",(key.source,key.external_key,instrument.id)).fetchone()
             if not row or row["kind"]!="fund" or row["currency"]!=instrument.currency or row["distribution"]!=instrument.distribution.value or row["canonical_key"]!=instrument.canonical_key or row["name"]!=instrument.name:raise Invalid("Catalogue identity changed")
             old=c.execute("""SELECT * FROM ingestion_runs WHERE source_key=%s AND instrument_id=%s AND retrieved_at=%s AND payload_sha256=%s""",(key.source,instrument.id,batch.retrieved_at,batch.digest)).fetchone()
-            if old:return old
+            if old:
+                self._finish_success(c,attempt_id,old,http_attempts)
+                return old
             # A duplicate-only batch still establishes a later retrieval.
             # Reject older or ambiguous batches instead of rewriting known history.
             last=c.execute("SELECT max(retrieved_at) AS at FROM ingestion_runs WHERE source_key=%s AND instrument_id=%s",(key.source,instrument.id)).fetchone()["at"]
@@ -44,7 +46,16 @@ class ObservationStore:
                 with c.cursor() as cur:
                     cur.executemany("""INSERT INTO observations(id,ingestion_id,instrument_id,source_key,kind,exchange_date,value,currency,available_at,retrieved_at,revision)
                       VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",rows)
+            self._finish_success(c,attempt_id,result,http_attempts)
             return result
+    @staticmethod
+    def _finish_success(c,attempt_id,result,http_attempts):
+        if attempt_id is None:return
+        updated=c.execute("""UPDATE ingestion_attempts SET status='succeeded',finished_at=clock_timestamp(),
+            http_attempts=%s,payload_sha256=%s,ingestion_id=%s
+            WHERE id=%s AND status='running' AND source_key=%s AND instrument_id=%s AND external_key=%s""",
+            (http_attempts,result["payload_sha256"],result["id"],attempt_id,result["source_key"],result["instrument_id"],result["external_key"]))
+        if updated.rowcount!=1:raise Invalid("Attempt not running or identity mismatch")
     def history(self,instrument_id,source,as_of):
         require_uuid(instrument_id);source=bounded_text(source,80).lower();cutoff=utc(as_of)
         with self.database.reference() as c:
