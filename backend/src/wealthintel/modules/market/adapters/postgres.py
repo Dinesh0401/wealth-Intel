@@ -19,6 +19,12 @@ class ObservationStore:
             if not row or row["kind"]!="fund" or row["currency"]!=instrument.currency or row["distribution"]!=instrument.distribution.value or row["canonical_key"]!=instrument.canonical_key or row["name"]!=instrument.name:raise Invalid("Catalogue identity changed")
             old=c.execute("""SELECT * FROM ingestion_runs WHERE source_key=%s AND instrument_id=%s AND retrieved_at=%s AND payload_sha256=%s""",(key.source,instrument.id,batch.retrieved_at,batch.digest)).fetchone()
             if old:return old
+            # A duplicate-only batch still establishes a later retrieval.
+            # Reject older or ambiguous batches instead of rewriting known history.
+            last=c.execute("SELECT max(retrieved_at) AS at FROM ingestion_runs WHERE source_key=%s AND instrument_id=%s",(key.source,instrument.id)).fetchone()["at"]
+            if last is not None:
+                if batch.retrieved_at<last:raise Invalid("Out-of-order NAV retrieval")
+                if batch.retrieved_at==last:raise Invalid("Conflicting NAV at same retrieval time")
             latest={r["exchange_date"]:r for r in c.execute("""SELECT DISTINCT ON(exchange_date) exchange_date,value,revision,retrieved_at
               FROM observations WHERE instrument_id=%s AND source_key=%s AND kind='nav' AND exchange_date=ANY(%s)
               ORDER BY exchange_date,revision DESC""",(instrument.id,key.source,[d for d,v in batch.values])).fetchall()}
@@ -43,7 +49,7 @@ class ObservationStore:
         require_uuid(instrument_id);source=bounded_text(source,80).lower();cutoff=utc(as_of)
         with self.database.reference() as c:
             rows=c.execute("""SELECT DISTINCT ON(o.kind,o.exchange_date) o.* FROM observations o JOIN sources s ON s.source_key=o.source_key
-              WHERE o.instrument_id=%s AND o.source_key=%s AND s.rights_status='approved' AND o.available_at<=%s AND o.retrieved_at<=%s
+              WHERE o.instrument_id=%s AND o.source_key=%s AND s.rights_status='approved' AND s.reviewed_at<=clock_timestamp() AND o.available_at<=%s AND o.retrieved_at<=%s
               ORDER BY o.kind,o.exchange_date,o.revision DESC LIMIT 10001""",(instrument_id,source,cutoff,cutoff)).fetchall()
             if len(rows)>10000:raise Invalid("History exceeds initial query bound")
             return tuple(Observation(r["id"],r["instrument_id"],r["source_key"],ObservationKind(r["kind"]),r["exchange_date"],r["value"],r["currency"],r["available_at"],r["retrieved_at"],r["revision"]) for r in rows)
