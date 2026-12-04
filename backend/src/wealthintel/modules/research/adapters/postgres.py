@@ -11,7 +11,7 @@ def snapshot_digest(run):
     payload={"run":str(run.id),"owner":str(run.request.owner_id),"request":str(run.request.id),
       "instrument":str(run.request.instrument_id),"question":run.request.question,"version":run.version,
       "state":run.state.value,"coverage":run.coverage.value,"finished_at":run.finished_at.isoformat(),
-      "evidence":[[str(e.id),e.revision,e.source,e.uri,e.observed_at.isoformat(),e.retrieved_at.isoformat(),e.digest] for e in run.evidence],
+      "evidence":[[str(e.id),e.revision,e.source,e.uri,e.observed_at.isoformat(),e.retrieved_at.isoformat(),e.digest]+([str(e.observation_id)] if e.observation_id is not None else []) for e in run.evidence],
       "claims":[[str(c.id),c.text,c.verification.value,[[str(r.id),r.revision] for r in c.references]] for c in run.claims]}
     return sha256(json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
 
@@ -49,7 +49,7 @@ class PostgresResearchRepository:
         if row is None:return None
         req=ResearchRequest(row["request_id"],owner,row["instrument_id"],row["question"],row["idempotency_key"],row["created_at"])
         args=(owner,run_id)
-        es=tuple(Evidence(e["id"],run_id,e["source"],e["uri"],e["observed_at"],e["retrieved_at"],e["digest"],e["revision"])
+        es=tuple(Evidence(e["id"],run_id,e["source"],e["uri"],e["observed_at"],e["retrieved_at"],e["digest"],e["revision"],e["observation_id"])
             for e in c.execute("SELECT * FROM research_evidence WHERE owner_id=%s AND run_id=%s ORDER BY ordinal",args).fetchall())
         refs={}
         for r in c.execute("SELECT * FROM research_claim_evidence WHERE owner_id=%s AND run_id=%s ORDER BY claim_id,ordinal",args).fetchall():
@@ -88,8 +88,13 @@ class PostgresResearchRepository:
                 WHERE owner_id=%s AND id=%s AND version=%s""",(run.state.value,run.coverage.value,run.started_at,run.finished_at,run.version,owner,run.id,expected_version))
             if run.state in (RunState.COMPLETED,RunState.PARTIAL):
                 for i,e in enumerate(run.evidence,1):
-                    c.execute("""INSERT INTO research_evidence(owner_id,run_id,id,revision,ordinal,source,uri,observed_at,retrieved_at,digest)
-                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",(owner,run.id,e.id,e.revision,i,e.source,e.uri,e.observed_at,e.retrieved_at,e.digest))
+                    if e.observation_id is not None:
+                        c.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,31004))",(e.source,))
+                        o=c.execute("""SELECT o.instrument_id,o.source_key,o.available_at,o.retrieved_at,r.payload_sha256,s.rights_status
+                            FROM observations o JOIN ingestion_runs r ON r.id=o.ingestion_id JOIN sources s ON s.source_key=o.source_key WHERE o.id=%s""",(e.observation_id,)).fetchone()
+                        if not o or o["instrument_id"]!=run.request.instrument_id or o["source_key"]!=e.source or o["available_at"]!=e.observed_at or o["retrieved_at"]!=e.retrieved_at or o["payload_sha256"]!=e.digest or o["rights_status"]!="approved":raise Invalid("Observation evidence provenance mismatch or blocked source")
+                    c.execute("""INSERT INTO research_evidence(owner_id,run_id,id,revision,ordinal,source,uri,observed_at,retrieved_at,digest,observation_id)
+                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",(owner,run.id,e.id,e.revision,i,e.source,e.uri,e.observed_at,e.retrieved_at,e.digest,e.observation_id))
                 for i,claim in enumerate(run.claims,1):
                     c.execute("INSERT INTO research_claims(owner_id,run_id,id,ordinal,claim_text,verification) VALUES(%s,%s,%s,%s,%s,%s)",(owner,run.id,claim.id,i,claim.text,claim.verification.value))
                     for j,ref in enumerate(claim.references,1):
