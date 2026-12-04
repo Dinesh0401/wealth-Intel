@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-03T10:02:23.874Z",
+  "generated": "2026-12-04T05:30:23.832Z",
   "model": "qwen2.5:1.5b",
-  "sourceReport": "2026-12-03T10:00:19.957Z",
+  "sourceReport": "2026-12-04T05:29:25.853Z",
   "status": "NO_USABLE_SOURCE",
   "trace": [],
   "evidence": [],

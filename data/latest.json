@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-03T10:00:19.957Z",
+  "generated": "2026-12-04T05:29:25.853Z",
   "purpose": "Public company headline research; no investment recommendations",
-  "source": "GDELT DOC 2.0",
+  "source": "GDELT DOC 2.0 / Infosys official RSS",
   "dataStatus": "PARTIAL_OR_UNAVAILABLE",
   "evidenceGate": "ABSTAIN — headlines are leads, not verified facts or return forecasts",
   "companies": [
@@ -11,7 +11,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "Provider request failed"
+        "HTTP 429"
       ],
       "agents": {
         "discovery": {
@@ -40,7 +40,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "Provider request failed"
+        "Skipped after provider throttling"
       ],
       "agents": {
         "discovery": {
@@ -69,7 +69,9 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "Provider request failed"
+        "Skipped after provider throttling",
+        "Issuer feed unavailable",
+        "Issuer feed unavailable"
       ],
       "agents": {
         "discovery": {
@@ -98,7 +100,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "Provider request failed"
+        "Skipped after provider throttling"
       ],
       "agents": {
         "discovery": {
@@ -127,7 +129,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "Provider request failed"
+        "Skipped after provider throttling"
       ],
       "agents": {
         "discovery": {

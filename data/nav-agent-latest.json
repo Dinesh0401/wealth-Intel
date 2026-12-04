@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-12-04T05:30:23.865Z",
+  "source": "MFapi.in historical NAV (not intraday prices)",
+  "model": "qwen2.5:1.5b",
+  "metrics": [
+    {
+      "id": "119551",
+      "name": "Aditya Birla Sun Life Banking & PSU Debt Fund - Direct Plan - IDCW-Re-investment",
+      "date": "2026-12-03",
+      "nav": 107.344,
+      "observations": 3362,
+      "return30": 0.004627064584238116,
+      "return365": -0.026236390586758307,
+      "drawdown365": -0.06503538924570151
+    },
+    {
+      "id": "120716",
+      "name": "UTI Nifty 50 Index Fund - Direct Plan - Growth",
+      "date": "2026-12-02",
+      "nav": 180.8462,
+      "observations": 3424,
+      "return30": 0.09534319455666296,
+      "return365": -0.005808596679105604,
+      "drawdown365": -0.15125472035594711
+    }
+  ],
+  "errors": [],
+  "status": "MODEL_REVIEW_COMPLETED",
+  "selected": [
+    "119551"
+  ],
+  "trace": [
+    {
+      "action": "review_nav_evidence",
+      "status": "OK"
+    }
+  ],
+  "decision": "ABSTAIN — historical NAV does not predict returns"
+}
