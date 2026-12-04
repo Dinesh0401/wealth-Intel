@@ -38,7 +38,7 @@ def run_view(browser,url,width,height):
     page.goto(url)
     page.wait_for_selector("#modernMain.modern-ready")
     assert page.locator("#modernHome").is_visible()
-    assert page.locator("meta[name=wealthintel-release]").get_attribute("content")=="atlas-8"
+    assert page.locator("meta[name=wealthintel-release]").get_attribute("content")=="atlas-9"
     assert page.locator(".home-goal").evaluate("(e)=>getComputedStyle(e).borderRadius")=="23px"
     assert page.locator(".quick-grid").evaluate("(e)=>getComputedStyle(e).display")=="grid"
     assert page.locator(".modern-query").evaluate("(e)=>getComputedStyle(e).position")=="static"
