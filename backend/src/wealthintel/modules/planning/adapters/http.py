@@ -23,8 +23,8 @@ class GoalUpdate(GoalInput):
 def present(g):
     return {"id":str(g.id),"name":g.name,"currency":g.target.currency,"target":str(g.target.amount),"monthly":str(g.scenario.monthly.amount),"months":g.scenario.months,"annual_return":str(g.scenario.annual_return),"projected":str(g.scenario.projected()),"version":g.version,"projection_kind":"hypothetical"}
 
-def create_app(service:GoalService,auth):
-    app=FastAPI(title="WealthIntel planning slice",version="0.1.0",docs_url=None,redoc_url=None)
+def create_app(service:GoalService,auth,*,lifespan=None):
+    app=FastAPI(title="WealthIntel planning slice",version="0.1.0",docs_url=None,redoc_url=None,lifespan=lifespan)
     bearer=HTTPBearer(auto_error=False)
     def owner(credentials:HTTPAuthorizationCredentials|None=Depends(bearer)):
         principal=auth.authenticate(credentials.credentials) if credentials else None
@@ -47,6 +47,10 @@ def create_app(service:GoalService,auth):
     async def conflict(request,exc):
         from fastapi.responses import JSONResponse
         return JSONResponse({"detail":"Goal version conflict"},status_code=409)
+    @app.exception_handler(__import__("psycopg_pool").PoolTimeout)
+    async def busy(request,exc):
+        from fastapi.responses import JSONResponse
+        return JSONResponse({"detail":"Database temporarily busy"},status_code=503,headers={"Retry-After":"1"})
     @app.get("/health")
     def health():return {"status":"ok","scope":"planning"}
     @app.post("/v1/goals",status_code=201)
