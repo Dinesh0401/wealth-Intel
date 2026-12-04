@@ -53,7 +53,7 @@ class ObservationStore:
         if attempt_id is None:return
         updated=c.execute("""UPDATE ingestion_attempts SET status='succeeded',finished_at=clock_timestamp(),
             http_attempts=%s,payload_sha256=%s,ingestion_id=%s
-            WHERE id=%s AND status='running' AND source_key=%s AND instrument_id=%s AND external_key=%s""",
+            WHERE id=%s AND status='running' AND lease_until>clock_timestamp() AND source_key=%s AND instrument_id=%s AND external_key=%s""",
             (http_attempts,result["payload_sha256"],result["id"],attempt_id,result["source_key"],result["instrument_id"],result["external_key"]))
         if updated.rowcount!=1:raise Invalid("Attempt not running or identity mismatch")
     def history(self,instrument_id,source,as_of):
