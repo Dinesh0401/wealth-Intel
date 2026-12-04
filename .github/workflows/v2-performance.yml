@@ -18,6 +18,10 @@ jobs:
   benchmark:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        duration: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('[{0}]', inputs.sustained_seconds)) || fromJSON('[30,600]') }}
     services:
       postgres:
         image: postgres:16
@@ -36,7 +40,7 @@ jobs:
       PYTHONPATH: backend/src
       TEST_ADMIN_DSN: postgresql://postgres:disposable_ci_only@127.0.0.1:5432/wealthintel_test
       TEST_APP_DSN: postgresql://wealth_app:disposable_app_only@127.0.0.1:5432/wealthintel_test
-      SUSTAINED_SECONDS: ${{ inputs.sustained_seconds || '30' }}
+      SUSTAINED_SECONDS: ${{ matrix.duration }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -61,7 +65,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: phase3e-measurements
+          name: phase3e-measurements-${{ matrix.duration }}
           path: |
             performance-results.json
             recovery-results.json
