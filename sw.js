@@ -1,7 +1,7 @@
 "use strict";
-const VERSION="wealthintel-shell-v1";
+const VERSION="wealthintel-shell-v2";
 const ROOT=new URL("./",self.registration.scope);
-const SHELL=["./index.html","./research-core.js","./manifest.webmanifest","./app-icon.svg","./app-shell.js"];
+const SHELL=["./index.html","./research-core.js","./manifest.webmanifest","./app-icon.svg","./app-shell.js","./modern-ui.css","./modern-ui.js"];
 function isShell(url){return url.origin===ROOT.origin&&SHELL.some(p=>new URL(p,ROOT).pathname===url.pathname)&&!url.search;}
 self.addEventListener("install",event=>{event.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("wealthintel-shell-")&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
