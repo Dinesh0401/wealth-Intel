@@ -7,7 +7,7 @@ function resolveQuery(value) {
   if (!q) return null;
   if (/\b(xbrl|filing|filings|xml)\b/.test(q)) return {route:"research",anchor:"xFile"};
   if (/\b(report|reports|export|download)\b/.test(q)) return {route:"research",anchor:"reportRun"};
-  if (/\b(agent|agents|ai|review)\b/.test(q)) return {route:"research",anchor:"agentRead"};
+  if (/\b(agent|agents|ai|review)\b/.test(q)) return {route:"research",anchor:"orchestratorRead"};
   if (/\b(nav|nifty|market|sensex|quote|quotes)\b/.test(q)) return {route:"market"};
   if (/\b(house|home|emi|loan|goal|saving|savings)\b/.test(q)) return {route:"plan"};
   if (/\b(paper|trade|trading)\b/.test(q)) return {route:"trade"};
@@ -37,7 +37,7 @@ function initModernUI() {
     el("modernTitle").hidden=active==="home";
     for(const b of document.querySelectorAll("[data-modern-route]")) {
       if(b.closest("#modernBottom")) {
-        const selected=b.dataset.modernRoute===(active==="home"||active==="plan"?"home":active==="research"||active==="market"||active==="fund"||active==="stock"?"research":"more");
+        const selected=b.dataset.modernRoute===(active==="home"||active==="plan"||active==="market"||active==="research"?active:active==="fund"||active==="stock"?"research":"more");
         b.setAttribute("aria-current",selected?"page":"false");
       }
     }
