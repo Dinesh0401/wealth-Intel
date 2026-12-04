@@ -1,18 +1,139 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-04T06:05:11.597Z",
+  "generated": "2026-12-04T06:29:10.958Z",
   "model": "qwen2.5:1.5b",
   "goal": "Public fund research and source coverage",
-  "status": "MODEL_OR_ACTION_FAILED",
+  "status": "RESEARCH_COMPLETED",
   "trace": [
     {
       "step": 1,
+      "actor": "tool",
+      "action": "get_nav",
+      "status": "OK",
+      "ids": [
+        "nav"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "tool",
+      "action": "review_return",
+      "status": "OK",
+      "ids": [
+        "returns"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "tool",
+      "action": "review_drawdown",
+      "status": "OK",
+      "ids": [
+        "drawdown"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "tool",
+      "action": "review_company_sources",
+      "status": "OK",
+      "ids": [
+        "company_sources"
+      ]
+    },
+    {
+      "step": 5,
       "actor": "planner",
-      "status": "MODEL_OR_ACTION_FAILED"
+      "action": "finish",
+      "status": "OK",
+      "ids": [
+        "nav",
+        "returns",
+        "drawdown",
+        "company_sources"
+      ]
     }
   ],
-  "evidence": [],
-  "selected": [],
+  "evidence": [
+    {
+      "id": "nav",
+      "source": "MFapi.in",
+      "url": "https://api.mfapi.in/mf/120716",
+      "date": "2026-12-02",
+      "kind": "daily_nav",
+      "values": {
+        "name": "UTI Nifty 50 Index Fund - Direct Plan - Growth",
+        "nav": 180.8462,
+        "observations": 3424
+      }
+    },
+    {
+      "id": "returns",
+      "source": "Computed from MFapi.in NAV history",
+      "url": "https://api.mfapi.in/mf/120716",
+      "date": "2026-12-02",
+      "kind": "historical_returns",
+      "values": {
+        "return30": 0.09534319455666296,
+        "return365": -0.005808596679105604
+      },
+      "limitation": "Not a prediction; excludes investor-level taxes."
+    },
+    {
+      "id": "drawdown",
+      "source": "Computed from MFapi.in NAV history",
+      "url": "https://api.mfapi.in/mf/120716",
+      "date": "2026-12-02",
+      "kind": "historical_drawdown",
+      "values": {
+        "drawdown365": -0.15125472035594711
+      },
+      "limitation": "Observed past loss from peak, not a worst-case forecast."
+    },
+    {
+      "id": "company_sources",
+      "source": "Daily public company research",
+      "date": "2026-12-04T06:26:29.585Z",
+      "kind": "source_coverage",
+      "values": {
+        "companies": [
+          {
+            "company": "Reliance Industries",
+            "status": "UNVERIFIED_LEADS",
+            "links": 20
+          },
+          {
+            "company": "Tata Consultancy Services",
+            "status": "UNVERIFIED_LEADS",
+            "links": 20
+          },
+          {
+            "company": "Infosys",
+            "status": "SOURCE_UNAVAILABLE",
+            "links": 0
+          },
+          {
+            "company": "State Bank of India",
+            "status": "SOURCE_UNAVAILABLE",
+            "links": 0
+          },
+          {
+            "company": "HDFC Bank",
+            "status": "SOURCE_UNAVAILABLE",
+            "links": 0
+          }
+        ]
+      },
+      "limitation": "Headline coverage only; no audited financial or valuation evidence."
+    }
+  ],
+  "selected": [
+    "nav",
+    "returns",
+    "drawdown",
+    "company_sources"
+  ],
+  "citationPolicy": "All observed evidence IDs attached by deterministic code at model-selected finish",
   "decision": "ABSTAIN",
   "limitations": [
     "No live broker quotes or orders",

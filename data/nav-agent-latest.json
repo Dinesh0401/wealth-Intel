@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-04T06:05:05.355Z",
+  "generated": "2026-12-04T06:29:04.965Z",
   "source": "MFapi.in historical NAV (not intraday prices)",
   "model": "qwen2.5:1.5b",
   "metrics": [
@@ -16,12 +16,14 @@
     }
   ],
   "errors": [],
-  "status": "MODEL_REVIEW_FAILED",
-  "selected": [],
+  "status": "MODEL_REVIEW_COMPLETED",
+  "selected": [
+    "120716"
+  ],
   "trace": [
     {
       "action": "review_nav_evidence",
-      "status": "FAILED"
+      "status": "OK"
     }
   ],
   "decision": "ABSTAIN — historical NAV does not predict returns"
