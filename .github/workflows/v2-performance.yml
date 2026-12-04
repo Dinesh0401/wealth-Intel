@@ -1,0 +1,66 @@
+name: Phase 3E performance and recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/v2-performance.yml'
+  workflow_dispatch:
+    inputs:
+      sustained_seconds:
+        description: 'Sustained 50-user workload duration in seconds'
+        required: true
+        default: '600'
+        type: choice
+        options: ['30','600']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable_ci_only
+          POSTGRES_DB: wealthintel_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PYTHONPATH: backend/src
+      TEST_ADMIN_DSN: postgresql://postgres:disposable_ci_only@127.0.0.1:5432/wealthintel_test
+      TEST_APP_DSN: postgresql://wealth_app:disposable_app_only@127.0.0.1:5432/wealthintel_test
+      POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+      SUSTAINED_SECONDS: ${{ inputs.sustained_seconds || '30' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r backend/requirements.txt
+      - name: Provision restricted runtime role
+        run: |
+          python - <<'PY'
+          import os, psycopg
+          with psycopg.connect(os.environ["TEST_ADMIN_DSN"]) as c:
+              c.execute("CREATE ROLE wealth_app LOGIN PASSWORD 'disposable_app_only' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
+          PY
+      - name: Record runner resources
+        run: |
+          nproc
+          free -m
+      - run: python backend/scripts/benchmark.py
+      - run: python backend/scripts/recovery_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase3e-measurements
+          path: |
+            performance-results.json
+            recovery-results.json
