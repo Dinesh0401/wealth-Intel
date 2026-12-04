@@ -1,0 +1,20 @@
+name: Latest NAV validation
+on:
+  push:
+    branches: [main]
+    paths: ['latest-nav.js','live-market.html','scripts/test-latest-nav.cjs','.github/workflows/latest-nav.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-latest-nav.cjs
+      - name: Single public NAV request
+        run: node scripts/test-latest-nav.cjs --live
