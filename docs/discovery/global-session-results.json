@@ -1,0 +1,996 @@
+{
+  "schemaVersion": 1,
+  "kind": "synthetic sequential browser audit",
+  "runId": 47290440158,
+  "baselineCommit": "e9e33c5dfa270e157ed50901179457c14b24c7a4",
+  "candidateCommit": "18b5be6427d04dfacd4b7b2ccbf147bc03ec6b7b",
+  "baseline": [
+    {
+      "id": "S01",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S02",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S03",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S04",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S05",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S06",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S07",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S08",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S09",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S10",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S11",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S12",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S13",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S14",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S15",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S16",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S17",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S18",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S19",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S20",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S21",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S22",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S23",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S24",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S25",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S26",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S27",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S28",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S29",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S30",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S31",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S32",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S33",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S34",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S35",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S36",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S37",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S38",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S39",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S40",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S41",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S42",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S43",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S44",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S45",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S46",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S47",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "fund_identity",
+      "result": "FAIL",
+      "reason": "WRONG_FUND_ACCEPTED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S48",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "partial_report",
+      "result": "FAIL",
+      "reason": "PARTIAL_DETAIL_MISLABELED",
+      "runtime_errors": []
+    },
+    {
+      "id": "S49",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "storage_denied",
+      "result": "FAIL",
+      "reason": "PERSONAL_STATE_LEAK_OR_DEFAULT",
+      "runtime_errors": [
+        "Blocked"
+      ]
+    },
+    {
+      "id": "S50",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "outage_recovery",
+      "result": "PASS"
+    }
+  ],
+  "candidate": [
+    {
+      "id": "S01",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S02",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S03",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S04",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S05",
+      "region": "India",
+      "locale": "en-IN",
+      "timezone": "Asia/Kolkata",
+      "viewport": "360x800",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S06",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S07",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S08",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S09",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S10",
+      "region": "United States",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "viewport": "390x844",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S11",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S12",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S13",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S14",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S15",
+      "region": "United Kingdom",
+      "locale": "en-GB",
+      "timezone": "Europe/London",
+      "viewport": "375x812",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S16",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S17",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S18",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S19",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S20",
+      "region": "Germany",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "viewport": "412x915",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S21",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S22",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S23",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S24",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S25",
+      "region": "Japan",
+      "locale": "ja-JP",
+      "timezone": "Asia/Tokyo",
+      "viewport": "320x640",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S26",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S27",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S28",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S29",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S30",
+      "region": "Australia",
+      "locale": "en-AU",
+      "timezone": "Australia/Sydney",
+      "viewport": "430x932",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S31",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S32",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S33",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S34",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S35",
+      "region": "Brazil",
+      "locale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "viewport": "360x780",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S36",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S37",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S38",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S39",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S40",
+      "region": "South Africa",
+      "locale": "en-ZA",
+      "timezone": "Africa/Johannesburg",
+      "viewport": "384x854",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S41",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S42",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S43",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S44",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S45",
+      "region": "Singapore",
+      "locale": "en-SG",
+      "timezone": "Asia/Singapore",
+      "viewport": "393x852",
+      "task": "outage_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "S46",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "goal_persistence",
+      "result": "PASS"
+    },
+    {
+      "id": "S47",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "fund_identity",
+      "result": "PASS"
+    },
+    {
+      "id": "S48",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "partial_report",
+      "result": "PASS"
+    },
+    {
+      "id": "S49",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "storage_denied",
+      "result": "PASS"
+    },
+    {
+      "id": "S50",
+      "region": "UAE",
+      "locale": "ar-AE",
+      "timezone": "Asia/Dubai",
+      "viewport": "360x800",
+      "task": "outage_recovery",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "Synthetic fixtures; no real people or accounts",
+    "Single GitHub runner; locale and time zone emulation only",
+    "Sequential functional testing, not concurrency or geographic network testing"
+  ]
+}
