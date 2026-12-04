@@ -1,12 +1,10 @@
 """PostgreSQL adapter. Each operation has a transaction-scoped owner context."""
-import psycopg
-from psycopg.rows import dict_row
 from ..domain import Goal,Money,Scenario,Conflict,NotFound
 
 class PostgresGoalRepository:
-    def __init__(self,dsn):self.dsn=dsn
+    def __init__(self,database):self.database=database
     def connection(self,owner):
-        return _OwnerConnection(self.dsn,owner)
+        return self.database.transaction(owner)
     @staticmethod
     def hydrate(r):
         return Goal(r["id"],r["owner_id"],r["name"],Money(r["target_amount"],r["currency"]),Scenario(Money(r["monthly_amount"]),r["months"],r["annual_return"]),r["version"])
@@ -28,18 +26,3 @@ class PostgresGoalRepository:
         with self.connection(owner) as c:
             result=c.execute("DELETE FROM goals WHERE owner_id=%s AND id=%s AND version=%s",(owner,goal_id,expected_version))
             if result.rowcount!=1:raise Conflict("Goal changed or removed")
-class _OwnerConnection:
-    def __init__(self,dsn,owner):self.dsn=dsn;self.owner=owner
-    def __enter__(self):
-        self.c=psycopg.connect(self.dsn,row_factory=dict_row)
-        try:
-            self.c.execute("SELECT set_config('wealthintel.owner_id',%s,true)",(str(self.owner),))
-            return self.c
-        except BaseException:
-            self.c.close()
-            raise
-    def __exit__(self,*args):
-        try:
-            if args[0] is None:self.c.commit()
-            else:self.c.rollback()
-        finally:self.c.close()
