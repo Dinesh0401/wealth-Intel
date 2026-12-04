@@ -159,3 +159,25 @@ def test_historical_risk_known_drawdown():
     assert historical_risk(points[:99]) is None
     assert historical_risk(points[:50]+points[65:],minimum=2) is None
     assert historical_risk([points[0],points[0]],minimum=2) is None
+
+
+def test_watchlist_idempotent_versioned_changes():
+    from wealthintel.modules.workspace.domain import Workspace,Watchlist
+    ws=Workspace(uuid4(),uuid4(),"My workspace")
+    watch=Watchlist.create(ws,"My funds");i=uuid4()
+    updated=watch.add(i)
+    assert updated.owner_id==ws.owner_id and updated.version==2
+    assert updated.add(i) is updated
+    assert updated.remove(i).instruments==()
+    assert watch.instruments==()
+    with pytest.raises(Invalid):replace(updated,instruments=(i,i))
+
+def test_paper_forward_only_and_point_in_time():
+    from wealthintel.modules.paper.domain import Registration,Strategy,eligible_observations
+    o=observation()
+    reg=Registration(uuid4(),uuid4(),o.instrument_id,o.source,NOW,D("10000"),Strategy.FIXED)
+    later=replace(o,id=uuid4(),day=date(2026,12,5),available_at=NOW+timedelta(days=1),retrieved_at=NOW+timedelta(days=1))
+    assert eligible_observations(reg,[o,later],NOW)==()
+    assert eligible_observations(reg,[o,later],NOW+timedelta(days=1))==(later,)
+    with pytest.raises(Invalid):eligible_observations(reg,[replace(o,instrument_id=uuid4())],NOW)
+    with pytest.raises(Invalid):eligible_observations(reg,[o],NOW-timedelta(seconds=1))
