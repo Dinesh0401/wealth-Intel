@@ -98,4 +98,10 @@ class PostgresResearchRepository:
             self._event(c,run)
             terminal={RunState.COMPLETED:"done",RunState.PARTIAL:"done",RunState.FAILED:"dead",RunState.CANCELLED:"cancelled"}.get(run.state)
             if terminal:
-                c.execute("UPDATE research_jobs SET state=%s,lease_token=NULL,lease_until=NULL,recovery_only=false WHERE owner_id=%s AND run_id=%s",(terminal,owner,run.id))
+                if run.state==RunState.CANCELLED:
+                    c.execute("UPDATE research_jobs SET state=%s,lease_token=NULL,lease_until=NULL,recovery_only=false WHERE owner_id=%s AND run_id=%s",(terminal,owner,run.id))
+                else:
+                    changed=c.execute("UPDATE research_jobs SET state=%s,lease_token=NULL,lease_until=NULL,recovery_only=false WHERE owner_id=%s AND run_id=%s AND lease_token=%s AND lease_until>clock_timestamp()",(terminal,owner,run.id,lease_token))
+                    if changed.rowcount!=1:raise ResearchConflict("Lease expired before publication")
+            elif lease_token is not None:
+                if not c.execute("SELECT 1 FROM research_jobs WHERE owner_id=%s AND run_id=%s AND lease_token=%s AND lease_until>clock_timestamp()",(owner,run.id,lease_token)).fetchone():raise ResearchConflict("Lease expired before transition")
