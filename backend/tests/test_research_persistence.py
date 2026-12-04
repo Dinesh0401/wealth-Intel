@@ -113,7 +113,7 @@ def test_ten_owners_report_isolation_and_forged_citations(env):
     print(f"PHASE3D_CROSS_OWNER_DENIED {denied}",flush=True)
 
 def test_terminal_state_and_atomic_failure(env):
-    dsn,db,owners,i=env;repo=PostgresResearchRepository(db)
+    dsn,db,owners,i,queue=env;repo=PostgresResearchRepository(db)
     q=repo.create_or_get(queued(owners[0],i));lease=queue.claim();r=q.start(NOW);repo.compare_and_swap(r,1,lease_token=lease.token)
     # Inject failure at the final publication step: all prior writes must roll back.
     with psycopg.connect(dsn) as c:
