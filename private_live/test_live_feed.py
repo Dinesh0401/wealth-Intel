@@ -36,4 +36,23 @@ class TestFeed(unittest.TestCase):
         self.packet("live_feed",feeds={"OTHER":{"ltpc":{"ltp":10,"ltt":str(int(self.now*1000))}}});self.assertNotIn("price",self.row())
     def test_invalid_json(self):
         self.s.ingest("bad");self.assertEqual(self.s.snapshot()["rejected"],1)
+    def test_bse_session_independent(self):
+        key="BSE_EQ|TEST"
+        self.s=FeedState({key:"BSE TEST"},clock=lambda:self.now)
+        self.s.connection("CONNECTED")
+        self.packet("market_info",marketInfo={"segmentStatus":{"NSE_EQ":"NORMAL_CLOSE","BSE_EQ":"NORMAL_OPEN"}})
+        self.k=key
+        self.tick("initial_feed")
+        self.now+=1
+        self.tick()
+        self.assertEqual(self.row()["status"],"LIVE_TICK")
+        self.packet("market_info",marketInfo={"segmentStatus":{"BSE_EQ":"NORMAL_CLOSE"}})
+        self.assertEqual(self.row()["status"],"SESSION_NOT_OPEN")
+    def test_bse_unknown_not_nse_open(self):
+        self.k="BSE_EQ|TEST"
+        self.s=FeedState({self.k:"BSE TEST"},clock=lambda:self.now)
+        self.s.connection("CONNECTED")
+        self.packet("market_info",marketInfo={"segmentStatus":{"NSE_EQ":"NORMAL_OPEN"}})
+        self.tick()
+        self.assertEqual(self.row()["status"],"SESSION_UNKNOWN")
 if __name__=="__main__":unittest.main()
