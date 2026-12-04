@@ -124,6 +124,8 @@ def test_http_timeout_and_size():
     assert (exc.value.reason,exc.value.attempts)==("timeout",3)
     with pytest.raises(RetrievalError) as exc:MFapiClient(transport=httpx.MockTransport(lambda r:httpx.Response(200,content=b"x"*2000001))).fetch(KEY,None,DAY)
     assert exc.value.reason=="payload_size"
+    with pytest.raises(RetrievalError) as exc:MFapiClient(transport=httpx.MockTransport(lambda r:httpx.Response(200,headers={'Content-Encoding':'gzip'},stream=httpx.ByteStream(b'encoded')))).fetch(KEY,None,DAY)
+    assert exc.value.reason=='http'
 
 def test_pipeline_block_retry_quarantine_incremental(environment):
     dsn,review,ingest,reader=environment
