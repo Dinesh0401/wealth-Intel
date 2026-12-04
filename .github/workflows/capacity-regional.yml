@@ -1,0 +1,40 @@
+name: Capacity and regional reachability
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/capacity-regional.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  concurrent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.56.0
+      - run: python -m playwright install chromium
+      - run: python scripts/concurrent_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-concurrent-capacity
+          path: capacity-results.json
+  reachability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/regional_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regional-reachability
+          path: regional-results.json
