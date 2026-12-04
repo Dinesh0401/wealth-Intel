@@ -1,0 +1,35 @@
+name: Sequential 50-session global audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/global-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.56.0
+      - run: python -m playwright install chromium
+      - name: Baseline 50 sequential sessions on Atlas 8
+        run: |
+          cp index.html /tmp/wealthintel-candidate.html
+          git show e9e33c5dfa270e157ed50901179457c14b24c7a4:index.html > index.html
+          AUDIT_OUTPUT=baseline-audit.json python scripts/global_session_audit.py
+          cp /tmp/wealthintel-candidate.html index.html
+      - name: Re-test same 50 sequential sessions on candidate
+        run: AUDIT_STRICT=1 AUDIT_OUTPUT=candidate-audit.json python scripts/global_session_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-audit-results
+          path: '*-audit.json'
