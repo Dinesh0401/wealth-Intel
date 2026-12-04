@@ -119,7 +119,7 @@ def test_terminal_state_and_atomic_failure(env):
     with psycopg.connect(dsn) as c:
         c.execute("ALTER TABLE research_reports ADD CONSTRAINT injected_reject CHECK(false) NOT VALID")
     final=report(r)
-    with pytest.raises(psycopg.errors.CheckViolation):repo.compare_and_swap(final,2)
+    with pytest.raises(psycopg.errors.CheckViolation):repo.compare_and_swap(final,2,lease_token=lease.token)
     assert repo.get(owners[0],r.id)==r
     with db.transaction(owners[0]) as c:
         for t in TABLES[2:]:assert c.execute(sql.SQL("SELECT count(*) AS n FROM {}").format(sql.Identifier(t))).fetchone()["n"]==0
