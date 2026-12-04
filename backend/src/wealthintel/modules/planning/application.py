@@ -7,7 +7,7 @@ class GoalRepository(Protocol):
     def add(self,goal:Goal)->None:...
     def get(self,owner:UUID,goal_id:UUID)->Goal|None:...
     def list(self,owner:UUID)->list[Goal]:...
-    def update(self,goal:Goal,expected_version:int)->None:...
+    def revise(self,owner:UUID,goal_id:UUID,name:str,target:Money,scenario:Scenario,expected_version:int)->Goal:...
     def delete(self,owner:UUID,goal_id:UUID,expected_version:int)->None:...
 
 class GoalService:
@@ -22,9 +22,7 @@ class GoalService:
         return goal
     def list(self,owner:UUID):return self.repo.list(owner)
     def update(self,owner,goal_id,name,target,scenario,expected_version):
-        goal=self.get(owner,goal_id).revise(name,target,scenario,expected_version)
-        self.repo.update(goal,expected_version)
-        return goal
+        return self.repo.revise(owner,goal_id,name,target,scenario,expected_version)
     def delete(self,owner,goal_id,expected_version):
         self.get(owner,goal_id)
         self.repo.delete(owner,goal_id,expected_version)
