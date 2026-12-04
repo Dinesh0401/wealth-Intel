@@ -122,3 +122,25 @@ def test_ten_accounts_real_backend(environment):
 def ids_as_uuid(s):
     from uuid import UUID
     return UUID(s)
+
+
+def test_concurrent_goal_revision_one_winner(environment):
+    users,tokens,url,server,thread,launch=environment
+    # The earlier test restarts its server; use a fresh server on same database.
+    instance,t,url=launch()
+    try:
+        headers={"Authorization":"Bearer "+tokens[0]}
+        body={"name":"Atomic","target":"400000","monthly":"6000","months":60,"annual_return":"0"}
+        with httpx.Client(base_url=url,headers=headers,trust_env=False) as c:
+            created=c.post("/v1/goals",json=body);assert created.status_code==201
+            path="/v1/goals/"+created.json()["id"]
+        def update(i):
+            with httpx.Client(base_url=url,headers=headers,trust_env=False) as c:
+                return c.put(path,json={**body,"monthly":str(7000+i),"expected_version":1}).status_code
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            assert sorted(pool.map(update,range(2)))==[200,409]
+        with httpx.Client(base_url=url,headers=headers,trust_env=False) as c:
+            assert c.get(path).json()["version"]==2
+            assert c.delete(path,params={"expected_version":2}).status_code==204
+    finally:
+        instance.should_exit=True;t.join(10)
