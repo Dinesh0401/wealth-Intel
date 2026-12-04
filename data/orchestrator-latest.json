@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-12-04T06:05:11.597Z",
+  "model": "qwen2.5:1.5b",
+  "goal": "Public fund research and source coverage",
+  "status": "MODEL_OR_ACTION_FAILED",
+  "trace": [
+    {
+      "step": 1,
+      "actor": "planner",
+      "status": "MODEL_OR_ACTION_FAILED"
+    }
+  ],
+  "evidence": [],
+  "selected": [],
+  "decision": "ABSTAIN",
+  "limitations": [
+    "No live broker quotes or orders",
+    "No verified current company valuation",
+    "No prospective profitability evidence"
+  ]
+}
