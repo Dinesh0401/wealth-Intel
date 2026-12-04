@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-04T06:29:10.958Z",
+  "generated": "2026-12-04T08:36:16.589Z",
   "model": "qwen2.5:1.5b",
   "goal": "Public fund research and source coverage",
   "status": "RESEARCH_COMPLETED",
@@ -93,19 +93,19 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-04T06:26:29.585Z",
+      "date": "2026-12-04T08:35:11.807Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
           {
             "company": "Reliance Industries",
-            "status": "UNVERIFIED_LEADS",
-            "links": 20
+            "status": "SOURCE_UNAVAILABLE",
+            "links": 0
           },
           {
             "company": "Tata Consultancy Services",
-            "status": "UNVERIFIED_LEADS",
-            "links": 20
+            "status": "SOURCE_UNAVAILABLE",
+            "links": 0
           },
           {
             "company": "Infosys",
