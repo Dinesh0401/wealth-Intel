@@ -64,3 +64,15 @@ class ObservationStore:
               ORDER BY o.kind,o.exchange_date,o.revision DESC LIMIT 10001""",(instrument_id,source,cutoff,cutoff)).fetchall()
             if len(rows)>10000:raise Invalid("History exceeds initial query bound")
             return tuple(Observation(r["id"],r["instrument_id"],r["source_key"],ObservationKind(r["kind"]),r["exchange_date"],r["value"],r["currency"],r["available_at"],r["retrieved_at"],r["revision"]) for r in rows)
+
+    def latest(self,instrument_id,source,kind,as_of):
+        """Indexed single-observation lookup, with current source rights gate."""
+        require_uuid(instrument_id);source=bounded_text(source,80).lower();cutoff=utc(as_of)
+        if not isinstance(kind,ObservationKind):raise Invalid("Observation kind required")
+        with self.database.reference() as c:
+            r=c.execute("""SELECT o.* FROM observations o JOIN sources s ON s.source_key=o.source_key
+              WHERE o.instrument_id=%s AND o.source_key=%s AND o.kind=%s
+              AND s.rights_status='approved' AND s.reviewed_at<=clock_timestamp()
+              AND o.available_at<=%s AND o.retrieved_at<=%s
+              ORDER BY o.exchange_date DESC,o.revision DESC LIMIT 1""",(instrument_id,source,kind.value,cutoff,cutoff)).fetchone()
+            return Observation(r["id"],r["instrument_id"],r["source_key"],ObservationKind(r["kind"]),r["exchange_date"],r["value"],r["currency"],r["available_at"],r["retrieved_at"],r["revision"]) if r else None
