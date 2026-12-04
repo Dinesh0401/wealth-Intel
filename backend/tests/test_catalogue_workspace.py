@@ -5,6 +5,7 @@ import concurrent.futures
 from pathlib import Path
 from uuid import uuid4
 from dataclasses import replace
+from datetime import datetime,timezone,timedelta
 import pytest
 import psycopg
 from psycopg import sql
@@ -13,7 +14,7 @@ from wealthintel.infrastructure.database import Database
 from wealthintel.infrastructure.migrations import migrate
 from wealthintel.modules.catalog.domain import Instrument,InstrumentKind,ProviderKey,FundDistribution
 from wealthintel.modules.catalog.source import Source,RightsStatus
-from wealthintel.modules.catalog.adapters.postgres import CatalogueReader,CatalogueWriter
+from wealthintel.modules.catalog.adapters.postgres import CatalogueReader,CatalogueWriter,SourceReviewer
 from wealthintel.modules.workspace.adapters.postgres import WorkspaceRepository,WorkspaceConflict
 from wealthintel.modules.workspace.application import WorkspaceService
 from wealthintel.modules.workspace.domain import Workspace,Watchlist
@@ -23,6 +24,7 @@ MIG=Path(__file__).resolve().parents[1]/"migrations"
 ADMIN=os.environ["TEST_ADMIN_DSN"]
 APP=os.environ["TEST_APP_DSN"]
 CAT=os.environ["TEST_CATALOG_DSN"]
+REVIEW=os.environ["TEST_REVIEW_DSN"]
 
 @pytest.fixture(scope="module")
 def environment():
@@ -35,9 +37,12 @@ def environment():
     try:
         migrate(dsn,MIG)
         with psycopg.connect(dsn) as c:
-            c.execute("GRANT USAGE ON SCHEMA public TO wealth_app,wealth_catalog")
+            c.execute("GRANT USAGE ON SCHEMA public TO wealth_app,wealth_catalog,wealth_review")
             c.execute("GRANT SELECT ON sources,instruments,instrument_sources TO wealth_app")
-            c.execute("GRANT SELECT,INSERT ON sources,instruments,instrument_sources TO wealth_catalog")
+            c.execute("GRANT SELECT,INSERT ON instruments,instrument_sources TO wealth_catalog")
+            c.execute("GRANT SELECT ON sources TO wealth_catalog,wealth_review")
+            c.execute("GRANT INSERT(source_key,name,freshness_days) ON sources TO wealth_catalog")
+            c.execute("GRANT UPDATE(rights_status,retain_raw,review_reference,reviewed_at) ON sources TO wealth_review")
             c.execute("GRANT SELECT,INSERT,UPDATE,DELETE ON workspaces,watchlists,watchlist_items TO wealth_app")
             for owner in owners:c.execute("INSERT INTO users VALUES(%s,%s)",(owner,str(owner)))
         app.open();writer.open()
@@ -152,9 +157,65 @@ def test_actual_v1_to_v2_upgrade(tmp_path):
         with psycopg.connect(dsn) as c:
             c.execute("INSERT INTO users VALUES(%s,%s)",(owner,str(owner)))
             c.execute("INSERT INTO goals VALUES(%s,%s,'Existing',100000,'INR',1000,12,0,1)",(goal,owner))
-        assert migrate(dsn,MIG)==[2]
+        assert migrate(dsn,MIG)==[2,3]
         assert migrate(dsn,MIG)==[]
         with psycopg.connect(dsn) as c:
             assert c.execute("SELECT id,owner_id,name FROM goals").fetchone()==(goal,owner,"Existing")
     finally:
         with psycopg.connect(ADMIN,autocommit=True) as c:c.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
+
+
+def test_source_approval_separation_and_revocation(environment):
+    dsn,app,writer,owners,_=environment
+    reader=CatalogueReader(app)
+    reviewer=Database(make_conninfo(REVIEW,dbname=psycopg.conninfo.conninfo_to_dict(dsn)["dbname"]),minimum=1,maximum=1)
+    reviewer.open()
+    try:
+        now=datetime.now(timezone.utc)-timedelta(seconds=2)
+        with pytest.raises(Invalid):Source("fixture","Synthetic catalogue",RightsStatus.APPROVED)
+        approved=Source("fixture","Synthetic catalogue",RightsStatus.APPROVED,False,7,"CI synthetic review only",now)
+        with pytest.raises(Invalid):CatalogueWriter(writer).add_source(approved)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            with writer.reference(write=True) as c:
+                c.execute("INSERT INTO sources(source_key,name,rights_status,review_reference,reviewed_at) VALUES('forged','Forged','approved','fake',now())")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):SourceReviewer(writer).decide(approved,RightsStatus.PENDING)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):SourceReviewer(app).decide(approved,RightsStatus.PENDING)
+        with pytest.raises(psycopg.errors.CheckViolation):
+            with reviewer.reference(write=True) as c:c.execute("UPDATE sources SET rights_status='approved' WHERE source_key='fixture'")
+        SourceReviewer(reviewer).decide(approved,RightsStatus.PENDING)
+        assert reader.source("fixture")==approved
+        with pytest.raises(Invalid):SourceReviewer(reviewer).decide(approved,RightsStatus.PENDING)
+        with pytest.raises(Invalid):SourceReviewer(reviewer).decide(replace(approved,reviewed_at=now+timedelta(days=1)),RightsStatus.APPROVED)
+        blocked=replace(approved,rights=RightsStatus.BLOCKED,review_reference="CI revocation fixture",reviewed_at=now+timedelta(seconds=1))
+        SourceReviewer(reviewer).decide(blocked,RightsStatus.APPROVED)
+        assert reader.source("fixture")==blocked
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            with reviewer.reference(write=True) as c:c.execute("DELETE FROM instruments")
+        print("SOURCE_GOVERNANCE_SEPARATION PASS",flush=True)
+    finally:reviewer.close()
+
+def test_multi_provider_stable_identity(environment):
+    _,app,writer,_,_=environment
+    cw=CatalogueWriter(writer)
+    cw.add_source(Source("second","Second fixture"))
+    i=Instrument(uuid4(),InstrumentKind.FUND,"Multi provider","fixture:multi","INR",
+      (ProviderKey("second","99"),ProviderKey("fixture","99")),FundDistribution.GROWTH)
+    cw.add_instrument(i)
+    assert CatalogueReader(app).get(i.id)==i
+    assert CatalogueReader(app).resolve(ProviderKey("second","99"))==i
+
+def test_watchlist_listing_and_versioned_delete(environment):
+    _,app,_,owners,instruments=environment
+    repo=WorkspaceRepository(app);svc=WorkspaceService(repo)
+    ws=svc.create_workspace(owners[0],"Lifecycle")
+    a=svc.create_watchlist(owners[0],ws.id,"First")
+    b=svc.create_watchlist(owners[0],ws.id,"Second")
+    page=svc.list_watchlists(owners[0],ws.id,1)
+    assert {x.id for x in page+svc.list_watchlists(owners[0],ws.id,1,page[-1].id)}=={a.id,b.id}
+    with pytest.raises(LookupError):svc.list_watchlists(owners[1],ws.id)
+    with pytest.raises(LookupError):svc.delete_watchlist(owners[1],a.id,1)
+    updated=svc.change_item(owners[0],a.id,instruments[0].id,add=True)
+    with pytest.raises(WorkspaceConflict):svc.delete_watchlist(owners[0],a.id,1)
+    svc.delete_watchlist(owners[0],a.id,updated.version)
+    assert svc.list_watchlists(owners[0],ws.id)==(b,)
+    assert repo.delete_workspace(owners[0],ws.id)
