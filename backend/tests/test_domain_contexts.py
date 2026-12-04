@@ -77,12 +77,21 @@ def test_freshness_and_mixed_series():
 def test_market_snapshot_validates_repository():
     i=instrument()
     o=replace(observation(),instrument_id=i.id)
+    from wealthintel.modules.catalog.source import Source,RightsStatus
     class Catalog:
         def get(self,_):return i
+        def source(self,key):return Source(key,"Fixture",RightsStatus.APPROVED,False,1,"CI only",NOW-timedelta(days=3))
     class Reader:
-        def history(self,*_):return (o,)
-    assert MarketService(Catalog(),Reader()).snapshot(i.id,"mfapi",NOW)[1]==o
+        def latest(self,*_):return o
+        def history(self,*_):raise AssertionError("Snapshot must not load full history")
+    assert MarketService(Catalog(),Reader()).snapshot(i.id,"mfapi",NOW)==(Availability.STALE,o)
     with pytest.raises(Invalid):MarketService(Catalog(),Reader()).snapshot(i.id,"another",NOW)
+    class Wrong(Reader):
+        def latest(self,*_):return replace(o,instrument_id=uuid4())
+    with pytest.raises(Invalid):MarketService(Catalog(),Wrong()).snapshot(i.id,"mfapi",NOW)
+    class Pending(Catalog):
+        def source(self,key):return Source(key,"Fixture")
+    assert MarketService(Pending(),Reader()).snapshot(i.id,"mfapi",NOW)==(Availability.UNAVAILABLE,None)
 
 def test_research_complete_with_evidence():
     r=running();e=evidence(r)
