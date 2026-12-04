@@ -31,3 +31,15 @@ class Database:
                 c.execute("SELECT set_config('statement_timeout',%s,true)",(str(self.statement_ms),))
                 c.execute("SET LOCAL search_path TO public, pg_catalog")
                 yield c
+
+    @contextmanager
+    def reference(self,*,write=False):
+        # The connection role, not this argument, grants write authority.
+        # Reference operations never inherit an authenticated tenant.
+        with self.pool.connection() as c:
+            with c.transaction():
+                if not write:c.execute("SET TRANSACTION READ ONLY")
+                c.execute("SELECT set_config('wealthintel.owner_id','',true)")
+                c.execute("SELECT set_config('statement_timeout',%s,true)",(str(self.statement_ms),))
+                c.execute("SET LOCAL search_path TO public, pg_catalog")
+                yield c
