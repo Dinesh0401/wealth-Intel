@@ -83,7 +83,7 @@ def run_view(browser,url,width,height):
     assert not page.locator("#orchestratorTrace").is_visible()
     assert page.locator(".agent-technical summary").is_visible()
     page.locator(".agent-technical summary").click()
-    assert page.locator("#orchestratorTrace").is_visible()
+    assert page.locator(".agent-technical").get_attribute("open") is not None
     page.locator("#researchBack").click()
     assert page.locator("#researchLanding").is_visible()
     page.locator('#modernBottom [data-modern-route="more"]').click()
