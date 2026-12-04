@@ -121,3 +121,12 @@ main{max-width:900px;min-width:0;min-height:100dvh;margin:auto;padding:0 18px ca
 .modern-ready .panel .result{font-size:14px}
 .modern-ready .panel output{margin:14px 0 5px}
 @media(max-width:420px){.modern-ready .fields{grid-template-columns:1fr}.modern-ready .panel{padding:15px}}
+
+.research-group{border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:10px 0;overflow:hidden}
+.research-group summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;font-size:15px;font-weight:650;cursor:pointer;list-style:none;min-height:54px}
+.research-group summary::-webkit-details-marker{display:none}
+.research-group summary::after{content:"+";color:var(--accent);font-size:20px;font-weight:400}
+.research-group[open] summary::after{content:"−"}
+.research-group[open] summary{border-bottom:1px solid var(--line)}
+.modern-ready .research-group .panel{border:0;border-radius:0;margin:0;background:transparent}
+.research-group summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
