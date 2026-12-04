@@ -17,3 +17,6 @@ Tests cover fresh install/replay, existing-row preservation, explicit adoption, 
 
 ## Limitations and follow-up
 This is a PostgreSQL CI foundation, not production hosting. The migration baseline verification compares v1 structure, not arbitrary subsequent out-of-band changes or all role grants. Role provisioning is currently CI-specific; production migration ownership, IAM secrets, TLS, grant review, pool tuning and backup/restore remain outstanding. No real identity provider yet. Keyset pagination and ingestion-specific roles belong to subsequent schema and governance milestones. No external provider ingestion or production migrations performed.
+
+## Initial observed result
+CI run 47324228885: 35 tests passed in 5.99 seconds against disposable PostgreSQL 16. Ten accounts and 270 denied cross-owner API requests reverified, including persistence across HTTP server restart. The single-connection pool test passed rollback, tenant-context cleanup, exhaustion and query timeout. Database errors in that run were deliberate fault injections. Two additional tests cover migration lock deadline and additive legacy upgrade; final suite verification is separate.
