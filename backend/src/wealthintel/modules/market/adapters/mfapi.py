@@ -32,6 +32,7 @@ class MFapiClient:
                 try:
                     with client.stream("GET","https://api.mfapi.in/mf/"+key.external_key,params=params,headers={"Accept":"application/json","Accept-Encoding":"identity","User-Agent":"WealthIntel/0.6"}) as response:
                         if response.status_code==200:
+                            if response.headers.get('Content-Encoding','identity').lower()!='identity':raise RetrievalError('http',attempt)
                             chunks=[];size=0;deadline=time.monotonic()+15
                             for chunk in response.iter_bytes(chunk_size=16384):
                                 if time.monotonic()>deadline:raise RetrievalError("timeout",attempt)
