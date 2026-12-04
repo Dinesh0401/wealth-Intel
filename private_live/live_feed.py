@@ -6,7 +6,8 @@ import time
 
 WATCH = {"NSE_INDEX|Nifty 50": "NIFTY 50", "NSE_INDEX|Nifty Bank": "BANK NIFTY",
          "NSE_EQ|INE002A01018": "RELIANCE", "NSE_EQ|INE467B01029": "TCS",
-         "NSE_EQ|INE009A01021": "INFY", "NSE_EQ|INE062A01020": "SBIN"}
+         "NSE_EQ|INE009A01021": "INFY", "NSE_EQ|INE062A01020": "SBIN",
+         "BSE_EQ|INE002A01018": "RELIANCE (BSE)", "BSE_EQ|INE467B01029": "TCS (BSE)"}
 
 class FeedState:
     def __init__(self, keys=WATCH, clock=time.time):
@@ -56,7 +57,7 @@ class FeedState:
                 info = data.get("marketInfo", {})
                 status = info.get("segmentStatus", {}) if isinstance(info, dict) else {}
                 if isinstance(status, dict):
-                    self.segments.update({k:v for k,v in status.items() if k in ("NSE_EQ","NSE_INDEX") and isinstance(v,str)})
+                    self.segments.update({k:v for k,v in status.items() if k in ("NSE_EQ","NSE_INDEX","BSE_EQ","BSE_INDEX") and isinstance(v,str)})
                 return
             feeds = data.get("feeds", {})
             if not isinstance(feeds, dict):
@@ -87,7 +88,7 @@ class FeedState:
                 row = dict(self.quotes.get(key, {"key":key,"name":name}))
                 segment = key.split("|",1)[0]
                 # Index session may follow NSE_EQ if no separate index status exists.
-                market = self.segments.get(segment, self.segments.get("NSE_EQ") if segment=="NSE_INDEX" else None)
+                market = self.segments.get(segment, self.segments.get(segment.replace("_INDEX","_EQ")) if segment in ("NSE_INDEX","BSE_INDEX") else None)
                 row["market_status"] = market or "UNKNOWN"
                 if not self.connected:
                     status = "DISCONNECTED"
