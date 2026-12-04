@@ -213,8 +213,9 @@ def test_privacy_export_erase_cascade_and_isolation(env):
         repo.compare_and_swap(report(r),2,lease_token=lease.token)
         PaperRepository(db).register(Registration(uuid4(),u,i,"fixture",NOW,Decimal("100"),Strategy.CASH),ProviderKey("fixture","1"))
     with psycopg.connect(dsn) as c:
-        c.execute("GRANT SELECT,DELETE ON users TO wealth_privacy")
-        for t in FIELDS:c.execute(sql.SQL("GRANT SELECT ON {} TO wealth_privacy").format(sql.Identifier(t)))
+        c.execute("GRANT SELECT(id) ON users TO wealth_privacy")
+        c.execute("GRANT DELETE ON users TO wealth_privacy")
+        for t,fields in FIELDS.items():c.execute(sql.SQL("GRANT SELECT ({}) ON {} TO wealth_privacy").format(sql.SQL(",").join(map(sql.Identifier,fields.split(","))),sql.Identifier(t)))
         for u in (owner,other):
             ws=uuid4();watch=uuid4()
             c.execute("INSERT INTO goals VALUES(%s,%s,'Fixture',100,'INR',10,12,0,1)",(uuid4(),u))
@@ -228,6 +229,9 @@ def test_privacy_export_erase_cascade_and_isolation(env):
         assert export["account"]["id"]==str(owner)
         for t in FIELDS:
             assert export[t] and all(row["owner_id"]==str(owner) for row in export[t])
+        assert export["goals"][0]["target_amount"]=="100.00"
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            with privacy_db.transaction(owner) as c:c.execute("SELECT lease_token FROM research_jobs")
         assert "lease_token" not in export["research_jobs"][0] and "idempotency_key" not in export["research_requests"][0]
         with privacy_db.transaction(owner) as c:
             assert c.execute("DELETE FROM users WHERE id=%s",(other,)).rowcount==0
