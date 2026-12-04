@@ -1,0 +1,25 @@
+package com.wealthintel.android;
+import java.net.URI;
+final class NavigationPolicy {
+    static final String HOME = "https://dinesh0401.github.io/wealth-Intel/";
+    private NavigationPolicy() {}
+    static boolean internal(String value) {
+        try {
+            URI uri=URI.create(value);
+            String path=uri.getPath();
+            return "https".equalsIgnoreCase(uri.getScheme())
+                && "dinesh0401.github.io".equalsIgnoreCase(uri.getHost())
+                && uri.getRawUserInfo()==null && (uri.getPort()==-1||uri.getPort()==443)
+                && path!=null && path.startsWith("/wealth-Intel/")
+                && !path.contains("\\") && !path.contains("%")
+                && !path.contains("/../") && !path.endsWith("/..")
+                && !path.contains("/./") && !path.endsWith("/.");
+        } catch(RuntimeException e) {return false;}
+    }
+    static boolean externalHttps(String value) {
+        try {
+            URI uri=URI.create(value);
+            return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost()!=null && uri.getRawUserInfo()==null;
+        } catch(RuntimeException e) {return false;}
+    }
+}
