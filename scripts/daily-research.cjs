@@ -1,6 +1,7 @@
 "use strict";
 const fs=require("node:fs/promises");
 const path=require("node:path");
+const {officialNews}=require("./official-news.cjs");
 function assessCompany(company,articles,errors){
  const clean=articles.filter(x=>typeof x.title==="string"&&typeof x.url==="string"&&Array.isArray(x.labels));
  const catalysts=clean.filter(x=>x.labels.includes("Potential business development")).map(x=>x.url);
@@ -10,8 +11,8 @@ function assessCompany(company,articles,errors){
 }
 function buildReport(companies,generated){
  if(!Number.isFinite(Date.parse(generated))||!Array.isArray(companies)||!companies.length)throw Error("Invalid report inputs");
- const complete=companies.every(c=>c.status!=="SOURCE_UNAVAILABLE");
- return {schemaVersion:1,generated,purpose:"Public company headline research; no investment recommendations",source:"GDELT DOC 2.0",dataStatus:complete?"QUERY_COMPLETED":"PARTIAL_OR_UNAVAILABLE",evidenceGate:"ABSTAIN — headlines are leads, not verified facts or return forecasts",companies};
+ const complete=companies.every(c=>c.status!=="SOURCE_UNAVAILABLE"&&!c.errors.length);
+ return {schemaVersion:1,generated,purpose:"Public company headline research; no investment recommendations",source:"GDELT DOC 2.0 / Infosys official RSS",dataStatus:complete?"QUERY_COMPLETED":"PARTIAL_OR_UNAVAILABLE",evidenceGate:"ABSTAIN — headlines are leads, not verified facts or return forecasts",companies};
 }
 function normalizeNews(payload,now){
  if(!Array.isArray(payload?.articles))throw Error("Unexpected provider response");
@@ -28,7 +29,7 @@ function normalizeNews(payload,now){
  if(/\b(contract|contracts|order book|order win|awarded|agreement|partnership|expansion|capacity|capex|launch|investment|acquisition)\b/.test(s))labels.push("Potential business development");
  if(/\b(loss|losses|fraud|probe|default|downgrade|penalty|lawsuit|layoffs|debt|recall|investigation|decline)\b/.test(s))labels.push("Potential risk");
  if(/\b(results|earnings|revenue|profit|margin|guidance|forecast|outlook)\b/.test(s))labels.push("Financial/outlook mention");
- out.push({title,url:u.href,seen:iso,labels:labels.length?labels:["Needs review"]});
+ out.push({title,url:u.href,seen:iso,dateType:"indexed_seen_time",source:"GDELT DOC 2.0",labels:labels.length?labels:["Needs review"]});
  }
  return out.sort((a,b)=>b.seen.localeCompare(a.seen)).slice(0,20);
 }
@@ -40,6 +41,8 @@ async function queryCompany(name,now,fetcher=fetch){
  return normalizeNews(await response.json(),now);
 }
 async function run(){const generated=new Date().toISOString(),now=Date.parse(generated),companies=[];let blocked=false;
- for(let i=0;i<watchlist.length;i++){const name=watchlist[i];if(blocked){companies.push(assessCompany(name,[],["Skipped after provider throttling"]));continue;}if(i>0)await new Promise(r=>setTimeout(r,6500));try{companies.push(assessCompany(name,await queryCompany(name,now),[]));}catch(e){companies.push(assessCompany(name,[],[e.rateLimited?"HTTP 429":"Provider request failed"]));if(e.rateLimited)blocked=true;}}
+ for(let i=0;i<watchlist.length;i++){const name=watchlist[i];let articles=[],errors=[];if(blocked){errors.push("Skipped after provider throttling");}else{if(i>0)await new Promise(r=>setTimeout(r,6500));try{articles=await queryCompany(name,now);}catch(e){errors.push(e.rateLimited?"HTTP 429":"GDELT request failed");if(e.rateLimited)blocked=true;}}
+ if(name==="Infosys"){try{const fallback=await officialNews(name,now);articles=[...articles,...fallback.articles].filter((a,i,all)=>all.findIndex(x=>x.url===a.url)===i).sort((a,b)=>b.seen.localeCompare(a.seen)).slice(0,20);errors.push(...fallback.errors);}catch{errors.push("Issuer RSS unavailable");}}
+ const company=assessCompany(name,articles,errors);if(articles.length&&errors.length)company.status="UNVERIFIED_LEADS";companies.push(company);}
  const report=buildReport(companies,generated);const dir=path.join(__dirname,"..","data");await fs.mkdir(dir,{recursive:true});const temp=path.join(dir,"latest.json.tmp");await fs.writeFile(temp,JSON.stringify(report,null,2)+"\n");await fs.rename(temp,path.join(dir,"latest.json"));console.log(report.dataStatus);}
 module.exports={assessCompany,buildReport,normalizeNews,queryCompany};if(require.main===module)run().catch(e=>{console.error(e.message);process.exitCode=1;});
