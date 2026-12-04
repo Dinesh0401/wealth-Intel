@@ -1,0 +1,25 @@
+name: Live market page deployment smoke
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/live-market-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Verify deployed page and entry link
+        run: |
+          set -euo pipefail
+          base=https://dinesh0401.github.io/wealth-Intel
+          for i in $(seq 1 8); do
+            if curl -fsS --max-time 12 "$base/live-market.html" -o /tmp/live.html && grep -q 'Latest market data' /tmp/live.html && curl -fsS --max-time 12 "$base/latest-nav.js" -o /tmp/latest.js && grep -q 'parseLatest' /tmp/latest.js && curl -fsS --max-time 12 "$base/index.html" -o /tmp/home.html && grep -q 'href="./live-market.html"' /tmp/home.html; then
+              echo 'LIVE_MARKET_PAGES_DEPLOYMENT PASS'
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
