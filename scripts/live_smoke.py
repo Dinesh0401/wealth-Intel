@@ -19,10 +19,10 @@ def fetch_text(url):
 def main():
     url = None
     for attempt in range(6):
-        candidate = BASE + "?" + urlencode({"release": "atlas-6", "verify": time.time_ns()})
+        candidate = BASE + "?" + urlencode({"release": "atlas-7", "verify": time.time_ns()})
         try:
             html = fetch_text(candidate)
-            if 'name="wealthintel-release" content="atlas-6"' in html:
+            if 'name="wealthintel-release" content="atlas-7"' in html:
                 url = candidate
                 break
         except Exception:
@@ -30,8 +30,8 @@ def main():
         if attempt < 5:
             time.sleep(10)
     if url is None:
-        raise RuntimeError("Published Pages release not reachable or not atlas-6")
-    print("LIVE_HTTPS_RELEASE: atlas-6")
+        raise RuntimeError("Published Pages release not reachable or not atlas-7")
+    print("LIVE_HTTPS_RELEASE: atlas-7")
     report = json.loads(fetch_text(REPORT+"?verify="+str(time.time_ns())))
     generated = datetime.fromisoformat(report["generated"].replace("Z","+00:00"))
     age = (datetime.now(timezone.utc)-generated).total_seconds()
@@ -48,6 +48,7 @@ def main():
         page.goto(url,wait_until="domcontentloaded",timeout=30000)
         page.wait_for_selector("#modernMain.modern-ready")
         assert page.locator("#modernHome").is_visible()
+        assert page.locator("#homeGoalValue").inner_text()=="Set your goal"
         assert page.locator(".home-goal").evaluate("(e)=>getComputedStyle(e).borderRadius")=="23px"
         assert page.evaluate("document.documentElement.scrollWidth")<=391
         assert page.locator("#modernBottom button").count()==5
