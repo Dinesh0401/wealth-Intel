@@ -55,6 +55,7 @@ class SourceReviewer:
     def decide(self,source,expected_rights):
         if not isinstance(source,Source) or source.rights==RightsStatus.PENDING or not isinstance(expected_rights,RightsStatus):raise Invalid("Reviewed decision required")
         with self.database.reference(write=True) as c:
+            c.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,31004))",(source.key,))
             result=c.execute("""UPDATE sources SET rights_status=%s,retain_raw=%s,review_reference=%s,reviewed_at=%s
               WHERE source_key=%s AND rights_status=%s AND (reviewed_at IS NULL OR reviewed_at<%s)
               AND %s<=clock_timestamp()""",(source.rights.value,source.retain_raw,source.review_reference,source.reviewed_at,source.key,expected_rights.value,source.reviewed_at,source.reviewed_at))
