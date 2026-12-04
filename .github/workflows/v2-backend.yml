@@ -29,6 +29,7 @@ jobs:
     env:
       PYTHONPATH: backend/src
       TEST_ADMIN_DSN: postgresql://postgres:disposable_ci_only@127.0.0.1:5432/wealthintel_test
+      TEST_PRIVACY_DSN: postgresql://wealth_privacy:disposable_privacy_only@127.0.0.1:5432/wealthintel_test
       TEST_WORKER_DSN: postgresql://wealth_worker:disposable_worker_only@127.0.0.1:5432/wealthintel_test
       TEST_INGEST_DSN: postgresql://wealth_ingest:disposable_ingest_only@127.0.0.1:5432/wealthintel_test
       TEST_REVIEW_DSN: postgresql://wealth_review:disposable_review_only@127.0.0.1:5432/wealthintel_test
@@ -50,5 +51,6 @@ jobs:
               c.execute("CREATE ROLE wealth_review LOGIN PASSWORD 'disposable_review_only' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
               c.execute("CREATE ROLE wealth_ingest LOGIN PASSWORD 'disposable_ingest_only' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
               c.execute("CREATE ROLE wealth_worker LOGIN PASSWORD 'disposable_worker_only' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
+              c.execute("CREATE ROLE wealth_privacy LOGIN PASSWORD 'disposable_privacy_only' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
           PY
       - run: python -m pytest -q -s backend/tests
