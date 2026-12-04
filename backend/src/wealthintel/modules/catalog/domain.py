@@ -33,6 +33,7 @@ class Instrument:
         object.__setattr__(self,"name",bounded_text(self.name,200))
         object.__setattr__(self,"canonical_key",bounded_text(self.canonical_key,128))
         if not isinstance(self.provider_keys,tuple) or any(not isinstance(k,ProviderKey) for k in self.provider_keys) or len(set(self.provider_keys))!=len(self.provider_keys):raise Invalid("Invalid or duplicate provider identity")
+        object.__setattr__(self,"provider_keys",tuple(sorted(self.provider_keys,key=lambda k:(k.source,k.external_key))))
         if self.kind==InstrumentKind.FUND:
             if not isinstance(self.distribution,FundDistribution):raise Invalid("Fund distribution type required")
         elif self.distribution is not None:raise Invalid("Distribution type only applies to funds")
