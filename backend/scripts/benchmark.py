@@ -56,29 +56,38 @@ def main():
             with httpx.Client(base_url=url,headers={"Authorization":"Bearer "+t},trust_env=False) as c:
                 r=c.post("/v1/goals",json=body);assert r.status_code==201
                 ids.append(r.json()["id"])
-        rounds=[]
+        rounds=[]; acknowledged=[1]*100
         def run(n,duration):
             barrier=threading.Barrier(n);deadline=[0];lock=threading.Lock()
             def one(i):
-                lat=[];errors=0;version=1
+                lat=[];reads=[];writes=[];errors=0;denied=0;leaks=0;version=acknowledged[i]
                 with httpx.Client(base_url=url,headers={"Authorization":"Bearer "+tokens[i]},timeout=10,trust_env=False) as c:
                     barrier.wait(timeout=30)
                     with lock:
                         if not deadline[0]:deadline[0]=time.monotonic()+duration
+                    probe=c.get('/v1/goals/'+ids[(i+1)%100])
+                    denied=int(probe.status_code==404);leaks=int(probe.status_code!=404)
                     while time.monotonic()<deadline[0]:
                         start=time.perf_counter()
                         try:
                             r=c.get("/v1/goals/"+ids[i])
                             assert r.status_code==200 and r.json()["id"]==ids[i]
+                            reads.append((time.perf_counter()-start)*1000)
                             version=r.json()["version"]
+                            assert version==acknowledged[i]
+                            write_start=time.perf_counter()
                             r=c.put("/v1/goals/"+ids[i],json={**body,"expected_version":version})
                             assert r.status_code==200 and r.json()["version"]==version+1
+                            writes.append((time.perf_counter()-write_start)*1000)
+                            acknowledged[i]=version+1
                             lat.append((time.perf_counter()-start)*1000)
                         except Exception:errors+=1
-                return lat,errors
+                return lat,errors,reads,writes,denied,leaks
             start=time.monotonic()
             with cf.ThreadPoolExecutor(max_workers=n) as p:rows=list(p.map(one,range(n)))
-            result=stats([x for a,_ in rows for x in a],sum(e for _,e in rows),time.monotonic()-start)
+            elapsed=time.monotonic()-start
+            result=stats([x for a,*_ in rows for x in a],sum(row[1] for row in rows),elapsed)
+            result.update(read=stats([x for row in rows for x in row[2]],0,elapsed),write=stats([x for row in rows for x in row[3]],0,elapsed),cross_owner_denied=sum(row[4] for row in rows),unexpected_cross_owner=sum(row[5] for row in rows))
             result.update(users=n,seconds=duration);print("PERF_HTTP "+json.dumps(result),flush=True);rounds.append(result)
         for n in (10,50,100):run(n,8)
         run(50,int(os.environ.get("SUSTAINED_SECONDS","30")))
@@ -92,9 +101,15 @@ def main():
         market=stats(lat,0,time.monotonic()-t);print("PERF_MARKET "+json.dumps(market),flush=True)
         with psycopg.connect(ADMIN) as c:
             assert c.execute("SELECT count(*) FROM goals WHERE owner_id=ANY(%s)",(owners,)).fetchone()[0]==100
-        result={"fixture_observations":100000,"http_rounds":rounds,"market":market,"explain":plan,"pool":db.pool.get_stats()}
+            actual={str(row[0]):row[1] for row in c.execute("SELECT id,version FROM goals WHERE owner_id=ANY(%s)",(owners,)).fetchall()}
+            assert all(actual[id]==v for id,v in zip(ids,acknowledged)), "Acknowledged-write version mismatch"
+        print("PERF_ACK_RECONCILED "+str(sum(v-1 for v in acknowledged)),flush=True)
+        result={"acknowledged_updates":sum(v-1 for v in acknowledged),"fixture_observations":100000,"http_rounds":rounds,"market":market,"explain":plan,"pool":db.pool.get_stats()}
         Path("performance-results.json").write_text(json.dumps(result,indent=2,default=str))
-        assert all(r["ok"]>0 and r["errors"]/(r["ok"]+r["errors"])<=.01 for r in rounds)
+        assert all(r["ok"]>0 and r["errors"]/(r["ok"]+r["errors"])<=.01 and r["unexpected_cross_owner"]==0 for r in rounds)
+        assert sum(v-1 for v in acknowledged)==sum(r["ok"] for r in rounds)
+        # Latency gates are reported, not hidden behind a successful functional run.
+        print("PERF_LATENCY_GATE "+json.dumps({"market":market["p95_ms"]<300,"planning":all(r["read"]["p95_ms"] is not None and r["write"]["p95_ms"] is not None and max(r["read"]["p95_ms"],r["write"]["p95_ms"])<500 for r in rounds)}),flush=True)
     finally:
         db.close();server.should_exit=True;thread.join(10)
 if __name__=="__main__":main()
