@@ -34,13 +34,14 @@ def run_view(browser,url,width,height):
     page.goto(url)
     page.wait_for_selector("#modernMain.modern-ready")
     assert page.locator("#modernHome").is_visible()
-    assert page.locator("meta[name=wealthintel-release]").get_attribute("content")=="atlas-6"
+    assert page.locator("meta[name=wealthintel-release]").get_attribute("content")=="atlas-7"
     assert page.locator(".home-goal").evaluate("(e)=>getComputedStyle(e).borderRadius")=="23px"
     assert page.locator(".quick-grid").evaluate("(e)=>getComputedStyle(e).display")=="grid"
     assert page.locator(".modern-query").evaluate("(e)=>getComputedStyle(e).position")=="static"
     assert not page.locator("#plan").is_visible()
-    assert "₹" in page.locator("#homeGoalValue").inner_text()
-    assert "%" in page.locator("#homeGoalPct").inner_text()
+    assert page.locator("#homeGoalValue").inner_text()=="Set your goal"
+    assert not page.locator("#homeGoalDetails").is_visible()
+    assert page.locator("#homeSavedFunds").inner_text()=="No saved funds yet."
     check_layout(page,width,height)
     if width==390:page.screenshot(path=str(OUT/"01-overview.png"),full_page=True)
     page.locator("#modernMenu").click()
@@ -52,9 +53,19 @@ def run_view(browser,url,width,height):
     assert not page.locator("#modernDrawer").is_visible()
     assert page.locator('#modernBottom [data-modern-route="plan"]').get_attribute("aria-current")=="page"
     check_layout(page,width,height)
-    before=page.locator("#fundOut").inner_text()
-    page.locator("#monthly").fill("20000")
-    assert page.locator("#fundOut").inner_text()!=before
+    assert page.locator("#target").input_value()==""
+    for k,v in {"target":"4500000","share":"35","monthly":"23000","years":"7","rate":"4"}.items():
+        page.locator("#"+k).fill(v)
+    assert "₹" in page.locator("#fundOut").inner_text()
+    page.locator("#saveGoal").click()
+    assert page.locator("#goalStatus").inner_text()=="Goal saved."
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_selector("#modernMain.modern-ready")
+    assert page.locator("#target").input_value()=="4500000"
+    assert page.locator("#monthly").input_value()=="23000"
+    page.locator('#modernBottom [data-modern-route="home"]').click()
+    assert "45,00,000" in page.locator("#homeGoalValue").inner_text()
+    page.locator('#modernBottom [data-modern-route="plan"]').click()
     if width==390:page.screenshot(path=str(OUT/"03-plan.png"),full_page=True)
     page.locator('#modernBottom [data-modern-route="market"]').click()
     assert page.locator("#market").is_visible()
