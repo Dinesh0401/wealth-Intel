@@ -1,0 +1,9 @@
+# Phase 3C — Increment 3: durable scheduling
+
+Migration 006 adds ingestion_schedules, ingestion_source_gate, running-attempt lease deadlines, a unique active attempt per source and a composite FK tying successful attempts to the exact batch identity and digest. It closes preexisting running attempts during migration; deploy only with old workers stopped. Existing accepted observations are not changed.
+
+Scheduler.claim() atomically claims one due enabled schedule for an approved source, with a 240-second lease, source-wide lease and a cooldown. Scheduler.finish() is fenced by token and expiry, schedules successful runs at their configured interval and failures using bounded exponential backoff. First and weekly refreshes are full, otherwise incremental. Expired schedule leases can be reclaimed. The pipeline checks the schedule token before starting, closes expired attempts and uses a 180-second attempt lease. An expired or superseded attempt cannot commit canonical data; the transaction rolls back. Network operations remain outside database transactions.
+
+These are cooperative trusted-worker controls, not exactly-once HTTP requests. A stalled process may continue network I/O after its lease expires; storage is fenced, not the external provider. Source-wide cooldown applies to scheduled jobs, not manual calls or each internal HTTP retry; enforce provider-specific request limits before enabling real traffic. Manual invocation is restricted to trusted operators. No production scheduler loop, approved real source, live retrieval, or deployment is claimed. The CI database uses synthetic source approval and mock HTTP. Production governance still needs actual permitted scope, retention, global retry quotas and operational review.
+
+Tests cover contention, source approval, expired schedule and attempt recovery, stale token denial, cooldown, full-refresh selection, failure reschedule, atomic rollback and prior integration regression.
