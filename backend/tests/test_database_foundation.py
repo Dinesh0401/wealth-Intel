@@ -128,3 +128,23 @@ def test_pool_owner_reuse_rollback_and_bounds(isolated):
         with db.transaction(u2) as c:assert c.execute("SELECT id FROM goals").fetchone()["id"]==g2
     finally:db.close()
     print("PHASE3A_POOL_ISOLATION_ROLLBACK_TIMEOUT PASS",flush=True)
+
+
+def test_lock_timeout_does_not_change_schema(isolated):
+    from wealthintel.infrastructure.migrations import LOCK
+    dsn,_=isolated
+    with psycopg.connect(dsn,autocommit=True) as c:
+        c.execute("SELECT pg_advisory_lock(%s)",(LOCK,))
+        with pytest.raises(MigrationError,match="lock timeout"):migrate(dsn,MIG,lock_timeout=.2)
+        assert c.execute("SELECT to_regclass('public.schema_migrations')").fetchone()==(None,)
+    assert migrate(dsn,MIG)==[1]
+
+def test_additive_legacy_upgrade_preserves_goal(isolated,tmp_path):
+    dsn,_=isolated;legacy(dsn);owner,goal=seed(dsn)
+    shutil.copytree(MIG,tmp_path/"m")
+    (tmp_path/"m"/"002_additive.sql").write_text("ALTER TABLE goals ADD COLUMN note text;")
+    assert migrate(dsn,tmp_path/"m",adopt_legacy=True)==[2]
+    assert migrate(dsn,tmp_path/"m")==[]
+    with psycopg.connect(dsn) as c:
+        assert c.execute("SELECT owner_id,id,name,note FROM goals").fetchone()==(owner,goal,"Existing goal",None)
+        assert c.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()==[(1,),(2,)]
