@@ -1,7 +1,6 @@
 """Owner-scoped PostgreSQL workspace and watchlist repository."""
 from wealthintel.shared.domain import Invalid,require_uuid
-from ..domain import Workspace,Watchlist
-class WorkspaceConflict(RuntimeError):pass
+from ..domain import Workspace,Watchlist,WorkspaceConflict
 class WorkspaceRepository:
     def __init__(self,database):self.database=database
     def add_workspace(self,workspace):
@@ -49,3 +48,21 @@ class WorkspaceRepository:
         require_uuid(workspace_id)
         with self.database.transaction(owner) as c:
             return c.execute("DELETE FROM workspaces WHERE owner_id=%s AND id=%s",(owner,workspace_id)).rowcount==1
+
+    def list_watchlists(self,owner,workspace_id,limit=20,after=None):
+        require_uuid(workspace_id)
+        if type(limit) is not int or not 1<=limit<=100:raise Invalid("Invalid page size")
+        if after is not None:require_uuid(after)
+        with self.database.transaction(owner) as c:
+            rows=c.execute("""SELECT w.*,s.name AS workspace_name,
+              ARRAY(SELECT i.instrument_id FROM watchlist_items i WHERE i.owner_id=w.owner_id AND i.watchlist_id=w.id ORDER BY i.position) AS instruments
+              FROM watchlists w JOIN workspaces s ON (s.owner_id,s.id)=(w.owner_id,w.workspace_id)
+              WHERE w.owner_id=%s AND w.workspace_id=%s AND (%s::uuid IS NULL OR w.id>%s::uuid)
+              ORDER BY w.id LIMIT %s""",(owner,workspace_id,after,after,limit)).fetchall()
+            return tuple(Watchlist(r["id"],Workspace(r["workspace_id"],r["owner_id"],r["workspace_name"]),r["name"],tuple(r["instruments"]),r["version"]) for r in rows)
+    def delete_watchlist(self,owner,watch_id,expected_version):
+        require_uuid(watch_id)
+        if type(expected_version) is not int or expected_version<1:raise Invalid("Invalid version")
+        with self.database.transaction(owner) as c:
+            changed=c.execute("DELETE FROM watchlists WHERE owner_id=%s AND id=%s AND version=%s",(owner,watch_id,expected_version))
+            if changed.rowcount!=1:raise WorkspaceConflict("Watchlist changed or missing")
