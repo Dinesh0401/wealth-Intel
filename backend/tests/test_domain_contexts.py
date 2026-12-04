@@ -63,6 +63,10 @@ def test_conflicting_same_revision_rejected():
     o=observation()
     with pytest.raises(Invalid):point_in_time([o,replace(o,value=D("102"))],NOW)
 
+def test_conflicting_older_revision_order_independent():
+    o=observation();new=replace(o,id=uuid4(),revision=2)
+    with pytest.raises(Invalid):point_in_time([new,o,replace(o,value=D("102"))],NOW)
+
 def test_freshness_and_mixed_series():
     o=observation()
     assert latest_status([o],NOW)==(Availability.CURRENT,o)
