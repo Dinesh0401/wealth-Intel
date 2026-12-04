@@ -5,6 +5,8 @@ on:
     paths:
       - '**.js'
       - '**.cjs'
+      - '**.ts'
+      - '**.css'
       - 'scripts/*.py'
       - 'index.html'
       - '.github/workflows/research.yml'
@@ -28,6 +30,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.cjs
+      - run: npx --yes --package typescript@5.9.3 tsc --noEmit --strict --target ES2022 --module ES2022 --lib ES2022,DOM,DOM.Iterable src/modern-ui.ts
+      - run: python3 scripts/validate_mobile.py
   daily:
     if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'activate autonomous research runner')) && github.ref == 'refs/heads/main'
     needs: tests
