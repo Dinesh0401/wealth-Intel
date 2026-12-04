@@ -13,6 +13,7 @@ import psycopg
 import pytest
 import uvicorn
 from wealthintel.bootstrap import build_app
+from wealthintel.infrastructure.migrations import migrate
 from wealthintel.modules.identity.authentication import TestCredentials
 from wealthintel.modules.planning.domain import Money, Scenario, DomainError
 
@@ -32,9 +33,9 @@ def environment():
     # Disposable CI database only. Migration is applied before any requests.
     users=[uuid4() for _ in range(10)]
     tokens=[secrets.token_urlsafe(32) for _ in users]
-    migration=Path(__file__).resolve().parents[1]/"migrations"/"001_planning.sql"
+    migration=Path(__file__).resolve().parents[1]/"migrations"
+    migrate(ADMIN,migration)
     with psycopg.connect(ADMIN) as c:
-        c.execute(migration.read_text())
         c.execute("GRANT USAGE ON SCHEMA public TO wealth_app")
         c.execute("GRANT SELECT,INSERT,UPDATE,DELETE ON goals TO wealth_app")
         for u in users:c.execute("INSERT INTO users(id,external_subject) VALUES (%s,%s)",(u,"test-"+str(u)))
