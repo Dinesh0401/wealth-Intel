@@ -51,7 +51,7 @@ function initModernUI(): void {
       if(!agent.disabled)agent.click();
       if(!nav.disabled)nav.click();
     }
-    if(dest.anchor) requestAnimationFrame(()=>{const target=document.getElementById(dest.anchor!);target?.scrollIntoView({block:"center"});target?.focus({preventScroll:true});});
+    if(dest.anchor) requestAnimationFrame(()=>{const target=document.getElementById(dest.anchor!);const group=target?.closest("details");if(group)group.open=true;target?.scrollIntoView({block:"center"});target?.focus({preventScroll:true});});
   }
   document.addEventListener("click",e=>{
     const node=(e.target as Element | null)?.closest<HTMLElement>("[data-modern-route]");
