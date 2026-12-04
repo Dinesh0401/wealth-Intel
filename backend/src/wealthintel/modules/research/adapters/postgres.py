@@ -76,6 +76,7 @@ class PostgresResearchRepository:
             if not job:raise ResearchConflict("Research job missing")
             if run.state!=RunState.CANCELLED:
                 if lease_token is None or job["state"]!="leased" or job["lease_token"]!=lease_token or job["lease_until"]<=job["now"]:raise ResearchConflict("Valid research lease required")
+            if job["recovery_only"] and run.state not in (RunState.RUNNING,RunState.FAILED,RunState.CANCELLED):raise ResearchConflict("Recovery lease cannot publish")
             old=self._load(c,owner,run.id)
             if run.state==RunState.RUNNING:expected=old.start(run.started_at)
             elif run.state==RunState.CANCELLED:expected=old.cancel(run.finished_at)
@@ -97,4 +98,4 @@ class PostgresResearchRepository:
             self._event(c,run)
             terminal={RunState.COMPLETED:"done",RunState.PARTIAL:"done",RunState.FAILED:"dead",RunState.CANCELLED:"cancelled"}.get(run.state)
             if terminal:
-                c.execute("UPDATE research_jobs SET state=%s,lease_token=NULL,lease_until=NULL WHERE owner_id=%s AND run_id=%s",(terminal,owner,run.id))
+                c.execute("UPDATE research_jobs SET state=%s,lease_token=NULL,lease_until=NULL,recovery_only=false WHERE owner_id=%s AND run_id=%s",(terminal,owner,run.id))
