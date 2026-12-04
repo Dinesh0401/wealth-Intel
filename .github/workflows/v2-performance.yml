@@ -36,7 +36,6 @@ jobs:
       PYTHONPATH: backend/src
       TEST_ADMIN_DSN: postgresql://postgres:disposable_ci_only@127.0.0.1:5432/wealthintel_test
       TEST_APP_DSN: postgresql://wealth_app:disposable_app_only@127.0.0.1:5432/wealthintel_test
-      POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
       SUSTAINED_SECONDS: ${{ inputs.sustained_seconds || '30' }}
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +56,8 @@ jobs:
           free -m
       - run: python backend/scripts/benchmark.py
       - run: python backend/scripts/recovery_check.py
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
