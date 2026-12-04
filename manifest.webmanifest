@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "WealthIntel AI — Personal Research",
+  "short_name": "WealthIntel",
+  "description": "Personal finance research and scenario planning. No trading or guaranteed returns.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1515",
+  "theme_color": "#10231e",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "finance",
+    "productivity"
+  ]
+}
