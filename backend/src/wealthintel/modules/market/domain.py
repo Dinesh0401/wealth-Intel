@@ -34,12 +34,14 @@ class Observation:
         if type(self.day) is not date or self.day>(a+timedelta(hours=5,minutes=30)).date() or a>r:raise Invalid("Invalid observation chronology")
         if type(self.revision) is not int or self.revision<1:raise Invalid("Invalid revision")
 def point_in_time(rows,as_of):
-    cutoff=utc(as_of);visible={}
+    cutoff=utc(as_of);visible={};revisions={}
     for row in rows:
         if row.available_at>cutoff or row.retrieved_at>cutoff:continue
         key=(row.instrument_id,row.source,row.kind,row.day)
+        revision_key=(*key,row.revision)
+        if revision_key in revisions and revisions[revision_key]!=row:raise Invalid("Conflicting observation revision")
+        revisions[revision_key]=row
         old=visible.get(key)
-        if old and row.revision==old.revision and row!=old:raise Invalid("Conflicting observation revision")
         if old is None or row.revision>old.revision:visible[key]=row
     return tuple(sorted(visible.values(),key=lambda r:(str(r.instrument_id),r.source,r.kind,r.day)))
 def latest_status(rows,as_of,max_age_days=7):
