@@ -1,6 +1,6 @@
 "use strict";
 const fs=require("node:fs/promises"),path=require("node:path");
-const watch=[{code:"119551",name:"SBI Bluechip Fund"},{code:"120716",name:"HDFC Flexi Cap Fund"}];
+const watch=[{code:"120716",name:"UTI Nifty 50 Index Fund - Direct Plan - Growth"}];
 function validateNAV(payload,code,now){
  if(String(payload?.meta?.scheme_code)!==String(code)||typeof payload.meta.scheme_name!=="string"||!Array.isArray(payload.data))throw Error("Scheme mismatch");
  const seen=new Map();
@@ -31,7 +31,7 @@ async function selectEvidence(metrics,chooser){
 async function choose(metrics){
  const r=await fetch("http://127.0.0.1:11434/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(90000),body:JSON.stringify({model:"qwen2.5:1.5b",stream:false,format:{type:"object",properties:{selected:{type:"array",items:{type:"string"}}},required:["selected"],additionalProperties:false},options:{temperature:0,num_predict:100},messages:[{role:"system",content:"Select existing evidence IDs for a risk review. Include every fund with a missing 365 day return or a negative drawdown if possible. Never recommend an investment. Return only the JSON IDs."},{role:"user",content:JSON.stringify(metrics)}]})});if(!r.ok)throw Error("Inference unavailable");return JSON.parse((await r.json()).message.content);
 }
-async function run(){const generated=new Date().toISOString(),now=Date.parse(generated),metrics=[],errors=[];for(const w of watch){try{metrics.push(await loadScheme(w.code,now));}catch{errors.push({code:w.code,status:"NAV_UNAVAILABLE"});}}
+async function run(){const generated=new Date().toISOString(),now=Date.parse(generated),metrics=[],errors=[];for(const w of watch){try{const m=await loadScheme(w.code,now);if(m.name.trim().toLowerCase()!==w.name.toLowerCase())throw Error("Unexpected scheme identity");metrics.push(m);}catch{errors.push({code:w.code,status:"NAV_UNAVAILABLE"});}}
  const review=await selectEvidence(metrics,choose),report={schemaVersion:1,generated,source:"MFapi.in historical NAV (not intraday prices)",model:"qwen2.5:1.5b",metrics,errors,...review,decision:"ABSTAIN — historical NAV does not predict returns"};
  const dir=path.join(__dirname,"..","data");await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,"nav-agent-latest.json.tmp"),JSON.stringify(report,null,2)+"\n");await fs.rename(path.join(dir,"nav-agent-latest.json.tmp"),path.join(dir,"nav-agent-latest.json"));console.log(report.status);}
 module.exports={validateNAV,summarize,loadScheme,selectEvidence};if(require.main===module)run().catch(()=>{console.error("NAV research failed");process.exitCode=1;});
