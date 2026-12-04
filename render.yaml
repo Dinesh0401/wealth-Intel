@@ -1,0 +1,22 @@
+# Restricted staging only. No database or paid resource is provisioned by this blueprint.
+services:
+  - type: web
+    name: wealthintel-v2-staging
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: PYTHONPATH=src uvicorn wealthintel.staging:factory --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: WEALTHINTEL_MODE
+        value: restricted-staging
+      - key: WEALTHINTEL_APP_DSN
+        sync: false
+      - key: WEALTHINTEL_STAGING_TOKEN_SHA256
+        sync: false
+      - key: WEALTHINTEL_STAGING_OWNER
+        sync: false
