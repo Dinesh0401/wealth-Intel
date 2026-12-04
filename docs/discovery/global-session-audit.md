@@ -19,3 +19,6 @@ P2: expand international instruments only after user demand, provider terms, cur
 
 ## Decision rule
 Automated regression outcomes guide engineering, not product-market fit. Failures need individual triage; a passing candidate does not establish secure production readiness or human satisfaction. Human pilot remains BLOCKED_NO_PARTICIPANTS. Do not count these sessions in the pilot evaluator.
+
+## Observed results — 2026-12-04
+GitHub Actions run 47290440158 completed successfully. The baseline passed 20/50; candidate passed 50/50. Across all ten region configurations: goals and outage recovery passed both rounds; identity mismatch, partial report detail and blocked storage each failed ten baseline sessions and passed ten candidate sessions. The storage assertion was labeled PERSONAL_STATE_LEAK_OR_DEFAULT in the harness; the observed issue is startup state initialization under denied storage, not evidence of a personal-data leak. Individual results are recorded in global-session-results.json. Live public smoke run 47290434504 passed Atlas 9, with partial company coverage still explicitly visible. Unit regression run 47290434509 passed 66 JS and 13 Python tests, and mobile smoke run 47290428674 passed all three tested widths. Human discovery remains pending; this audit does not measure real users' satisfaction or product-market fit.
