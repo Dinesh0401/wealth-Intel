@@ -19,6 +19,8 @@ from wealthintel.shared.domain import Invalid
 from wealthintel.modules.market.adapters.mfapi import MFapiClient,RetrievalError
 from wealthintel.modules.market.adapters.pipeline import NavPipeline
 from wealthintel.modules.market.adapters.scheduler import Scheduler
+from wealthintel.modules.market.adapters.quality import MarketQuality
+from wealthintel.modules.market.domain import ObservationKind
 
 KEY=ProviderKey("mfapi","123456")
 INST=Instrument(uuid4(),InstrumentKind.FUND,"Fixture Fund Growth","fixture:nav","INR",(KEY,),FundDistribution.GROWTH)
@@ -212,3 +214,24 @@ def test_expired_attempt_cannot_publish(environment):
     assert pipe.run(INST,KEY)["status"]=="succeeded"
     with psycopg.connect(dsn) as c:
         assert c.execute("SELECT status FROM ingestion_attempts WHERE id=%s",(attempt,)).fetchone()==("failed",)
+
+
+def test_quality_reconciliation_and_latest_snapshot(environment):
+    dsn,review,ingest,reader=environment
+    with psycopg.connect(dsn) as c:
+        c.execute("INSERT INTO ingestion_schedules(source_key,external_key,instrument_id,enabled,interval_seconds,next_due) VALUES(%s,%s,%s,true,60,now())",(KEY.source,KEY.external_key,INST.id))
+    quality=MarketQuality(ingest);store=ObservationStore(ingest);read=ObservationStore(reader)
+    assert quality.snapshot(NOW)["coverage"]["blocked"]==1
+    SourceReviewer(review).decide(Source("mfapi","Synthetic fixture only",RightsStatus.APPROVED,False,7,"CI only",FIRST-timedelta(days=1)),RightsStatus.PENDING)
+    assert quality.snapshot(NOW)["coverage"]["missing"]==1
+    store.ingest_nav(payload(),INST,KEY,FIRST)
+    store.ingest_nav(payload("101"),INST,KEY,FIRST+timedelta(hours=1))
+    assert read.latest(INST.id,"mfapi",ObservationKind.NAV,FIRST).value==Decimal("100.125")
+    assert read.latest(INST.id,"mfapi",ObservationKind.NAV,NOW).value==Decimal("101")
+    assert read.latest(INST.id,"mfapi",ObservationKind.NAV,FIRST-timedelta(seconds=1)) is None
+    assert quality.snapshot(NOW)["coverage"]["current"]==1
+    assert quality.snapshot(NOW+timedelta(days=10))["coverage"]["stale"]==1
+    assert quality.snapshot(NOW)["ledger_mismatches"]==0
+    with psycopg.connect(dsn) as c:c.execute("UPDATE ingestion_runs SET inserted_count=0,duplicate_count=1,revised_count=0 WHERE revised_count=1")
+    assert quality.snapshot(NOW)["ledger_mismatches"]==1
+    print("PHASE3E_QUALITY_RECONCILIATION PASS",flush=True)
