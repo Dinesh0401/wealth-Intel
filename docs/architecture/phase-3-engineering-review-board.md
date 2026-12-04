@@ -58,3 +58,6 @@ Benchmark records successful endpoint latency samples separately, cross-owner GE
 3F governance/security is not complete. Prior CI isolation is necessary but insufficient for release.
 
 Decision: GO for controlled internal engineering and governance implementation; NO-GO for public V2 production, live market ingestion or financial recommendation claims. Do not mark Phase 3 complete solely because the short workflow passes. Next: inspect new benchmark evidence, profile remaining bottleneck, implement 3F role/retention/export/deletion contracts and verify. Keep the public static beta separate.
+
+## Observed verification
+Regression run 47334160392 completed successfully: 72 passed in 9.18s. Includes atomic goal revision race, indexed market use-case contract and existing PostgreSQL security/research/ingestion regressions. Independent benchmark matrix run 47334238656 was triggered; neither duration was verified when this entry was recorded. Do not substitute prior benchmark results for this revised code.
