@@ -33,7 +33,8 @@ def env():
     try:
         migrate(dsn,Path(__file__).resolve().parents[1]/"migrations")
         with psycopg.connect(dsn) as c:
-            c.execute("GRANT USAGE ON SCHEMA public TO wealth_app,wealth_worker")
+            c.execute("GRANT USAGE ON SCHEMA public TO wealth_app,wealth_worker,wealth_privacy")
+            c.execute("GRANT SELECT ON observations,ingestion_runs,sources TO wealth_app")
             c.execute("GRANT SELECT,UPDATE ON research_jobs TO wealth_worker")
             c.execute("CREATE POLICY worker_queue ON research_jobs TO wealth_worker USING (true) WITH CHECK (true)")
             c.execute("GRANT SELECT,INSERT,UPDATE ON research_jobs TO wealth_app")
@@ -183,3 +184,64 @@ def test_worker_tick_and_paper_registrations(env):
             with db.transaction(owner) as c:c.execute("UPDATE paper_registrations SET capital=1")
     with pytest.raises(Invalid):paper.register(Registration(uuid4(),owners[0],i,"fixture",NOW+timedelta(days=1),Decimal("100"),Strategy.CASH),key)
     print("PHASE3D_WORKER_PAPER PASS",flush=True)
+
+
+def test_exact_observation_lineage(env):
+    dsn,db,owners,i,queue=env;repo=PostgresResearchRepository(db)
+    obs=uuid4();batch=uuid4();earlier=NOW-timedelta(days=1)
+    with psycopg.connect(dsn) as c:
+        c.execute("UPDATE sources SET rights_status='approved',review_reference='synthetic only',reviewed_at=%s WHERE source_key='fixture'",(earlier,))
+        c.execute("""INSERT INTO ingestion_runs(id,source_key,external_key,instrument_id,retrieved_at,payload_sha256,parser_version,review_reference,source_reviewed_at,parsed_count,inserted_count,duplicate_count,revised_count) VALUES(%s,'fixture','1',%s,%s,%s,'fixture','synthetic only',%s,1,1,0,0)""",(batch,i,NOW,"a"*64,earlier))
+        c.execute("""INSERT INTO observations(id,ingestion_id,instrument_id,source_key,kind,exchange_date,value,currency,available_at,retrieved_at,revision) VALUES(%s,%s,%s,'fixture','nav',%s,100,'INR',%s,%s,1)""",(obs,batch,i,earlier.date(),NOW,NOW))
+    q=repo.create_or_get(queued(owners[0],i));lease=queue.claim();r=q.start(NOW);repo.compare_and_swap(r,1,lease_token=lease.token)
+    e=Evidence(uuid4(),r.id,"fixture","https://example.org/data",NOW,NOW,"a"*64,observation_id=obs)
+    claim=Claim(uuid4(),"Fixture NAV",Verification.VERIFIED,(EvidenceRef(e.id,1),))
+    for bad in [replace(e,observation_id=uuid4()),replace(e,digest="b"*64),replace(e,source="other"),replace(e,observed_at=earlier)]:
+        with pytest.raises(Invalid):repo.compare_and_swap(r.publish(Coverage.COMPLETE,[bad],[claim],NOW+timedelta(seconds=1)),2,lease_token=lease.token)
+        assert repo.get(owners[0],r.id)==r
+    final=r.publish(Coverage.COMPLETE,[e],[claim],NOW+timedelta(seconds=1))
+    repo.compare_and_swap(final,2,lease_token=lease.token)
+    assert repo.get(owners[0],r.id)==final
+    print("PHASE3F_OBSERVATION_LINEAGE PASS",flush=True)
+
+def test_privacy_export_erase_cascade_and_isolation(env):
+    from wealthintel.modules.identity.privacy import PrivacyRepository,FIELDS
+    dsn,db,owners,i,queue=env;repo=PostgresResearchRepository(db)
+    owner,other=owners[:2]
+    for u in (owner,other):
+        q=repo.create_or_get(queued(u,i));lease=queue.claim();r=q.start(NOW);repo.compare_and_swap(r,1,lease_token=lease.token)
+        repo.compare_and_swap(report(r),2,lease_token=lease.token)
+        PaperRepository(db).register(Registration(uuid4(),u,i,"fixture",NOW,Decimal("100"),Strategy.CASH),ProviderKey("fixture","1"))
+    with psycopg.connect(dsn) as c:
+        c.execute("GRANT SELECT,DELETE ON users TO wealth_privacy")
+        for t in FIELDS:c.execute(sql.SQL("GRANT SELECT ON {} TO wealth_privacy").format(sql.Identifier(t)))
+        for u in (owner,other):
+            ws=uuid4();watch=uuid4()
+            c.execute("INSERT INTO goals VALUES(%s,%s,'Fixture',100,'INR',10,12,0,1)",(uuid4(),u))
+            c.execute("INSERT INTO workspaces VALUES(%s,%s,'Fixture')",(ws,u))
+            c.execute("INSERT INTO watchlists VALUES(%s,%s,%s,'Fixture',1)",(watch,u,ws))
+            c.execute("INSERT INTO watchlist_items VALUES(%s,%s,%s,1)",(u,watch,i))
+    privacy_db=Database(make_conninfo(os.environ["TEST_PRIVACY_DSN"],dbname=psycopg.conninfo.conninfo_to_dict(dsn)["dbname"]),minimum=1,maximum=1)
+    privacy_db.open()
+    try:
+        privacy=PrivacyRepository(privacy_db);export=privacy.export(owner)
+        assert export["account"]["id"]==str(owner)
+        for t in FIELDS:
+            assert export[t] and all(row["owner_id"]==str(owner) for row in export[t])
+        assert "lease_token" not in export["research_jobs"][0] and "idempotency_key" not in export["research_requests"][0]
+        with privacy_db.transaction(owner) as c:
+            assert c.execute("DELETE FROM users WHERE id=%s",(other,)).rowcount==0
+        with pytest.raises(Invalid):privacy.erase(owner)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            with db.transaction(owner) as c:c.execute("DELETE FROM users WHERE id=%s",(owner,))
+        assert privacy.erase(owner,confirmed=True)
+        with pytest.raises(LookupError):privacy.export(owner)
+        assert not privacy.erase(owner,confirmed=True)
+        assert privacy.export(other)["account"]["id"]==str(other)
+        with psycopg.connect(dsn) as c:
+            for t in FIELDS:
+                assert c.execute(sql.SQL("SELECT count(*) FROM {} WHERE owner_id=%s").format(sql.Identifier(t)),(owner,)).fetchone()==(0,)
+                assert c.execute(sql.SQL("SELECT count(*) FROM {} WHERE owner_id=%s").format(sql.Identifier(t)),(other,)).fetchone()[0]>0
+            assert c.execute("SELECT count(*) FROM instruments").fetchone()==(1,)
+        print("PHASE3F_PRIVACY_CASCADE PASS",flush=True)
+    finally:privacy_db.close()
