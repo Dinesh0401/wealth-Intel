@@ -10,11 +10,14 @@ class NavPipeline:
     def __init__(self,database,store,client,*,overlap_days=14):
         if type(overlap_days) is not int or not 1<=overlap_days<=90:raise Invalid("Invalid overlap")
         self.db=database;self.store=store;self.client=client;self.overlap=overlap_days
-    def run(self,instrument,key,*,full=False):
+    def run(self,instrument,key,*,full=False,schedule_token=None):
         # A running row is durable before outbound I/O. Source approval is
         # checked again inside the canonical write transaction.
         with self.db.reference(write=True) as c:
             c.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,31004))",(key.source,))
+            if schedule_token is not None:
+                gate=c.execute("SELECT 1 FROM ingestion_source_gate WHERE source_key=%s AND lease_token=%s AND lease_until>clock_timestamp()+interval '180 seconds'",(key.source,schedule_token)).fetchone()
+                if not gate:raise Invalid("Invalid schedule lease")
             c.execute("UPDATE ingestion_attempts SET status='failed',reason='storage',finished_at=clock_timestamp() WHERE source_key=%s AND status='running' AND lease_until<=clock_timestamp()",(key.source,))
             if c.execute("SELECT 1 FROM ingestion_attempts WHERE source_key=%s AND status='running'",(key.source,)).fetchone():raise Invalid("Source already has a running ingestion")
             source=c.execute("SELECT rights_status,reviewed_at,clock_timestamp() AS now FROM sources WHERE source_key=%s",(key.source,)).fetchone()
