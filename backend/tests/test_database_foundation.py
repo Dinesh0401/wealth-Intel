@@ -16,6 +16,15 @@ ADMIN=os.environ["TEST_ADMIN_DSN"]
 APP=os.environ["TEST_APP_DSN"]
 MIG=Path(__file__).resolve().parents[1]/"migrations"
 
+@pytest.fixture(autouse=True)
+def pin_v1_fixture(tmp_path,monkeypatch):
+    # These tests deliberately exercise the original migration boundary and
+    # synthetic version 2 failures, independent of future real migrations.
+    directory=tmp_path/"v1"
+    directory.mkdir()
+    shutil.copy(MIG/"001_planning.sql",directory)
+    monkeypatch.setitem(globals(),"MIG",directory)
+
 @pytest.fixture
 def isolated():
     name="wealth_test_"+uuid4().hex
