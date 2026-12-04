@@ -1,0 +1,11 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const {PROFILE_KEY,validateGoal,normalizeWorkspace,readWorkspace,saveWorkspace}=require("../src/workspace-domain.js");
+const goal={target:4500000,share:35,monthly:23000,years:7,rate:4};
+const fake=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
+test("new workspace contains no predefined money or funds",()=>assert.deepEqual(readWorkspace(fake()),{schemaVersion:1,goal:null,funds:[]}));
+test("valid goal and saved fund survive serialization",()=>{const s=fake();saveWorkspace(s,{schemaVersion:1,goal,funds:[{code:"123456",name:"Test Fund"}]});assert.deepEqual(readWorkspace(s),{schemaVersion:1,goal,funds:[{code:"123456",name:"Test Fund"}]});});
+test("invalid goal values fail closed",()=>{for(const g of [{...goal,share:0},{...goal,monthly:-1},{...goal,target:Infinity},{...goal,rate:-100},{...goal,years:0},{...goal,monthly:"23000"}])assert.equal(validateGoal(g),null);});
+test("invalid and duplicate funds excluded, unknown versions rejected",()=>{const s=normalizeWorkspace({schemaVersion:1,goal,funds:[{code:"123",name:"A"},{code:"123",name:"B"},{code:"bad",name:"C"}]});assert.deepEqual(s.funds,[{code:"123",name:"A"}]);assert.equal(normalizeWorkspace({schemaVersion:2,goal}).goal,null);});
+test("corrupt storage safely resets and no private fields retained",()=>{const s=fake();s.setItem(PROFILE_KEY,"{");assert.equal(readWorkspace(s).goal,null);assert.deepEqual(Object.keys(saveWorkspace(s,{schemaVersion:1,goal,token:"not stored"})),["schemaVersion","goal","funds"]);});
+test("source bundle parity",()=>{const root=path.join(__dirname,".."),h=fs.readFileSync(path.join(root,"index.html"),"utf8");assert.equal(h.match(/<script id="workspace-domain-bundle">([\s\S]*?)<\/script>/)[1].trim(),fs.readFileSync(path.join(root,"src/workspace-domain.js"),"utf8").trim());});
