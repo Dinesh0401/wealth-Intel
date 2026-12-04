@@ -1,0 +1,13 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict");
+const {orchestrate,makeTools,verifyAction,permitted}=require("../scripts/agent-orchestrator.cjs");
+const now=Date.parse("2026-12-04T08:00:00Z"),metric={id:"120716",name:"UTI Nifty 50 Index Fund - Direct Plan - Growth",date:"2026-12-03",nav:180,observations:300,return30:.02,return365:.08,drawdown365:-.15};
+const chooser=actions=>async()=>actions.shift();
+const a=(action,ids=[])=>({action,ids});
+test("model chooses dependent tools and cites actual risk evidence",async()=>{const r=await orchestrate({choose:chooser([a("get_nav"),a("review_drawdown"),a("finish",["nav","drawdown"])]),tools:makeTools({now,load:async()=>metric})});assert.equal(r.status,"RESEARCH_COMPLETED");assert.equal(r.evidence[1].values.drawdown365,-.15);assert.equal(r.trace.length,3);assert.equal(r.decision,"ABSTAIN");});
+test("unsupported tools, repeated calls and invented citations rejected",()=>{assert.throws(()=>verifyAction(a("place_order"),[],[],5));assert.throws(()=>verifyAction(a("get_nav"),["get_nav"],[],4));assert.throws(()=>verifyAction(a("review_drawdown"),[],[],4));assert.throws(()=>verifyAction(a("finish",["invented"]),["get_nav"],[],1));});
+test("source outage produces partial evidence and no false success",async()=>{const r=await orchestrate({choose:chooser([a("get_nav"),a("review_company_sources"),a("finish",["company_sources"])]),tools:makeTools({now,load:async()=>{throw Error("offline")},companyReport:{generated:new Date(now).toISOString(),companies:[]}})});assert.equal(r.trace[0].status,"SOURCE_UNAVAILABLE");assert.equal(r.status,"PARTIAL_RESEARCH");});
+test("wrong scheme identity fails closed",async()=>{const t=makeTools({now,load:async()=>({...metric,name:"Wrong fund"})});await assert.rejects(t.get_nav());await assert.rejects(t.review_return());});
+test("stale company coverage rejected",async()=>{await assert.rejects(makeTools({now,companyReport:{generated:"2026-11-01",companies:[]}}).review_company_sources());});
+test("planner cannot finish before attempting acquisition and risk review",()=>{assert.ok(!permitted([],[],5).includes("finish"));assert.ok(!permitted(["get_nav"],[{id:"nav"}],4).includes("finish"));assert.ok(permitted(["get_nav","review_drawdown"],[{id:"nav"},{id:"drawdown"}],1).includes("finish"));});
+test("model failure is not recorded as completion",async()=>{const r=await orchestrate({choose:async()=>{throw Error("offline")},tools:{}});assert.equal(r.status,"MODEL_OR_ACTION_FAILED");assert.equal(r.evidence.length,0);});
