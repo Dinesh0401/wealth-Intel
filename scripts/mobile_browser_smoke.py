@@ -1,5 +1,6 @@
 """Visual/layout smoke test on multiple mobile viewport widths; network blocked."""
 import functools
+import json
 import http.server
 import threading
 from pathlib import Path
@@ -28,6 +29,9 @@ def check_layout(page,width,height):
 def run_view(browser,url,width,height):
     context=browser.new_context(viewport={"width":width,"height":height},is_mobile=True,has_touch=True,service_workers="block")
     context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(url) and not r.request.url.endswith(("/modern-ui.css","/modern-ui.js")) else r.abort())
+    # Synthetic API fixture for reproducible interaction tests; never displayed on production.
+    context.route("https://api.mfapi.in/mf/search?*",lambda route:route.fulfill(json=[{"schemeCode":123456,"schemeName":"Fixture Fund Growth"}],headers={"Access-Control-Allow-Origin":"*"}))
+    context.route("https://api.mfapi.in/mf/123456",lambda route:route.fulfill(json={"meta":{"scheme_code":123456,"scheme_name":"Fixture Fund Growth"},"data":[{"date":"01-12-2026","nav":"102.5"},{"date":"01-11-2026","nav":"100.0"}]},headers={"Access-Control-Allow-Origin":"*"}))
     page=context.new_page()
     errors=[]
     page.on("pageerror",lambda error:errors.append(str(error)))
@@ -70,6 +74,17 @@ def run_view(browser,url,width,height):
     page.locator('#modernBottom [data-modern-route="market"]').click()
     assert page.locator("#market").is_visible()
     check_layout(page,width,height)
+    page.locator("#mfQuery").fill("Fixture Fund")
+    page.locator("#mfSearch").click()
+    page.locator('#mfSelect option[value="123456"]').wait_for(state="attached")
+    page.locator("#mfSelect").select_option("123456")
+    page.locator("#mfLoad").click()
+    page.wait_for_function("!document.getElementById('saveFund').disabled")
+    page.locator("#saveFund").click()
+    assert page.locator("#savedFundList").get_by_text("Fixture Fund Growth",exact=True).is_visible()
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_selector("#modernMain.modern-ready")
+    assert page.locator("#savedFundList").get_by_text("Fixture Fund Growth",exact=True).is_visible()
     if width==390:page.screenshot(path=str(OUT/"04-market.png"),full_page=True)
     page.locator('#modernBottom [data-modern-route="home"]').click()
     page.locator("#modernQuery").fill("XBRL filing")
