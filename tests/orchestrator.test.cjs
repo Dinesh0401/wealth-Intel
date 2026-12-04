@@ -1,6 +1,6 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict");
-const {orchestrate,makeTools,verifyAction,permitted}=require("../scripts/agent-orchestrator.cjs");
+const {orchestrate,makeTools,verifyAction,permitted,choose}=require("../scripts/agent-orchestrator.cjs");
 const now=Date.parse("2026-12-04T08:00:00Z"),metric={id:"120716",name:"UTI Nifty 50 Index Fund - Direct Plan - Growth",date:"2026-12-03",nav:180,observations:300,return30:.02,return365:.08,drawdown365:-.15};
 const chooser=actions=>async()=>actions.shift();
 const a=(action,ids=[])=>({action,ids});
@@ -11,3 +11,8 @@ test("wrong scheme identity fails closed",async()=>{const t=makeTools({now,load:
 test("stale company coverage rejected",async()=>{await assert.rejects(makeTools({now,companyReport:{generated:"2026-11-01",companies:[]}}).review_company_sources());});
 test("planner cannot finish before attempting acquisition and risk review",()=>{assert.ok(!permitted([],[],5).includes("finish"));assert.ok(!permitted(["get_nav"],[{id:"nav"}],4).includes("finish"));assert.ok(permitted(["get_nav","review_drawdown"],[{id:"nav"},{id:"drawdown"}],1).includes("finish"));});
 test("model failure is not recorded as completion",async()=>{const r=await orchestrate({choose:async()=>{throw Error("offline")},tools:{}});assert.equal(r.status,"MODEL_OR_ACTION_FAILED");assert.equal(r.evidence.length,0);});
+
+test("model JSON retry accepts only permitted action",async()=>{let count=0;const result=await choose({allowed:["get_nav"],attempted:[],evidence:[],remaining:5},async()=>({ok:true,json:async()=>({message:{content:++count===1?'{"action":"place_order"}':'{"action":"get_nav"}'}})}));assert.equal(count,2);assert.deepEqual(result,{action:"get_nav",ids:[]});});
+test("finish attaches observed evidence deterministically",async()=>{const r=await choose({allowed:["finish"],attempted:["get_nav"],evidence:[{id:"nav"}],remaining:1},async()=>({ok:true,json:async()=>({message:{content:'{"action":"finish","ids":["fake"]}'}})}));assert.deepEqual(r,{action:"finish",ids:["nav"]});});
+test("model HTTP errors bounded and diagnostic",async()=>{let count=0;await assert.rejects(choose({allowed:["get_nav"],attempted:[],evidence:[],remaining:5},async()=>{count++;return {ok:false}}),/MODEL_HTTP/);assert.equal(count,2);});
+test("NAV review separates valid abstention from failure",async()=>{const {choose:navChoose,selectEvidence}=require("../scripts/nav-agent.cjs");const r=await selectEvidence([metric],m=>navChoose(m,async()=>({ok:true,json:async()=>({message:{content:'{"action":"abstain"}'}})})));assert.equal(r.status,"MODEL_ABSTAINED");});
