@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import FastAPI, Depends, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
+from psycopg_pool import PoolTimeout
 from wealthintel.modules.planning.domain import Money, Scenario, DomainError, NotFound, Conflict
 from wealthintel.modules.planning.application import GoalService
 
@@ -47,7 +48,7 @@ def create_app(service:GoalService,auth,*,lifespan=None):
     async def conflict(request,exc):
         from fastapi.responses import JSONResponse
         return JSONResponse({"detail":"Goal version conflict"},status_code=409)
-    @app.exception_handler(__import__("psycopg_pool").PoolTimeout)
+    @app.exception_handler(PoolTimeout)
     async def busy(request,exc):
         from fastapi.responses import JSONResponse
         return JSONResponse({"detail":"Database temporarily busy"},status_code=503,headers={"Retry-After":"1"})
