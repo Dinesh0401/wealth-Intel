@@ -73,6 +73,7 @@ def test_ingestion_revision_replay_rights_and_permissions(environment):
     second=FIRST+timedelta(hours=1)
     dup=store.ingest_nav(payload(),INST,KEY,second)
     assert dup["duplicate_count"]==1 and dup["inserted_count"]==0
+    with pytest.raises(Invalid,match="Out-of-order"):store.ingest_nav(payload("101.5"),INST,KEY,FIRST+timedelta(minutes=30))
     corrected=store.ingest_nav(payload("101.5"),INST,KEY,second+timedelta(hours=1))
     assert corrected["revised_count"]==1
     assert read.history(INST.id,"mfapi",FIRST-timedelta(seconds=1))==()
