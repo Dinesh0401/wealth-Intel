@@ -44,8 +44,10 @@ class Evidence:
     retrieved_at:datetime
     digest:str
     revision:int=1
+    observation_id:UUID|None=None
     def __post_init__(self):
         require_uuid(self.id);require_uuid(self.run_id)
+        if self.observation_id is not None:require_uuid(self.observation_id)
         object.__setattr__(self,"source",bounded_text(self.source,80))
         uri=bounded_text(self.uri,2048)
         try:
