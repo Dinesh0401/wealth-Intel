@@ -1,6 +1,7 @@
 "use strict";
 const fs=require("node:fs/promises"),path=require("node:path");
 const {normalizeNews}=require("./daily-research.cjs");
+const {officialNews}=require("./official-news.cjs");
 function validateAction(raw,used,ids){
  if(!raw||typeof raw!=="object"||Array.isArray(raw)||!["search_growth","search_risk","finish"].includes(raw.action))throw Error("Invalid model action");
  if(raw.action!=="finish"){if(used.includes(raw.action))throw Error("Repeated tool request");return {action:raw.action};}
@@ -10,7 +11,7 @@ function validateAction(raw,used,ids){
 async function agentLoop({company,initial,choose,search,maxSteps=3}){
  if(typeof company!=="string"||!Array.isArray(initial)||!initial.length||!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>3)throw Error("Invalid agent input");
  const evidence=[],trace=[],used=[];
- function add(rows){for(const x of rows){if(typeof x?.title!=="string"||typeof x.url!=="string"||!Array.isArray(x.labels)||evidence.some(y=>y.url===x.url)||evidence.length>=40)continue;evidence.push({id:evidence.length+1,title:x.title.slice(0,500),url:x.url,seen:x.seen,labels:x.labels});}}
+ function add(rows){for(const x of rows){if(typeof x?.title!=="string"||typeof x.url!=="string"||!Array.isArray(x.labels)||evidence.some(y=>y.url===x.url)||evidence.length>=40)continue;evidence.push({id:evidence.length+1,title:x.title.slice(0,500),url:x.url,seen:x.seen,dateType:x.dateType||"indexed_seen_time",source:x.source||"GDELT DOC 2.0",sourceUrl:x.sourceUrl||null,labels:x.labels});}}
  add(initial);if(!evidence.length)throw Error("No usable initial evidence");
  let status="BUDGET_EXHAUSTED",selected=[];
  for(let step=0;step<maxSteps;step++){
@@ -32,8 +33,7 @@ async function search(company,action){
  const terms=action==="search_growth"?"(contract OR expansion OR acquisition OR partnership)":"(loss OR debt OR investigation OR decline)";
  await new Promise(r=>setTimeout(r,6500));
  const q=new URLSearchParams({query:'"'+company+'" '+terms,mode:"artlist",format:"json",timespan:"30d",maxrecords:"20",sort:"datedesc"});
- const res=await fetch("https://api.gdeltproject.org/api/v2/doc/doc?"+q,{signal:AbortSignal.timeout(20000)});
- if(!res.ok)throw Error("Search unavailable");return normalizeNews(await res.json(),Date.now());
+ try{const res=await fetch("https://api.gdeltproject.org/api/v2/doc/doc?"+q,{signal:AbortSignal.timeout(20000)});if(!res.ok)throw Error("Search unavailable");return normalizeNews(await res.json(),Date.now());}catch(e){if(company!=="Infosys")throw e;const fallback=await officialNews(company,Date.now());if(!fallback.articles.length&&fallback.errors.length)throw Error("Issuer feed unavailable");const pattern=action==="search_growth"?/contract|expansion|acquisition|partnership|launch/i:/loss|debt|investigation|decline|risk/i;return fallback.articles.filter(a=>pattern.test(a.title));}
 }
 async function run(){const dir=path.join(__dirname,"..","data"),report=JSON.parse(await fs.readFile(path.join(dir,"latest.json"),"utf8"));
  const candidates=report.companies.filter(c=>c.status==="UNVERIFIED_LEADS"&&c.articles.length);
