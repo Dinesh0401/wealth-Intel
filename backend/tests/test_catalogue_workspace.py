@@ -157,7 +157,7 @@ def test_actual_v1_to_v2_upgrade(tmp_path):
         with psycopg.connect(dsn) as c:
             c.execute("INSERT INTO users VALUES(%s,%s)",(owner,str(owner)))
             c.execute("INSERT INTO goals VALUES(%s,%s,'Existing',100000,'INR',1000,12,0,1)",(goal,owner))
-        assert migrate(dsn,MIG)==[2,3,4,5]
+        assert migrate(dsn,MIG)==[2,3,4,5,6]
         assert migrate(dsn,MIG)==[]
         with psycopg.connect(dsn) as c:
             assert c.execute("SELECT id,owner_id,name FROM goals").fetchone()==(goal,owner,"Existing")
