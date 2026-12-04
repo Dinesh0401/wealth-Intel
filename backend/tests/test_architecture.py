@@ -14,13 +14,13 @@ def test_domain_and_application_dependencies():
             if isinstance(n,ast.Import):
                 imports=[a.name for a in n.names]
             elif isinstance(n,ast.ImportFrom):
-                imports=[n.module or ""]
+                imports=[("."*n.level)+(n.module or "")]
             else:
                 continue
             for name in imports:
                 root=name.split(".")[0]
                 if (root and root not in ALLOWED) or "adapters" in name.split(".") or name.endswith("bootstrap"):
                     violations.append(f"{p.relative_to(ROOT)}:{n.lineno}: {name}")
-                if p.name=="domain.py" and (name.endswith("application") or ".application." in name.split(".")):
+                if p.name=="domain.py" and ("application" in name.split(".")):
                     violations.append(f"{p.relative_to(ROOT)}:{n.lineno}: domain imports application")
     assert not violations,violations
