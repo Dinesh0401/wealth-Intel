@@ -1,6 +1,7 @@
 """Owner-scoped research persistence. Structural evidence only, not semantic verification."""
 from hashlib import sha256
 import json
+from uuid import uuid4
 from wealthintel.shared.domain import Invalid,require_uuid
 from ..domain import ResearchRequest,ResearchRun,RunState,Coverage,Evidence,Claim,EvidenceRef,Verification
 
@@ -25,6 +26,8 @@ class PostgresResearchRepository:
               (req.id,req.owner_id,req.instrument_id,req.question,req.idempotency_key,req.created_at)).fetchone()
             if row:
                 c.execute("INSERT INTO research_runs(id,owner_id,request_id,state,coverage,version) VALUES(%s,%s,%s,'queued','unknown',1)",(run.id,req.owner_id,req.id))
+                c.execute("INSERT INTO research_jobs(owner_id,run_id) VALUES(%s,%s)",(req.owner_id,run.id))
+                self._event(c,run)
                 return run
             existing=c.execute("""SELECT r.id FROM research_runs r JOIN research_requests q ON (q.owner_id,q.id)=(r.owner_id,r.request_id)
               WHERE q.owner_id=%s AND q.idempotency_key=%s""",(req.owner_id,req.idempotency_key)).fetchone()
@@ -59,13 +62,20 @@ class PostgresResearchRepository:
             if not report or report["run_version"]!=run.version or report["published_at"]!=run.finished_at or report["snapshot_digest"]!=snapshot_digest(run):raise Invalid("Research report integrity mismatch")
         elif report:raise Invalid("Unpublished run has report")
         return run
-    def compare_and_swap(self,run,expected_version):
+    @staticmethod
+    def _event(c,run):
+        c.execute('INSERT INTO research_outbox(id,owner_id,run_id,run_version,event_type) VALUES(%s,%s,%s,%s,%s)',(uuid4(),run.request.owner_id,run.id,run.version,run.state.value))
+    def compare_and_swap(self,run,expected_version,*,lease_token=None):
         if not isinstance(run,ResearchRun) or type(expected_version) is not int or run.version!=expected_version+1:raise Invalid("Invalid research version")
         owner=run.request.owner_id
         with self.database.transaction(owner) as c:
             # Lock before loading children; concurrent writers cannot both upgrade a shared lock.
             locked=c.execute("SELECT version FROM research_runs WHERE owner_id=%s AND id=%s FOR UPDATE",(owner,run.id)).fetchone()
             if not locked or locked["version"]!=expected_version:raise ResearchConflict("Research version changed or missing")
+            job=c.execute("SELECT *,clock_timestamp() AS now FROM research_jobs WHERE owner_id=%s AND run_id=%s FOR UPDATE",(owner,run.id)).fetchone()
+            if not job:raise ResearchConflict("Research job missing")
+            if run.state!=RunState.CANCELLED:
+                if lease_token is None or job["state"]!="leased" or job["lease_token"]!=lease_token or job["lease_until"]<=job["now"]:raise ResearchConflict("Valid research lease required")
             old=self._load(c,owner,run.id)
             if run.state==RunState.RUNNING:expected=old.start(run.started_at)
             elif run.state==RunState.CANCELLED:expected=old.cancel(run.finished_at)
@@ -84,3 +94,7 @@ class PostgresResearchRepository:
                     for j,ref in enumerate(claim.references,1):
                         c.execute("INSERT INTO research_claim_evidence(owner_id,run_id,claim_id,evidence_id,evidence_revision,ordinal) VALUES(%s,%s,%s,%s,%s,%s)",(owner,run.id,claim.id,ref.id,ref.revision,j))
                 c.execute("INSERT INTO research_reports(owner_id,run_id,run_version,published_at,snapshot_digest,policy_version) VALUES(%s,%s,%s,%s,%s,'structural-v1')",(owner,run.id,run.version,run.finished_at,snapshot_digest(run)))
+            self._event(c,run)
+            terminal={RunState.COMPLETED:"done",RunState.PARTIAL:"done",RunState.FAILED:"dead",RunState.CANCELLED:"cancelled"}.get(run.state)
+            if terminal:
+                c.execute("UPDATE research_jobs SET state=%s,lease_token=NULL,lease_until=NULL WHERE owner_id=%s AND run_id=%s",(terminal,owner,run.id))
