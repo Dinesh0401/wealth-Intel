@@ -28,7 +28,7 @@ class PrivacyRepository:
             parts=[sql.SQL("'account', (SELECT jsonb_build_object('id',id) FROM users WHERE id=%s)")]
             args=[owner]
             for table,fields in FIELDS.items():
-                cols=sql.SQL(",").join(map(sql.Identifier,fields.split(",")))
+                cols=sql.SQL(",").join(sql.SQL("{}::text AS {}").format(sql.Identifier(f),sql.Identifier(f)) if f in {"target_amount","monthly_amount","annual_return","capital"} else sql.Identifier(f) for f in fields.split(","))
                 parts.append(sql.SQL("{}, (SELECT coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) FROM (SELECT {} FROM {} WHERE owner_id=%s LIMIT 10001) x)").format(sql.Literal(table),cols,sql.Identifier(table)))
                 args.append(owner)
             result=c.execute(sql.SQL("SELECT jsonb_build_object({}) AS data").format(sql.SQL(",").join(parts)),args).fetchone()["data"]
