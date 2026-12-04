@@ -64,7 +64,9 @@ def run_view(browser,url,width,height):
     page.locator("#modernQuery").fill("XBRL filing")
     page.locator("#modernSearch").locator("button[type=submit]").click()
     assert page.locator("#research").is_visible()
-    assert page.locator("#xFile").is_visible()
+    page.locator("#xFile").wait_for(state="visible")
+    assert page.locator("#research details.research-group").count()==10
+    assert page.locator("#research details.research-group[open]").count()<=2
     assert page.locator("#research .modern-grid").evaluate("(e)=>getComputedStyle(e).display")=="grid"
     check_layout(page,width,height)
     if width==390:
