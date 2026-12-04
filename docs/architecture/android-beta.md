@@ -1,0 +1,7 @@
+# WealthIntel Android beta
+
+Android 8.0+ native Java WebView development APK around the existing HTTPS GitHub Pages frontend. This is not a fully native financial engine or a deployed V2 backend. Website updates can appear in the APK without rebuilding; availability depends on the site and network. Local WebView storage is separate from Chrome and may be removed by uninstalling. Use fictional data only in beta.
+
+Internet permission only. Cleartext traffic, native JavaScript bridges, local file/content access, mixed content and third-party cookies disabled. Main-frame navigation scoped to project HTTPS path; external user-clicked HTTPS links open in a browser. SSL errors cancel. Embedded web content and browser fetches remain subject to website security policies. Native downloads, file pickers, push notifications, biometric login and backend integration are not implemented.
+
+CI compiles a debug-signed APK, tests navigation policy and verifies APK signature before publishing a GitHub prerelease. No persistent release signing key is committed; future debug builds can have different signing keys and require uninstall/reinstall (local data loss). Physical Android verification, Play Store release signing, privacy and financial app policy review and full device testing pending. Never include the staging token or database credentials in the APK. Real financial data remains subject to provider permission.
