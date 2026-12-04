@@ -12,12 +12,13 @@ from wealthintel.infrastructure.database import Database
 from wealthintel.infrastructure.migrations import migrate
 from wealthintel.modules.catalog.domain import Instrument,InstrumentKind,ProviderKey,FundDistribution
 from wealthintel.modules.catalog.source import Source,RightsStatus
-from wealthintel.modules.catalog.adapters.postgres import CatalogueWriter,SourceReviewer
+from wealthintel.modules.catalog.adapters.postgres import CatalogueWriter,SourceReviewer,CatalogueReader
 from wealthintel.modules.market.ingestion import parse_nav
 from wealthintel.modules.market.adapters.postgres import ObservationStore
 from wealthintel.shared.domain import Invalid
 from wealthintel.modules.market.adapters.mfapi import MFapiClient,RetrievalError
 from wealthintel.modules.market.adapters.pipeline import NavPipeline
+from wealthintel.modules.market.adapters.scheduler import Scheduler
 
 KEY=ProviderKey("mfapi","123456")
 INST=Instrument(uuid4(),InstrumentKind.FUND,"Fixture Fund Growth","fixture:nav","INR",(KEY,),FundDistribution.GROWTH)
@@ -54,7 +55,7 @@ def environment():
             c.execute("GRANT INSERT ON instruments,instrument_sources TO wealth_catalog")
             c.execute("GRANT UPDATE(rights_status,retain_raw,review_reference,reviewed_at) ON sources TO wealth_review")
             c.execute("GRANT SELECT,INSERT ON ingestion_runs,observations TO wealth_ingest")
-            c.execute("GRANT SELECT,INSERT,UPDATE ON ingestion_attempts TO wealth_ingest")
+            c.execute("GRANT SELECT,INSERT,UPDATE ON ingestion_attempts,ingestion_schedules,ingestion_source_gate TO wealth_ingest")
             c.execute("GRANT SELECT ON observations TO wealth_app")
         writer=db("TEST_CATALOG_DSN");review=db("TEST_REVIEW_DSN");ingest=db("TEST_INGEST_DSN");reader=db("TEST_APP_DSN")
         CatalogueWriter(writer).add_source(Source("mfapi","Synthetic fixture only"))
@@ -160,3 +161,54 @@ def test_pipeline_block_retry_quarantine_incremental(environment):
         assert c.execute("SELECT count(*) FROM ingestion_attempts WHERE status='running'").fetchone()==(0,)
         assert c.execute("SELECT count(*) FROM ingestion_attempts WHERE status='succeeded' AND ingestion_id IS NULL").fetchone()==(0,)
     print("PHASE3C_INCREMENTAL_RECOVERY_QUARANTINE PASS",flush=True)
+
+
+def test_scheduler_durable_claim_cooldown_and_reclaim(environment):
+    dsn,review,ingest,reader=environment
+    with psycopg.connect(dsn) as c:
+        c.execute("INSERT INTO ingestion_schedules(source_key,external_key,instrument_id,enabled,interval_seconds,next_due) VALUES(%s,%s,%s,true,60,now())",(KEY.source,KEY.external_key,INST.id))
+    scheduler=Scheduler(ingest)
+    assert scheduler.claim() is None
+    SourceReviewer(review).decide(Source("mfapi","Synthetic fixture only",RightsStatus.APPROVED,False,7,"CI only",FIRST-timedelta(days=1)),RightsStatus.PENDING)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        claims=list(pool.map(lambda _:scheduler.claim(),range(2)))
+    assert sum(t is not None for t in claims)==1
+    old=next(t for t in claims if t)
+    with psycopg.connect(dsn) as c:
+        c.execute("UPDATE ingestion_schedules SET lease_until=now()-interval '1 second'")
+        c.execute("UPDATE ingestion_source_gate SET lease_until=now()-interval '1 second'")
+    new=scheduler.claim()
+    assert new and new.token!=old.token
+    with pytest.raises(Invalid):scheduler.finish(old,True)
+    calls=[]
+    def handler(r):calls.append(r);return httpx.Response(200,content=payload())
+    pipe=NavPipeline(ingest,ObservationStore(ingest),MFapiClient(transport=httpx.MockTransport(handler)))
+    with pytest.raises(Invalid):pipe.run(INST,KEY,schedule_token=old.token)
+    assert not calls
+    result=pipe.run(INST,KEY,full=new.full,schedule_token=new.token)
+    assert result["status"]=="succeeded"
+    scheduler.finish(new,True)
+    with psycopg.connect(dsn) as c:
+        c.execute("UPDATE ingestion_schedules SET next_due=now()")
+        assert c.execute("SELECT last_full_at IS NOT NULL,failures FROM ingestion_schedules").fetchone()==(True,0)
+    assert scheduler.claim() is None
+    with psycopg.connect(dsn) as c:c.execute("UPDATE ingestion_source_gate SET next_fetch_at=now()")
+    ticket=scheduler.claim()
+    assert ticket and not ticket.full
+    scheduler.finish(ticket,False)
+    with psycopg.connect(dsn) as c:
+        assert c.execute("SELECT failures,next_due>now() FROM ingestion_schedules").fetchone()==(1,True)
+    print("PHASE3C_SCHEDULER_LEASE_COOLDOWN PASS",flush=True)
+
+def test_expired_attempt_cannot_publish(environment):
+    dsn,review,ingest,reader=environment
+    SourceReviewer(review).decide(Source("mfapi","Synthetic fixture only",RightsStatus.APPROVED,False,7,"CI only",FIRST-timedelta(days=1)),RightsStatus.PENDING)
+    attempt=uuid4()
+    with psycopg.connect(dsn) as c:
+        c.execute("INSERT INTO ingestion_attempts(id,source_key,external_key,instrument_id,window_end,lease_until) VALUES(%s,%s,%s,%s,current_date,now()-interval '1 second')",(attempt,KEY.source,KEY.external_key,INST.id))
+    with pytest.raises(Invalid):ObservationStore(ingest).ingest_nav(payload(),INST,KEY,FIRST,attempt_id=attempt)
+    assert ObservationStore(reader).history(INST.id,"mfapi",NOW)==()
+    pipe=NavPipeline(ingest,ObservationStore(ingest),MFapiClient(transport=httpx.MockTransport(lambda r:httpx.Response(200,content=payload()))))
+    assert pipe.run(INST,KEY)["status"]=="succeeded"
+    with psycopg.connect(dsn) as c:
+        assert c.execute("SELECT status FROM ingestion_attempts WHERE id=%s",(attempt,)).fetchone()==("failed",)
