@@ -29,6 +29,7 @@ jobs:
     env:
       PYTHONPATH: backend/src
       TEST_ADMIN_DSN: postgresql://postgres:disposable_ci_only@127.0.0.1:5432/wealthintel_test
+      TEST_REVIEW_DSN: postgresql://wealth_review:disposable_review_only@127.0.0.1:5432/wealthintel_test
       TEST_CATALOG_DSN: postgresql://wealth_catalog:disposable_catalog_only@127.0.0.1:5432/wealthintel_test
       TEST_APP_DSN: postgresql://wealth_app:disposable_app_only@127.0.0.1:5432/wealthintel_test
     steps:
@@ -44,5 +45,6 @@ jobs:
           with psycopg.connect(os.environ["TEST_ADMIN_DSN"]) as c:
               c.execute("CREATE ROLE wealth_app LOGIN PASSWORD 'disposable_app_only' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
               c.execute("CREATE ROLE wealth_catalog LOGIN PASSWORD 'disposable_catalog_only' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
+              c.execute("CREATE ROLE wealth_review LOGIN PASSWORD 'disposable_review_only' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE")
           PY
       - run: python -m pytest -q -s backend/tests
