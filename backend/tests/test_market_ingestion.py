@@ -5,7 +5,7 @@ from datetime import datetime,timedelta,timezone
 from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
-import psycopg,pytest
+import psycopg,pytest,httpx
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 from wealthintel.infrastructure.database import Database
@@ -16,6 +16,8 @@ from wealthintel.modules.catalog.adapters.postgres import CatalogueWriter,Source
 from wealthintel.modules.market.ingestion import parse_nav
 from wealthintel.modules.market.adapters.postgres import ObservationStore
 from wealthintel.shared.domain import Invalid
+from wealthintel.modules.market.adapters.mfapi import MFapiClient,RetrievalError
+from wealthintel.modules.market.adapters.pipeline import NavPipeline
 
 KEY=ProviderKey("mfapi","123456")
 INST=Instrument(uuid4(),InstrumentKind.FUND,"Fixture Fund Growth","fixture:nav","INR",(KEY,),FundDistribution.GROWTH)
@@ -52,6 +54,7 @@ def environment():
             c.execute("GRANT INSERT ON instruments,instrument_sources TO wealth_catalog")
             c.execute("GRANT UPDATE(rights_status,retain_raw,review_reference,reviewed_at) ON sources TO wealth_review")
             c.execute("GRANT SELECT,INSERT ON ingestion_runs,observations TO wealth_ingest")
+            c.execute("GRANT SELECT,INSERT,UPDATE ON ingestion_attempts TO wealth_ingest")
             c.execute("GRANT SELECT ON observations TO wealth_app")
         writer=db("TEST_CATALOG_DSN");review=db("TEST_REVIEW_DSN");ingest=db("TEST_INGEST_DSN");reader=db("TEST_APP_DSN")
         CatalogueWriter(writer).add_source(Source("mfapi","Synthetic fixture only"))
@@ -96,3 +99,62 @@ def test_ingestion_revision_replay_rights_and_permissions(environment):
     assert read.history(INST.id,"mfapi",NOW)==()
     with pytest.raises(Invalid,match="not approved"):store.ingest_nav(payload(),INST,KEY,NOW)
     print("PHASE3C_FIXTURE_INGESTION_REVISIONS PASS",flush=True)
+
+
+def test_http_retry_and_fixed_host():
+    calls=[];waits=[]
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(429,headers={"Retry-After":"2"}) if len(calls)==1 else httpx.Response(200,content=payload())
+    result=MFapiClient(transport=httpx.MockTransport(handler),sleep=waits.append).fetch(KEY,DAY,DAY)
+    assert result.raw==payload() and result.attempts==2 and waits==[2]
+    assert all(r.url.host=="api.mfapi.in" and r.url.path=="/mf/123456" and r.url.params["startDate"]==str(DAY) for r in calls)
+
+@pytest.mark.parametrize("status,headers,reason,count",[(403,{},"http",1),(302,{"Location":"https://example.org"},"http",1),(503,{},"http",3),(429,{"Retry-After":"60"},"rate_limit",1)])
+def test_http_bounded_errors(status,headers,reason,count):
+    seen=[]
+    def handler(r):
+        seen.append(r);return httpx.Response(status,headers=headers)
+    with pytest.raises(RetrievalError) as exc:MFapiClient(transport=httpx.MockTransport(handler),sleep=lambda _:None).fetch(KEY,None,DAY)
+    assert exc.value.reason==reason and len(seen)==count
+
+def test_http_timeout_and_size():
+    def timeout(r):raise httpx.ReadTimeout("fixture",request=r)
+    with pytest.raises(RetrievalError) as exc:MFapiClient(transport=httpx.MockTransport(timeout),sleep=lambda _:None).fetch(KEY,None,DAY)
+    assert (exc.value.reason,exc.value.attempts)==("timeout",3)
+    with pytest.raises(RetrievalError) as exc:MFapiClient(transport=httpx.MockTransport(lambda r:httpx.Response(200,content=b"x"*2000001))).fetch(KEY,None,DAY)
+    assert exc.value.reason=="payload_size"
+
+def test_pipeline_block_retry_quarantine_incremental(environment):
+    dsn,review,ingest,reader=environment
+    calls=[];waits=[];mode=["ok"]
+    def handler(request):
+        calls.append(request)
+        if mode[0]=="outage":return httpx.Response(503)
+        if mode[0]=="wrong":return httpx.Response(200,content=payload(name="Wrong fund"))
+        if mode[0]=="outside":return httpx.Response(200,content=payload(day=DAY-timedelta(days=30)))
+        return httpx.Response(200,content=payload("100.125" if mode[0]=="ok" else "101.50"))
+    pipe=NavPipeline(ingest,ObservationStore(ingest),MFapiClient(transport=httpx.MockTransport(handler),sleep=waits.append))
+    blocked=pipe.run(INST,KEY)
+    assert blocked["status"]=="blocked" and not calls
+    SourceReviewer(review).decide(Source("mfapi","Synthetic fixture only",RightsStatus.APPROVED,False,7,"CI only",FIRST-timedelta(days=1)),RightsStatus.PENDING)
+    first=pipe.run(INST,KEY)
+    assert first["status"]=="succeeded" and first["window_start"] is None
+    mode[0]="outage";failed=pipe.run(INST,KEY)
+    assert failed["status"]=="failed" and failed["http_attempts"]==3 and waits==[1,2]
+    mode[0]="wrong";bad=pipe.run(INST,KEY)
+    assert bad["status"]=="quarantined" and bad["reason"]=="invalid_payload" and len(bad["payload_sha256"])==64
+    mode[0]="outside";outside=pipe.run(INST,KEY)
+    assert outside["status"]=="quarantined" and outside["reason"]=="window"
+    mode[0]="corrected";success=pipe.run(INST,KEY)
+    assert success["status"]=="succeeded" and success["window_start"]==DAY-timedelta(days=14)
+    assert calls[-1].url.params["startDate"]==str(DAY-timedelta(days=14))
+    assert ObservationStore(reader).history(INST.id,"mfapi",datetime.now(timezone.utc))[0].value==Decimal("101.50")
+    full=pipe.run(INST,KEY,full=True)
+    assert full["status"]=="succeeded" and full["window_start"] is None
+    with psycopg.connect(dsn) as c:
+        assert c.execute("SELECT count(*) FROM observations").fetchone()==(2,)
+        assert c.execute("SELECT count(*) FROM ingestion_attempts WHERE status='succeeded'").fetchone()==(3,)
+        assert c.execute("SELECT count(*) FROM ingestion_attempts WHERE status='running'").fetchone()==(0,)
+        assert c.execute("SELECT count(*) FROM ingestion_attempts WHERE status='succeeded' AND ingestion_id IS NULL").fetchone()==(0,)
+    print("PHASE3C_INCREMENTAL_RECOVERY_QUARANTINE PASS",flush=True)
