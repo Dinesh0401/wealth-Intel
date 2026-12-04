@@ -38,7 +38,7 @@ def run_view(browser,url,width,height):
     page.goto(url)
     page.wait_for_selector("#modernMain.modern-ready")
     assert page.locator("#modernHome").is_visible()
-    assert page.locator("meta[name=wealthintel-release]").get_attribute("content")=="atlas-7"
+    assert page.locator("meta[name=wealthintel-release]").get_attribute("content")=="atlas-8"
     assert page.locator(".home-goal").evaluate("(e)=>getComputedStyle(e).borderRadius")=="23px"
     assert page.locator(".quick-grid").evaluate("(e)=>getComputedStyle(e).display")=="grid"
     assert page.locator(".modern-query").evaluate("(e)=>getComputedStyle(e).position")=="static"
@@ -58,6 +58,7 @@ def run_view(browser,url,width,height):
     assert page.locator('#modernBottom [data-modern-route="plan"]').get_attribute("aria-current")=="page"
     check_layout(page,width,height)
     assert page.locator("#target").input_value()==""
+    assert "Enter your goal" in page.locator("#fundDetail").inner_text()
     for k,v in {"target":"4500000","share":"35","monthly":"23000","years":"7","rate":"4"}.items():
         page.locator("#"+k).fill(v)
     assert "₹" in page.locator("#fundOut").inner_text()
@@ -75,13 +76,17 @@ def run_view(browser,url,width,height):
     assert page.locator("#market").is_visible()
     check_layout(page,width,height)
     page.locator("#mfQuery").fill("Fixture Fund")
-    page.locator("#mfSearch").click()
+    page.locator("#mfQuery").press("Enter")
     page.locator('#mfSelect option[value="123456"]').wait_for(state="attached")
     page.locator("#mfSelect").select_option("123456")
     page.locator("#mfLoad").click()
     page.wait_for_function("!document.getElementById('saveFund').disabled")
+    assert "1-year max drawdown: insufficient continuous history" in page.locator("#mfDetails").inner_text()
     page.locator("#saveFund").click()
     assert page.locator("#savedFundList").get_by_text("Fixture Fund Growth",exact=True).is_visible()
+    page.locator("#mfSelect").select_option("")
+    assert page.locator("#saveFund").is_disabled()
+    assert page.locator("#mfDetails").inner_text()==""
     page.reload(wait_until="domcontentloaded")
     page.wait_for_selector("#modernMain.modern-ready")
     assert page.locator("#savedFundList").get_by_text("Fixture Fund Growth",exact=True).is_visible()
