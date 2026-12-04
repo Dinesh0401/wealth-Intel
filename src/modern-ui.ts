@@ -44,14 +44,26 @@ function initModernUI(): void {
       }
     }
     if(drawer.open)drawer.close();
-    if(push&&location.hash!=="#"+active)history.pushState(null,"","#"+active);
+    const hash="#"+active+(active==="research"&&dest.anchor?"/"+dest.anchor:"");
+    if(push&&location.hash!==hash)history.pushState(null,"",hash);
     window.scrollTo(0,0);
-    if(active==="research") {
-      const agent=el<HTMLButtonElement>("agentRead"),nav=el<HTMLButtonElement>("navAgentRead");
-      if(!agent.disabled)agent.click();
-      if(!nav.disabled)nav.click();
+    const target=dest.anchor?document.getElementById(dest.anchor):null;
+    const selectedGroup=active==="research"?target?.closest<HTMLDetailsElement>(".research-group"):null;
+    el("researchLanding").hidden=Boolean(selectedGroup);
+    el("researchBack").hidden=!selectedGroup;
+    for(const group of document.querySelectorAll<HTMLDetailsElement>("#research .research-group")){
+      group.hidden=group!==selectedGroup;
+      group.open=group===selectedGroup;
     }
-    if(dest.anchor) requestAnimationFrame(()=>{const target=document.getElementById(dest.anchor!);const group=target?.closest("details");if(group)group.open=true;target?.scrollIntoView({block:"center"});target?.focus({preventScroll:true});});
+    if(active==="research"&&selectedGroup){
+      el("modernTitle").textContent=selectedGroup.querySelector("summary")?.textContent||"Research";
+      if(dest.anchor==="orchestratorRead")el<HTMLButtonElement>("orchestratorRead").click();
+      if(dest.anchor==="navAgentRead")el<HTMLButtonElement>("navAgentRead").click();
+      if(dest.anchor==="agentRead")el<HTMLButtonElement>("agentRead").click();
+      if(dest.anchor==="dailyRead")el<HTMLButtonElement>("dailyRead").click();
+    }else if(active==="research"){el("modernTitle").textContent="Discover";el<HTMLButtonElement>("researchRefresh").click();}
+    if(target&&!selectedGroup)requestAnimationFrame(()=>{target.scrollIntoView({block:"center"});});
+
   }
   document.addEventListener("click",e=>{
     const node=(e.target as Element | null)?.closest<HTMLElement>("[data-modern-route]");
@@ -68,10 +80,11 @@ function initModernUI(): void {
   });
   el("modernFocusSearch").addEventListener("click",()=>{navigate({route:"home"});query.focus();});
   el("modernQuick").addEventListener("click",()=>navigate({route:"more"}));
-  window.addEventListener("popstate",()=>navigate({route:parseRoute(location.hash.slice(1))},false));
-  window.addEventListener("hashchange",()=>navigate({route:parseRoute(location.hash.slice(1))},false));
+  function fromHash(): Destination{const [route,anchor]=location.hash.slice(1).split("/");return {route:parseRoute(route),anchor:route==="research"&&anchor&&document.getElementById(anchor)?.closest("#research .research-group")?anchor:undefined};}
+  window.addEventListener("popstate",()=>navigate(fromHash(),false));
+  window.addEventListener("hashchange",()=>navigate(fromHash(),false));
   main.classList.add("modern-ready");
-  navigate({route:parseRoute(location.hash.slice(1))},false);
+  navigate(fromHash(),false);
 }
 if(typeof document!=="undefined") initModernUI();
 export {parseRoute,resolveQuery,routes};
