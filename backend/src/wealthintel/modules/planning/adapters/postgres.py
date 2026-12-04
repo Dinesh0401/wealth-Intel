@@ -18,10 +18,14 @@ class PostgresGoalRepository:
     def list(self,owner):
         with self.connection(owner) as c:
             return [self.hydrate(r) for r in c.execute("SELECT * FROM goals WHERE owner_id=%s ORDER BY id LIMIT 100",(owner,)).fetchall()]
-    def update(self,g,expected_version):
-        with self.connection(g.owner_id) as c:
+    def revise(self,owner,goal_id,name,target,scenario,expected_version):
+        with self.connection(owner) as c:
+            row=c.execute('SELECT * FROM goals WHERE owner_id=%s AND id=%s FOR UPDATE',(owner,goal_id)).fetchone()
+            if row is None:raise NotFound('Goal not found')
+            g=self.hydrate(row).revise(name,target,scenario,expected_version)
             result=c.execute("UPDATE goals SET name=%s,target_amount=%s,monthly_amount=%s,months=%s,annual_return=%s,version=%s WHERE owner_id=%s AND id=%s AND version=%s",(g.name,g.target.amount,g.scenario.monthly.amount,g.scenario.months,g.scenario.annual_return,g.version,g.owner_id,g.id,expected_version))
             if result.rowcount!=1:raise Conflict("Goal changed or removed")
+            return g
     def delete(self,owner,goal_id,expected_version):
         with self.connection(owner) as c:
             result=c.execute("DELETE FROM goals WHERE owner_id=%s AND id=%s AND version=%s",(owner,goal_id,expected_version))
