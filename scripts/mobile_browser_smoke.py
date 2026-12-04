@@ -34,7 +34,7 @@ def run_view(browser,url,width,height):
     page.goto(url)
     page.wait_for_selector("#modernMain.modern-ready")
     assert page.locator("#modernHome").is_visible()
-    assert page.locator("meta[name=wealthintel-release]").get_attribute("content")=="atlas-4"
+    assert page.locator("meta[name=wealthintel-release]").get_attribute("content")=="atlas-5"
     assert page.locator(".home-goal").evaluate("(e)=>getComputedStyle(e).borderRadius")=="23px"
     assert page.locator(".quick-grid").evaluate("(e)=>getComputedStyle(e).display")=="grid"
     assert page.locator(".modern-query").evaluate("(e)=>getComputedStyle(e).position")=="static"
@@ -66,12 +66,26 @@ def run_view(browser,url,width,height):
     assert page.locator("#research").is_visible()
     page.locator("#xFile").wait_for(state="visible")
     assert page.locator("#research details.research-group").count()==10
-    assert page.locator("#research details.research-group[open]").count()<=2
-    assert page.locator("#research .modern-grid").evaluate("(e)=>getComputedStyle(e).display")=="grid"
+    assert page.locator("#research details.research-group:visible").count()==1
+    assert not page.locator("#researchLanding").is_visible()
+    assert page.locator("#researchBack").is_visible()
+    check_layout(page,width,height)
+    page.locator("#researchBack").click()
+    assert page.locator("#researchLanding").is_visible()
+    assert page.locator("#research details.research-group:visible").count()==0
+    assert page.locator("#briefHeadline").is_visible()
     check_layout(page,width,height)
     if width==390:
         page.evaluate("window.scrollTo(0,0)")
         page.screenshot(path=str(OUT/"05-research.png"),full_page=True)
+    page.locator(".brief-link").click()
+    assert page.locator("#orchestratorPanel").is_visible()
+    assert not page.locator("#orchestratorTrace").is_visible()
+    assert page.locator(".agent-technical summary").is_visible()
+    page.locator(".agent-technical summary").click()
+    assert page.locator("#orchestratorTrace").is_visible()
+    page.locator("#researchBack").click()
+    assert page.locator("#researchLanding").is_visible()
     page.locator('#modernBottom [data-modern-route="more"]').click()
     assert page.locator("#modernMore").is_visible()
     check_layout(page,width,height)
