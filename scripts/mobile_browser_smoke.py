@@ -27,13 +27,17 @@ def check_layout(page,width,height):
 
 def run_view(browser,url,width,height):
     context=browser.new_context(viewport={"width":width,"height":height},is_mobile=True,has_touch=True,service_workers="block")
-    context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
+    context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(url) and not r.request.url.endswith(("/modern-ui.css","/modern-ui.js")) else r.abort())
     page=context.new_page()
     errors=[]
     page.on("pageerror",lambda error:errors.append(str(error)))
     page.goto(url)
     page.wait_for_selector("#modernMain.modern-ready")
     assert page.locator("#modernHome").is_visible()
+    assert page.locator("meta[name=wealthintel-release]").get_attribute("content")=="atlas-4"
+    assert page.locator(".home-goal").evaluate("(e)=>getComputedStyle(e).borderRadius")=="23px"
+    assert page.locator(".quick-grid").evaluate("(e)=>getComputedStyle(e).display")=="grid"
+    assert page.locator(".modern-query").evaluate("(e)=>getComputedStyle(e).position")=="static"
     assert not page.locator("#plan").is_visible()
     assert "₹" in page.locator("#homeGoalValue").inner_text()
     assert "%" in page.locator("#homeGoalPct").inner_text()
