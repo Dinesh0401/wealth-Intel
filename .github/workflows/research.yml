@@ -5,6 +5,7 @@ on:
     paths:
       - '**.js'
       - '**.cjs'
+      - 'scripts/*.py'
       - 'index.html'
       - '.github/workflows/research.yml'
   pull_request:
@@ -51,11 +52,13 @@ jobs:
           docker exec wealth-ollama ollama pull qwen2.5:1.5b
       - name: Run autonomous public research agent
         run: node scripts/research-agent.cjs
+      - name: Review current historical NAV evidence
+        run: node scripts/nav-agent.cjs
       - name: Commit public research only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/latest.json data/agent-latest.json
+          git add -- data/latest.json data/agent-latest.json data/nav-agent-latest.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "data: refresh dated public company research"
           git push origin HEAD:main
