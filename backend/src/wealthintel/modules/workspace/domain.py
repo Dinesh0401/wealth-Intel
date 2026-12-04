@@ -2,6 +2,8 @@
 from dataclasses import dataclass,replace
 from uuid import UUID,uuid4
 from wealthintel.shared.domain import Invalid,require_uuid,bounded_text
+class WorkspaceConflict(RuntimeError):pass
+
 @dataclass(frozen=True)
 class Workspace:
     id:UUID
