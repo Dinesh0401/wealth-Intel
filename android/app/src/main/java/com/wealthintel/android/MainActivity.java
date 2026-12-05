@@ -1,5 +1,16 @@
 package com.wealthintel.android;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.text.InputType;
+import android.util.Base64;
+import java.net.URL;
+import java.net.URI;
+import javax.net.ssl.HttpsURLConnection;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import org.json.JSONObject;
+import org.json.JSONArray;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -30,7 +41,14 @@ public final class MainActivity extends Activity {
         }
         web=new WebView(this);
         web.setBackgroundColor(Color.rgb(11,18,27));
-        root.addView(web,new FrameLayout.LayoutParams(-1,-1));
+        int toolbarHeight=(int)(48*getResources().getDisplayMetrics().density);
+        FrameLayout.LayoutParams webParams=new FrameLayout.LayoutParams(-1,-1);
+        webParams.topMargin=toolbarHeight;
+        root.addView(web,webParams);
+        Button synthetic=new Button(this);
+        synthetic.setText("Private synthetic market");
+        root.addView(synthetic,new FrameLayout.LayoutParams(-1,toolbarHeight,Gravity.TOP));
+        synthetic.setOnClickListener(v->showSynthetic());
         WebSettings s=web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -84,6 +102,77 @@ public final class MainActivity extends Activity {
             @Override public void onReceivedSslError(WebView view,SslErrorHandler handler,android.net.http.SslError err){handler.cancel();showError();}
         });
         loadHome();
+    }
+    private void showSynthetic(){
+        LinearLayout form=new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int pad=(int)(20*getResources().getDisplayMetrics().density);
+        form.setPadding(pad,pad,pad,pad);
+        TextView notice=new TextView(this);
+        notice.setText("Simulated values only. Enter your own trusted private HTTPS service, not an Upstox token.");
+        form.addView(notice);
+        EditText endpoint=new EditText(this);
+        endpoint.setHint("https://your-private-host/api/synthetic/latest");
+        endpoint.setSingleLine(true);
+        endpoint.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
+        form.addView(endpoint);
+        EditText password=new EditText(this);
+        password.setHint("Synthetic API session password");
+        password.setSingleLine(true);
+        password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        form.addView(password);
+        new AlertDialog.Builder(this).setTitle("Private synthetic market")
+            .setView(form).setNegativeButton("Cancel",null)
+            .setPositiveButton("Fetch snapshot",(dialog,which)->{
+                final String address=endpoint.getText().toString().trim();
+                final String secret=password.getText().toString();
+                password.setText("");
+                new Thread(()->{
+                    String result;
+                    try{result=fetchSynthetic(address,secret);}
+                    catch(Exception ex){result="Snapshot unavailable. Check the private HTTPS address, session password and service status.";}
+                    final String message=result;
+                    runOnUiThread(()->{
+                        if(!isFinishing()&&!isDestroyed())new AlertDialog.Builder(this)
+                            .setTitle("SIMULATED DATA — NOT LIVE").setMessage(message).setPositiveButton("Close",null).show();
+                    });
+                }).start();
+            }).show();
+    }
+    private static String fetchSynthetic(String address,String password)throws Exception{
+        URI uri=new URI(address);
+        if(!"https".equalsIgnoreCase(uri.getScheme())||uri.getHost()==null||
+           uri.getUserInfo()!=null||uri.getRawQuery()!=null||uri.getRawFragment()!=null||
+           !"/api/synthetic/latest".equals(uri.getRawPath())||password.length()<1||password.length()>128)
+            throw new IllegalArgumentException();
+        HttpsURLConnection conn=(HttpsURLConnection)new URL(address).openConnection();
+        conn.setInstanceFollowRedirects(false);
+        conn.setConnectTimeout(5000);
+        conn.setReadTimeout(5000);
+        conn.setRequestProperty("Accept","application/json");
+        conn.setRequestProperty("Authorization","Basic "+Base64.encodeToString(("owner:"+password).getBytes(StandardCharsets.UTF_8),Base64.NO_WRAP));
+        conn.setUseCaches(false);
+        try{
+            if(conn.getResponseCode()!=200)throw new IllegalStateException();
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            try(InputStream in=conn.getInputStream()){
+                byte[] buffer=new byte[1024];int n;
+                while((n=in.read(buffer))!=-1){if(bytes.size()+n>16384)throw new IllegalStateException();bytes.write(buffer,0,n);}
+            }
+            JSONObject data=new JSONObject(new String(bytes.toByteArray(),StandardCharsets.UTF_8));
+            if(!"SYNTHETIC_ONLY".equals(data.getString("source"))||data.getBoolean("is_live"))throw new IllegalStateException();
+            JSONArray quotes=data.getJSONArray("quotes");
+            if(quotes.length()!=2)throw new IllegalStateException();
+            StringBuilder out=new StringBuilder("Fixture prices for testing only.\n\n");
+            java.util.HashSet<String> seen=new java.util.HashSet<>();
+            for(int i=0;i<quotes.length();i++){
+                JSONObject quote=quotes.getJSONObject(i);String key=quote.getString("instrument");
+                double price=quote.getDouble("price");
+                if(!("NSE_EQ|SYNTHETIC".equals(key)||"BSE_EQ|SYNTHETIC".equals(key))||!seen.add(key)||!Double.isFinite(price)||price<=0)throw new IllegalStateException();
+                out.append(key.substring(0,3)).append(" simulated: ").append(String.format(java.util.Locale.ROOT,"%.2f",price)).append("\n");
+            }
+            return out.toString();
+        }finally{conn.disconnect();}
     }
     private void loadHome(){failed=false;error.setVisibility(View.GONE);progress.setVisibility(View.VISIBLE);web.loadUrl(NavigationPolicy.HOME);}
     private void showError(){failed=true;progress.setVisibility(View.GONE);error.setVisibility(View.VISIBLE);}
