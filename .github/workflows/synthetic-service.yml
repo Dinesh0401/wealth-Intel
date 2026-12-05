@@ -1,0 +1,66 @@
+name: Synthetic deployment smoke
+on:
+  push:
+    branches: [main]
+    paths: ['private_live/**', 'deploy/synthetic/**', '.github/workflows/synthetic-service.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SYNTHETIC_SESSION_FILE: ${{ runner.temp }}/synthetic-service-secret
+      COMPOSE_FILE: deploy/synthetic/compose.yaml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare ephemeral fixture credential
+        run: |
+          umask 077
+          python -c 'import secrets; print(secrets.token_urlsafe(32))' > "$SYNTHETIC_SESSION_FILE"
+          chmod 444 "$SYNTHETIC_SESSION_FILE"
+      - name: Start private container
+        run: docker compose up -d --build --wait --wait-timeout 90
+      - name: Verify authenticated snapshot and denied anonymous access
+        run: |
+          python - <<'PY'
+          import base64,json,os,urllib.request,urllib.error
+          from pathlib import Path
+          url="http://127.0.0.1:8766/api/synthetic/latest"
+          try:
+              urllib.request.urlopen(url,timeout=5)
+              raise AssertionError("Anonymous access")
+          except urllib.error.HTTPError as exc:
+              assert exc.code==401
+          password=Path(os.environ["SYNTHETIC_SESSION_FILE"]).read_text().strip()
+          auth=base64.b64encode(("owner:"+password).encode()).decode()
+          req=urllib.request.Request(url,headers={"Authorization":"Basic "+auth})
+          with urllib.request.urlopen(req,timeout=5) as response:
+              data=json.load(response)
+              assert data["source"]=="SYNTHETIC_ONLY" and data["is_live"] is False
+              assert len(data["quotes"])==2
+              Path(os.environ["RUNNER_TEMP"],"synthetic-before").write_text(str(data["quotes"][0]["simulated_ms"]))
+          PY
+      - name: Recreate container using existing volume
+        run: docker compose up -d --force-recreate --wait --wait-timeout 90
+      - name: Verify durable checkpoint
+        run: |
+          python - <<'PY'
+          import base64,json,os,urllib.request
+          from pathlib import Path
+          password=Path(os.environ["SYNTHETIC_SESSION_FILE"]).read_text().strip()
+          auth=base64.b64encode(("owner:"+password).encode()).decode()
+          req=urllib.request.Request("http://127.0.0.1:8766/api/synthetic/latest",headers={"Authorization":"Basic "+auth})
+          with urllib.request.urlopen(req,timeout=5) as response:
+              data=json.load(response)
+          before=int(Path(os.environ["RUNNER_TEMP"],"synthetic-before").read_text())
+          assert data["source"]=="SYNTHETIC_ONLY" and data["is_live"] is False
+          assert len(data["quotes"])==2 and all(q["simulated_ms"]>before for q in data["quotes"])
+          print("SYNTHETIC_CONTAINER_RESTART_PASS")
+          PY
+      - name: Tear down rehearsal
+        if: always()
+        run: |
+          docker compose down -v --remove-orphans
+          rm -f "$SYNTHETIC_SESSION_FILE"
