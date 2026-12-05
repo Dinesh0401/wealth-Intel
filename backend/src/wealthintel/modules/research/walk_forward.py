@@ -77,7 +77,8 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
         examples.append((decision,target.known_at,x,y,target.session))
     errors={"ridge":[],"historical_mean":[],"zero":[]}
     strategy=[]; dates=[]; trades=0
-    for index,(decision,_,x,y,day) in enumerate(examples):
+    past_forecasts=[]; interval_hits=[]; interval_widths=[]; abstained=0
+    for index,(decision,known_at,x,y,day) in enumerate(examples):
         train=[(a,b) for _,known,a,b,_ in examples[:index] if known<=decision]
         if len(train)<min_train:
             continue
@@ -88,7 +89,16 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
         for key,pred in preds.items():
             errors[key].append(abs(pred-y))
         cost=cost_bps/10000
-        trade=forecast>cost
+        residuals=sorted(abs(p-a) for known,p,a in past_forecasts if known<=decision)
+        # Empirical prior-error interval, not a guaranteed conformal bound.
+        radius=residuals[math.ceil(.9*len(residuals))-1] if len(residuals)>=min_train else None
+        if radius is not None:
+            interval_hits.append(abs(forecast-y)<=radius)
+            interval_widths.append(2*radius)
+        # Conservative simulation: no exposure until prior forecast errors exist.
+        trade=radius is not None and forecast-radius>cost
+        abstained+=int(not trade)
+        past_forecasts.append((known_at,forecast,y))
         trades+=int(trade)
         strategy.append(y-cost if trade else 0.0)
         dates.append(day.isoformat())
@@ -100,5 +110,8 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
             "first_test_session":dates[0],"last_test_session":dates[-1],
             "mae":{k:mean(v) for k,v in errors.items()},
             "mean_hypothetical_net_return_per_session":mean(strategy),
-            "trade_count":trades,"round_trip_cost_bps":cost_bps,
+            "trade_count":trades,"cash_sessions":abstained,"round_trip_cost_bps":cost_bps,
+            "empirical_interval_count":len(interval_hits),
+            "empirical_interval_coverage":mean(interval_hits) if interval_hits else None,
+            "mean_empirical_interval_width":mean(interval_widths) if interval_widths else None,
             "real_world_validated":False}
