@@ -11,13 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      SYNTHETIC_SESSION_FILE: ${{ runner.temp }}/synthetic-service-secret
       COMPOSE_FILE: deploy/synthetic/compose.yaml
     steps:
       - uses: actions/checkout@v4
       - name: Prepare ephemeral fixture credential
         run: |
           umask 077
+          export SYNTHETIC_SESSION_FILE="$RUNNER_TEMP/synthetic-service-secret"
+          echo "SYNTHETIC_SESSION_FILE=$SYNTHETIC_SESSION_FILE" >> "$GITHUB_ENV"
           python -c 'import secrets; print(secrets.token_urlsafe(32))' > "$SYNTHETIC_SESSION_FILE"
           chmod 444 "$SYNTHETIC_SESSION_FILE"
       - name: Start private container
@@ -63,4 +64,4 @@ jobs:
         if: always()
         run: |
           docker compose down -v --remove-orphans
-          rm -f "$SYNTHETIC_SESSION_FILE"
+          if [ -n "${SYNTHETIC_SESSION_FILE:-}" ]; then rm -f "$SYNTHETIC_SESSION_FILE"; fi
