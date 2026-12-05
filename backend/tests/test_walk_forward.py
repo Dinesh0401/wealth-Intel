@@ -24,8 +24,11 @@ def test_baselines_and_costs():
     assert result["mae"]["historical_mean"]==pytest.approx(0)
     assert result["mae"]["ridge"]==pytest.approx(0)
     assert result["mae"]["zero"]==pytest.approx(.01)
-    assert result["mean_hypothetical_net_return_per_session"]==pytest.approx(.008)
-    assert result["trade_count"]==33
+    assert result["mean_hypothetical_net_return_per_session"]==pytest.approx(.008*28/33)
+    assert result["trade_count"]==28
+    assert result["cash_sessions"]==5
+    assert result["empirical_interval_count"]==28
+    assert result["empirical_interval_coverage"]==pytest.approx(1.0)
     assert result["real_world_validated"] is False
     assert run(fixture(),cost_bps=200)["trade_count"]==0
 
