@@ -52,6 +52,18 @@ def fit_ridge(xs,ys,penalty=1e-4):
     slope=sum((x-mx)*(y-my) for x,y in zip(xs,ys))/(sum((x-mx)**2 for x in xs)+penalty)
     return my-slope*mx,slope
 
+def error_monitor(residuals, window):
+    """Heuristic error degradation alert using two consecutive historical windows."""
+    if type(window) is not int or window<1:
+        raise ValueError("Invalid monitoring window")
+    if len(residuals)<2*window:
+        return "INSUFFICIENT_HISTORY"
+    if any(not math.isfinite(x) or x<0 for x in residuals):
+        raise ValueError("Invalid residual")
+    previous=mean(residuals[-2*window:-window])
+    recent=mean(residuals[-window:])
+    return "DEGRADED" if recent>max(2*previous,previous+0.001) else "NO_ALERT"
+
 def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
     """Predict next-session intraday return with expanding point-in-time training.
 
@@ -77,7 +89,7 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
         examples.append((decision,target.known_at,x,y,target.session))
     errors={"ridge":[],"historical_mean":[],"zero":[]}
     strategy=[]; dates=[]; trades=0
-    past_forecasts=[]; interval_hits=[]; interval_widths=[]; abstained=0
+    past_forecasts=[]; interval_hits=[]; interval_widths=[]; abstained=0; drift_alerts=0
     for index,(decision,known_at,x,y,day) in enumerate(examples):
         train=[(a,b) for _,known,a,b,_ in examples[:index] if known<=decision]
         if len(train)<min_train:
@@ -89,14 +101,17 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
         for key,pred in preds.items():
             errors[key].append(abs(pred-y))
         cost=cost_bps/10000
-        residuals=sorted(abs(p-a) for known,p,a in past_forecasts if known<=decision)
+        chronological=[abs(p-a) for known,p,a in past_forecasts if known<=decision]
+        monitoring=error_monitor(chronological,min_train)
+        drift_alerts+=int(monitoring=="DEGRADED")
+        residuals=sorted(chronological)
         # Empirical prior-error interval, not a guaranteed conformal bound.
         radius=residuals[math.ceil(.9*len(residuals))-1] if len(residuals)>=min_train else None
         if radius is not None:
             interval_hits.append(abs(forecast-y)<=radius)
             interval_widths.append(2*radius)
         # Conservative simulation: no exposure until prior forecast errors exist.
-        trade=radius is not None and forecast-radius>cost
+        trade=radius is not None and monitoring!="DEGRADED" and forecast-radius>cost
         abstained+=int(not trade)
         past_forecasts.append((known_at,forecast,y))
         trades+=int(trade)
@@ -111,6 +126,7 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
             "mae":{k:mean(v) for k,v in errors.items()},
             "mean_hypothetical_net_return_per_session":mean(strategy),
             "trade_count":trades,"cash_sessions":abstained,"round_trip_cost_bps":cost_bps,
+            "error_degradation_alerts":drift_alerts,
             "empirical_interval_count":len(interval_hits),
             "empirical_interval_coverage":mean(interval_hits) if interval_hits else None,
             "mean_empirical_interval_width":mean(interval_widths) if interval_widths else None,
