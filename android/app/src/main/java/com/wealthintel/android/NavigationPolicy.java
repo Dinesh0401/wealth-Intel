@@ -16,6 +16,15 @@ final class NavigationPolicy {
                 && !path.contains("/./") && !path.endsWith("/.");
         } catch(RuntimeException e) {return false;}
     }
+    static boolean syntheticEndpoint(String value) {
+        try {
+            URI uri=URI.create(value);
+            return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost()!=null
+                && uri.getRawUserInfo()==null && (uri.getPort()==-1||uri.getPort()==443)
+                && uri.getRawQuery()==null && uri.getRawFragment()==null
+                && "/api/synthetic/latest".equals(uri.getRawPath());
+        } catch(RuntimeException e) {return false;}
+    }
     static boolean externalHttps(String value) {
         try {
             URI uri=URI.create(value);
