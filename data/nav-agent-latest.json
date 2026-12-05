@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-04T22:01:12.450Z",
+  "generated": "2026-12-05T21:53:56.672Z",
   "source": "MFapi.in historical NAV (not intraday prices)",
   "model": "qwen2.5:1.5b",
   "metrics": [
