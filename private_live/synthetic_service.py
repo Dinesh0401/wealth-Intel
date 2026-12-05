@@ -1,7 +1,5 @@
 """Single-process, synthetic-only deployment with bounded storage and health."""
 import argparse
-import hmac
-import os
 import signal
 import sqlite3
 import threading
@@ -54,7 +52,7 @@ class Worker:
             stop.wait(self.interval)
 
 def service_handler(worker, password):
-    parent = handler(worker.path, password)
+    parent = handler(worker.path, password, ready=worker.ready)
     class Handler(parent):
         def do_GET(self):
             if self.path == "/health":
