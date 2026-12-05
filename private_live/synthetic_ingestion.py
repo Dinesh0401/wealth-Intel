@@ -2,7 +2,6 @@
 import argparse
 import json
 import sqlite3
-import time
 from live_feed import FeedState
 
 KEYS = {"NSE_EQ|SYNTHETIC": "SIMULATED NSE", "BSE_EQ|SYNTHETIC": "SIMULATED BSE"}
@@ -23,7 +22,7 @@ def replay(db, count=60, start_ms=1770000000000):
     inserted = 0
     for i in range(count):
         now[0] = start_ms + i * 1000
-        feeds = {key: {"ltpc":{"ltp":100+j*10+i/100,"cp":100+j*10,"ltt":now[0]}}
+        feeds = {key: {"ltpc":{"ltp":100+j*10+((now[0]//1000)%1000)/100,"cp":100+j*10,"ltt":now[0]}}
                  for j,key in enumerate(KEYS)}
         state.ingest({"type":"initial_feed" if i==0 else "live_feed",
                       "currentTs":now[0],"feeds":feeds})
@@ -33,10 +32,10 @@ def replay(db, count=60, start_ms=1770000000000):
             cursor = db.execute("INSERT OR IGNORE INTO synthetic_ticks VALUES(?,?,?,?)",
                        (row["key"],row["trade_ms"],row["price"],"SYNTHETIC_ONLY"))
             inserted += cursor.rowcount
+    total=db.execute("SELECT count(*) FROM synthetic_ticks").fetchone()[0]
     db.commit()
     return {"source":"SYNTHETIC_ONLY","inserted":inserted,
-            "total":db.execute("SELECT count(*) FROM synthetic_ticks").fetchone()[0],
-            "rejected":state.snapshot()["rejected"]}
+            "total":total,"rejected":state.snapshot()["rejected"]}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
