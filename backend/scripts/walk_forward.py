@@ -1,0 +1,22 @@
+"""Run offline baseline research on an explicitly declared dataset."""
+import argparse
+import json
+from pathlib import Path
+from wealthintel.modules.research.walk_forward import evaluate
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("csv",type=Path)
+    parser.add_argument("--dataset-kind",required=True,choices=("fixture","owner_licensed"))
+    parser.add_argument("--rights-reference",required=True)
+    parser.add_argument("--min-train",type=int,default=20)
+    parser.add_argument("--cost-bps",type=float,default=20)
+    args=parser.parse_args()
+    with args.csv.open("rb") as file:
+        raw=file.read(2_000_001)
+    print(json.dumps(evaluate(raw,dataset_kind=args.dataset_kind,
+        rights_reference=args.rights_reference,min_train=args.min_train,
+        cost_bps=args.cost_bps),indent=2,allow_nan=False))
+
+if __name__=="__main__":
+    main()
