@@ -2,7 +2,7 @@ import csv
 import io
 from datetime import date,timedelta
 import pytest
-from wealthintel.modules.research.walk_forward import evaluate,load_bars,fit_ridge,FIELDS
+from wealthintel.modules.research.walk_forward import evaluate,load_bars,fit_ridge,error_monitor,FIELDS
 
 def fixture(n=40, delayed=None):
     out=io.StringIO()
@@ -60,3 +60,10 @@ def test_reject_bad_bars(bad):
 
 def test_ridge_constant_feature():
     assert fit_ridge([0.1]*5,[0.02]*5)==pytest.approx((.02,0))
+
+
+def test_error_degradation_monitor():
+    assert error_monitor([.001]*5,3)=="INSUFFICIENT_HISTORY"
+    assert error_monitor([.001]*6,3)=="NO_ALERT"
+    assert error_monitor([.001]*3+[.01]*3,3)=="DEGRADED"
+    assert run(fixture())["error_degradation_alerts"]==0
