@@ -44,3 +44,17 @@ python private_live/synthetic_scheduler.py --db synthetic.db --count 10 --interv
 Run the command again to resume after the last committed synthetic timestamp. Omit `--cycles` only for a continuous local rehearsal; the database grows with each batch. All prices and timestamps are simulated, not market observations. Never use this database for investment decisions or merge it with live market data.
 
 The [synthetic cloud workflow](https://github.com/Dinesh0401/wealth-Intel/actions/workflows/synthetic-cloud.yml) can be dispatched manually and is scheduled daily at 03:17 UTC (08:47 IST). It uses an ephemeral runner database, no credentials, and checks 80 synthetic tick rows across four batches. This is a bounded cloud test, not a persistent cloud database or an always-on live service. Real cloud ingestion remains disabled pending provider authorization and permitted-use review.
+
+## Owner-only synthetic API and Android viewer
+
+Start the scheduler against a dedicated synthetic database, then run the following in a second terminal:
+
+```sh
+python private_live/synthetic_api.py --db synthetic.db
+```
+
+Use the printed session password with username `owner`. The API binds to loopback on port 8766, serves only `/api/synthetic/latest`, and labels every response as synthetic, never live. The SQLite file persists across process restarts on the same disk. Do not commit it or use it for real data.
+
+For your trusted phone, configure private HTTPS on your own network (for example, Tailscale Serve on port 8766; no Funnel). In the Android beta, tap **Private synthetic market**, enter the exact private HTTPS snapshot URL and the session password, and fetch the snapshot. Do not enter the Upstox token. The Android viewer refuses plain HTTP, redirects and responses not explicitly labeled synthetic. It does not persist the session password.
+
+This is an owner-operated rehearsal. A durable hosted volume, persistent cloud service and physical-device verification are not provisioned by these changes.
