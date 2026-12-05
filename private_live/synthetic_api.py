@@ -3,6 +3,7 @@ import argparse
 import base64
 import hmac
 import json
+import math
 import secrets
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -30,7 +31,7 @@ def latest(path):
     finally:
         db.close()
 
-def handler(path, password):
+def handler(path, password, ready=None):
     expected = b"Basic " + base64.b64encode(("owner:"+password).encode())
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -53,10 +54,13 @@ def handler(path, password):
                 return self.send_json(401,{"error":"unauthorized"},True)
             if self.path != "/api/synthetic/latest":
                 return self.send_json(404,{"error":"not found"})
+            if ready is not None and not ready():
+                return self.send_json(503,{"error":"synthetic service unavailable"})
             try:
                 data = latest(path)
-                if not data["quotes"]:
-                    return self.send_json(503,{"error":"no simulated data"})
+                quotes=data["quotes"]
+                if {q["instrument"] for q in quotes} != set(KEYS) or any(not math.isfinite(q["price"]) or q["price"]<=0 for q in quotes) or len({q["simulated_ms"] for q in quotes})!=1:
+                    return self.send_json(503,{"error":"incomplete or invalid simulated snapshot"})
             except (OSError,sqlite3.Error,ValueError):
                 return self.send_json(503,{"error":"synthetic storage unavailable"})
             return self.send_json(200,data)
