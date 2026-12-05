@@ -6,6 +6,9 @@ public final class NavigationCheck {
         for (String url : new String[]{"http://dinesh0401.github.io/wealth-Intel/","https://dinesh0401.github.io.evil.example/wealth-Intel/","https://user@dinesh0401.github.io/wealth-Intel/","https://dinesh0401.github.io:444/wealth-Intel/","https://dinesh0401.github.io/other/","https://dinesh0401.github.io/wealth-Intel/../other/","https://dinesh0401.github.io/wealth-Intel/%2e%2e/other/","https://dinesh0401.github.io/wealth-Intel/%252e%252e/other/","file:///data/local/tmp/file","javascript:alert(1)","intent://evil",null})
             if (NavigationPolicy.internal(url)) throw new AssertionError(url);
         if (!NavigationPolicy.externalHttps("https://example.org") || NavigationPolicy.externalHttps("https://user@example.org") || NavigationPolicy.externalHttps("intent://evil")) throw new AssertionError("External URL");
+        if (!NavigationPolicy.syntheticEndpoint("https://owner.example/api/synthetic/latest") || !NavigationPolicy.syntheticEndpoint("https://owner.example:443/api/synthetic/latest")) throw new AssertionError("Valid private endpoint");
+        for (String url : new String[]{"http://owner.example/api/synthetic/latest","https://user@owner.example/api/synthetic/latest","https://owner.example:444/api/synthetic/latest","https://owner.example/api/synthetic/latest?token=x","https://owner.example/api/synthetic/latest#x","https://owner.example/api/synthetic/%6catest","https://owner.example/api/live",null})
+            if (NavigationPolicy.syntheticEndpoint(url)) throw new AssertionError("Invalid private endpoint: "+url);
         System.out.println("NAVIGATION_POLICY PASS");
     }
 }
