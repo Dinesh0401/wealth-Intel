@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.text.InputType;
 import android.util.Base64;
 import java.net.URL;
-import java.net.URI;
 import javax.net.ssl.HttpsURLConnection;
 import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
@@ -75,7 +74,9 @@ public final class MainActivity extends Activity {
         error.addView(message);
         Button retry=new Button(this);
         retry.setText("Try again");retry.setOnClickListener(v->loadHome());error.addView(retry);
-        root.addView(error,new FrameLayout.LayoutParams(-1,-1));
+        FrameLayout.LayoutParams errorParams=new FrameLayout.LayoutParams(-1,-1);
+        errorParams.topMargin=toolbarHeight;
+        root.addView(error,errorParams);
         error.setVisibility(View.GONE);
         setContentView(root);
         web.setWebChromeClient(new WebChromeClient(){
@@ -140,10 +141,7 @@ public final class MainActivity extends Activity {
             }).show();
     }
     private static String fetchSynthetic(String address,String password)throws Exception{
-        URI uri=new URI(address);
-        if(!"https".equalsIgnoreCase(uri.getScheme())||uri.getHost()==null||
-           uri.getUserInfo()!=null||uri.getRawQuery()!=null||uri.getRawFragment()!=null||
-           !"/api/synthetic/latest".equals(uri.getRawPath())||password.length()<1||password.length()>128)
+        if(!NavigationPolicy.syntheticEndpoint(address)||password.length()<32||password.length()>128)
             throw new IllegalArgumentException();
         HttpsURLConnection conn=(HttpsURLConnection)new URL(address).openConnection();
         conn.setInstanceFollowRedirects(false);
@@ -165,9 +163,13 @@ public final class MainActivity extends Activity {
             if(quotes.length()!=2)throw new IllegalStateException();
             StringBuilder out=new StringBuilder("Fixture prices for testing only.\n\n");
             java.util.HashSet<String> seen=new java.util.HashSet<>();
+            long stamp=-1;
             for(int i=0;i<quotes.length();i++){
                 JSONObject quote=quotes.getJSONObject(i);String key=quote.getString("instrument");
                 double price=quote.getDouble("price");
+                long current=quote.getLong("simulated_ms");
+                if(current<=0||(stamp!=-1&&current!=stamp))throw new IllegalStateException();
+                stamp=current;
                 if(!("NSE_EQ|SYNTHETIC".equals(key)||"BSE_EQ|SYNTHETIC".equals(key))||!seen.add(key)||!Double.isFinite(price)||price<=0)throw new IllegalStateException();
                 out.append(key.substring(0,3)).append(" simulated: ").append(String.format(java.util.Locale.ROOT,"%.2f",price)).append("\n");
             }
