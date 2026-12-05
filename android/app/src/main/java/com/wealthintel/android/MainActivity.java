@@ -12,6 +12,7 @@ import org.json.JSONObject;
 import org.json.JSONArray;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -29,7 +30,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         FrameLayout root=new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(11,18,27));
+        root.setBackgroundColor(Color.rgb(9,15,25));
         if(Build.VERSION.SDK_INT>=30) {
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((view,insets)-> {
@@ -39,13 +40,20 @@ public final class MainActivity extends Activity {
             });
         }
         web=new WebView(this);
-        web.setBackgroundColor(Color.rgb(11,18,27));
+        web.setBackgroundColor(Color.rgb(9,15,25));
         int toolbarHeight=(int)(48*getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams webParams=new FrameLayout.LayoutParams(-1,-1);
         webParams.topMargin=toolbarHeight;
         root.addView(web,webParams);
         Button synthetic=new Button(this);
-        synthetic.setText("Private synthetic market");
+        synthetic.setText("Private synthetic market  ›");
+        synthetic.setAllCaps(false);
+        synthetic.setTextSize(14);
+        synthetic.setTextColor(Color.rgb(162,245,209));
+        synthetic.setContentDescription("Open private simulated market viewer");
+        GradientDrawable toolbar=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{Color.rgb(24,51,51),Color.rgb(20,34,51)});
+        toolbar.setStroke((int)Math.max(1,getResources().getDisplayMetrics().density),Color.rgb(62,91,101));
+        synthetic.setBackground(toolbar);
         root.addView(synthetic,new FrameLayout.LayoutParams(-1,toolbarHeight,Gravity.TOP));
         synthetic.setOnClickListener(v->showSynthetic());
         WebSettings s=web.getSettings();
@@ -67,7 +75,7 @@ public final class MainActivity extends Activity {
         error.setOrientation(LinearLayout.VERTICAL);
         error.setGravity(Gravity.CENTER);
         error.setPadding(32,32,32,32);
-        error.setBackgroundColor(Color.rgb(11,18,27));
+        error.setBackgroundColor(Color.rgb(9,15,25));
         TextView message=new TextView(this);
         message.setText("WealthIntel is unavailable. Check your connection and try again.");
         message.setTextColor(Color.WHITE);message.setTextSize(18);
