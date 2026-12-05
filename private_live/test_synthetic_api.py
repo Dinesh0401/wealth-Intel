@@ -16,7 +16,8 @@ class TestSyntheticAPI(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.path = Path(temp.name) / "synthetic.db"
-        self.server = ThreadingHTTPServer(("127.0.0.1",0),handler(self.path,"fixture-password"))
+        self.ready = True
+        self.server = ThreadingHTTPServer(("127.0.0.1",0),handler(self.path,"fixture-password",ready=lambda:self.ready))
         thread = threading.Thread(target=self.server.serve_forever,daemon=True)
         thread.start()
         self.addCleanup(self.server.server_close)
@@ -71,6 +72,16 @@ class TestSyntheticAPI(unittest.TestCase):
         old=self.request()[1]["quotes"][0]["simulated_ms"]
         self.seed()
         self.assertEqual(self.request()[1]["quotes"][0]["simulated_ms"],old+2000)
+
+    def test_unhealthy_and_partial_snapshot(self):
+        self.seed()
+        self.ready=False
+        self.assertEqual(self.request()[0],503)
+        self.assertEqual(self.request(password=None)[0],401)
+        self.ready=True
+        with sqlite3.connect(self.path) as db:
+            db.execute("DELETE FROM synthetic_ticks WHERE instrument='NSE_EQ|SYNTHETIC'")
+        self.assertEqual(self.request()[0],503)
 
 if __name__=="__main__":
     unittest.main()
