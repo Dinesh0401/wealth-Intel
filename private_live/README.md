@@ -32,3 +32,15 @@ Automated tests use fixtures, not actual credentials. A live integration test re
 - [V3 market feed](https://upstox.com/developer/api-documentation/v3/get-market-data-feed/)
 - [Usage policy](https://upstox.com/developer/api-documentation/api-usage-policy/)
 - [Private HTTPS access](https://tailscale.com/docs/reference/tailscale-cli/serve)
+
+## Synthetic scheduler and cloud rehearsal
+
+While broker authorization is unavailable, run the isolated scheduler with a dedicated, disposable SQLite file:
+
+```sh
+python private_live/synthetic_scheduler.py --db synthetic.db --count 10 --interval 10 --cycles 3
+```
+
+Run the command again to resume after the last committed synthetic timestamp. Omit `--cycles` only for a continuous local rehearsal; the database grows with each batch. All prices and timestamps are simulated, not market observations. Never use this database for investment decisions or merge it with live market data.
+
+The [synthetic cloud workflow](https://github.com/Dinesh0401/wealth-Intel/actions/workflows/synthetic-cloud.yml) can be dispatched manually and is scheduled daily at 03:17 UTC (08:47 IST). It uses an ephemeral runner database, no credentials, and checks 80 synthetic tick rows across four batches. This is a bounded cloud test, not a persistent cloud database or an always-on live service. Real cloud ingestion remains disabled pending provider authorization and permitted-use review.
