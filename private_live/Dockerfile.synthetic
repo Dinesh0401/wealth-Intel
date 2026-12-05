@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+RUN groupadd --gid 10001 wealth && useradd --uid 10001 --gid 10001 --no-create-home wealth && mkdir /data && chown 10001:10001 /data
+WORKDIR /app
+COPY live_feed.py synthetic_ingestion.py synthetic_scheduler.py synthetic_api.py synthetic_service.py ./
+USER 10001:10001
+EXPOSE 8766
+ENTRYPOINT ["python","synthetic_service.py"]
