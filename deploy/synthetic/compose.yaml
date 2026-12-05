@@ -1,0 +1,29 @@
+services:
+  synthetic:
+    build:
+      context: ../../private_live
+      dockerfile: Dockerfile.synthetic
+    command: ["--db", "/data/synthetic.db", "--password-file", "/run/secrets/session", "--bind", "0.0.0.0", "--interval", "10", "--retain", "10000"]
+    ports:
+      - "127.0.0.1:8766:8766"
+    volumes:
+      - synthetic_data:/data
+    secrets:
+      - session
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8766/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+secrets:
+  session:
+    file: ${SYNTHETIC_SESSION_FILE:?Set an absolute path to a readable owner-only secret file}
+volumes:
+  synthetic_data:
