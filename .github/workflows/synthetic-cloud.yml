@@ -1,0 +1,35 @@
+name: Synthetic cloud ingestion rehearsal
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: synthetic-cloud-rehearsal
+  cancel-in-progress: false
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test synthetic ingestion and scheduler
+        run: python -m unittest discover -s private_live -p 'test_synthetic*.py' -v
+      - name: Ingest three synthetic batches and resume
+        run: |
+          python private_live/synthetic_scheduler.py --db "$RUNNER_TEMP/wealthintel-synthetic.db" --count 10 --interval 1 --cycles 3
+          python private_live/synthetic_scheduler.py --db "$RUNNER_TEMP/wealthintel-synthetic.db" --count 10 --interval 1 --cycles 1
+      - name: Verify synthetic ledger
+        run: |
+          python - <<'PY'
+          import os, sqlite3
+          with sqlite3.connect(os.path.join(os.environ["RUNNER_TEMP"], "wealthintel-synthetic.db")) as db:
+              assert db.execute("SELECT count(*) FROM synthetic_ticks").fetchone() == (80,)
+              assert db.execute("SELECT DISTINCT source FROM synthetic_ticks").fetchall() == [("SYNTHETIC_ONLY",)]
+              assert db.execute("SELECT count(DISTINCT instrument) FROM synthetic_ticks").fetchone() == (2,)
+          print("SYNTHETIC_CLOUD_REHEARSAL_PASS: 80 fixture ticks")
+          PY
