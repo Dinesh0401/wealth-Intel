@@ -28,5 +28,19 @@ class TestSyntheticIngestion(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("INSERT INTO synthetic_ticks VALUES(?,?,?,?)",("OTHER",1,100,"LIVE"))
 
+    def test_partition_invariant_prices(self):
+        from synthetic_scheduler import START_MS, ingest_next
+        replay(self.db, 5, start_ms=START_MS)
+        expected=self.db.execute("SELECT * FROM synthetic_ticks ORDER BY instrument,trade_ms").fetchall()
+        other=sqlite3.connect(":memory:")
+        try:
+            for _ in range(5):
+                ingest_next(other,1)
+            actual=other.execute("SELECT * FROM synthetic_ticks ORDER BY instrument,trade_ms").fetchall()
+            self.assertEqual(actual,expected)
+            self.assertEqual(len({row[2] for row in actual if row[0]=="NSE_EQ|SYNTHETIC"}),5)
+        finally:
+            other.close()
+
 if __name__=="__main__":
     unittest.main()
