@@ -333,7 +333,15 @@ function projectWatchlist(raw,now=Date.now()){
  const stale=now-Date.parse(raw.generated)>FRESH_MS;
  return raw.companies.slice(0,20).filter(c=>typeof c?.company==="string"&&c.company.length<=100).map(c=>({name:c.company,stale,available:c.status==="UNVERIFIED_LEADS"&&Array.isArray(c.articles)&&c.articles.length>0,articles:(Array.isArray(c.articles)?c.articles:[]).filter(a=>typeof a?.title==="string"&&typeof a.url==="string"&&/^https:\/\/[^\s\\]+$/i.test(a.url)&&validDate(a.seen,now)&&Date.parse(a.seen)<=Date.parse(raw.generated)).slice(0,20).map(a=>({title:a.title.slice(0,300),url:a.url,seen:a.seen,source:typeof a.source==="string"?a.source:"Public news index"}))}));
 }
-const WealthDomain=Object.freeze({projectBrief,projectWatchlist,formatResearchState,formatPercent});
+const ISSUER_LINKS=Object.freeze({
+ "Reliance Industries":"https://www.ril.com/investor/resource-center/corporate-announcements?page=0",
+ "Tata Consultancy Services":"https://www.tcs.com/who-we-are/newsroom",
+ "Infosys":"https://www.infosys.com/investors/reports-filings/exchange-filings.html",
+ "State Bank of India":"https://sbi.bank.in/web/investor-relations/investor-relations",
+ "HDFC Bank":"https://www.hdfc.bank.in/about-us/investor-relations"
+});
+function issuerLink(name){return Object.hasOwn(ISSUER_LINKS,name)?ISSUER_LINKS[name]:null;}
+const WealthDomain=Object.freeze({projectBrief,projectWatchlist,formatResearchState,formatPercent,issuerLink});
 if(typeof module!=="undefined")module.exports=WealthDomain;
 </script><script>
 function future(monthly,years,annual){ if(![monthly,years,annual].every(Number.isFinite)||monthly<0||years<=0||years>50||annual<=-100||annual>100) throw Error("Invalid inputs");const n=Math.round(years*12),r=Math.pow(1+annual/100,1/12)-1;return Math.abs(r)<1e-12?monthly*n:monthly*Math.expm1(n*Math.log1p(r))/r;}
@@ -525,6 +533,7 @@ async function publicReport(file,force=false){
 function renderCompany(company,generated){
  const root=by("newsResults");root.replaceChildren();by("newsCompany").value=company.name;researchState.news=null;
  for(const row of company.articles){const p=document.createElement("p"),a=document.createElement("a"),s=document.createElement("small");a.href=row.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=row.title;s.textContent="Indexed "+row.seen+" · "+row.source;p.append(a,document.createElement("br"),s);root.append(p);}
+ const issuer=WealthDomain.issuerLink(company.name);if(issuer){const note=document.createElement("p"),link=document.createElement("a");link.href=issuer;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open official issuer disclosures (manual verification)";note.append(link);root.append(note);}
  put("newsStatus",company.articles.length?company.articles.length+" headline leads · "+generated.slice(0,10)+(company.stale?" · Previous report":""):"No headlines available. Try again or check filings.");
  if(company.articles.length)researchState.news={company:company.name,retrieved:generated,articles:company.articles.map(x=>({...x,labels:[]}))};
 }

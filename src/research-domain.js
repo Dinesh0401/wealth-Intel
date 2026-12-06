@@ -33,5 +33,13 @@ function projectWatchlist(raw,now=Date.now()){
  const stale=now-Date.parse(raw.generated)>FRESH_MS;
  return raw.companies.slice(0,20).filter(c=>typeof c?.company==="string"&&c.company.length<=100).map(c=>({name:c.company,stale,available:c.status==="UNVERIFIED_LEADS"&&Array.isArray(c.articles)&&c.articles.length>0,articles:(Array.isArray(c.articles)?c.articles:[]).filter(a=>typeof a?.title==="string"&&typeof a.url==="string"&&/^https:\/\/[^\s\\]+$/i.test(a.url)&&validDate(a.seen,now)&&Date.parse(a.seen)<=Date.parse(raw.generated)).slice(0,20).map(a=>({title:a.title.slice(0,300),url:a.url,seen:a.seen,source:typeof a.source==="string"?a.source:"Public news index"}))}));
 }
-const WealthDomain=Object.freeze({projectBrief,projectWatchlist,formatResearchState,formatPercent});
+const ISSUER_LINKS=Object.freeze({
+ "Reliance Industries":"https://www.ril.com/investor/resource-center/corporate-announcements?page=0",
+ "Tata Consultancy Services":"https://www.tcs.com/who-we-are/newsroom",
+ "Infosys":"https://www.infosys.com/investors/reports-filings/exchange-filings.html",
+ "State Bank of India":"https://sbi.bank.in/web/investor-relations/investor-relations",
+ "HDFC Bank":"https://www.hdfc.bank.in/about-us/investor-relations"
+});
+function issuerLink(name){return Object.hasOwn(ISSUER_LINKS,name)?ISSUER_LINKS[name]:null;}
+const WealthDomain=Object.freeze({projectBrief,projectWatchlist,formatResearchState,formatPercent,issuerLink});
 if(typeof module!=="undefined")module.exports=WealthDomain;

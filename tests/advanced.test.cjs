@@ -14,3 +14,21 @@ test("news normalization rejects future, duplicates, unsafe URLs and malformed d
 test("provider HTTP failure is explicit",async()=>{await assert.rejects(queryCompany("Example",Date.now(),async()=>({ok:false,status:429})),e=>e.rateLimited===true);});
 
 test("paper registration excludes same Indian market day across UTC midnight",()=>{const s={...spec,cost:0,locked:"2026-11-01T20:00:00Z"},data=[{date:"2026-11-02",nav:1},{date:"2026-11-03",nav:100},{date:"2026-11-04",nav:110},{date:"2026-11-31",nav:999}];const p=paperEval(s,data,"2026-11-03T20:00:00Z");assert.equal(p.start,"2026-11-03");assert.equal(p.end,"2026-11-04");assert.ok(Math.abs(p.netReturn-.1)<1e-10);assert.equal(paperEval(s,data,"2026-11-03T10:00:00Z").status,"WAITING");});
+
+test("provider cooldown survives a scheduled restart, preserves dated leads separately and rotates after expiry",async()=>{
+ const {collect,parseRetryAfter}=require("../scripts/daily-research.cjs");
+ const now=Date.parse("2026-12-06T10:00:00Z"),calls=[];
+ const old={schemaVersion:1,generated:"2026-12-05T10:00:00Z",companies:[{company:"Reliance Industries",articles:[{title:"Prior lead",url:"https://example.com/a",seen:"2026-12-05T09:00:00Z",labels:["Needs review"]}]}]};
+ const first=await collect({now,previous:old,query:async name=>{calls.push(name);throw Object.assign(Error("429"),{rateLimited:true,retryAfter:parseRetryAfter("7200",now)});},issuer:async()=>({articles:[],errors:[]}),sleep:async()=>{}});
+ assert.equal(calls.length,1);assert.equal(first.providerHealth.status,"COOLDOWN");assert.equal(first.providerHealth.retryAfter,"2026-12-06T12:00:00.000Z");
+ assert.equal(first.companies[0].status,"SOURCE_UNAVAILABLE");assert.equal(first.companies[0].articles.length,0);assert.equal(first.companies[0].previousLeads[0].seen,"2026-12-05T09:00:00Z");
+ const during=await collect({now:now+3600000,previous:first,query:async()=>{throw Error("should not query")},issuer:async()=>({articles:[],errors:[]}),sleep:async()=>{}});
+ assert.equal(during.providerHealth.attempts,0);assert.equal(during.companies[0].previousLeads.length,1);
+ const after=await collect({now:now+3*3600000,previous:during,query:async name=>{calls.push(name);return []},issuer:async()=>({articles:[],errors:[]}),sleep:async()=>{}});
+ assert.equal(calls[1],"Tata Consultancy Services");assert.equal(after.providerHealth.attempts,5);assert.equal(after.providerHealth.retryAfter,null);
+});
+test("Retry-After capped and missing header yields bounded cooldown",()=>{
+ const {parseRetryAfter}=require("../scripts/daily-research.cjs");const now=Date.parse("2026-12-06T10:00:00Z");
+ assert.equal(Date.parse(parseRetryAfter(null,now))-now,6*3600000);
+ assert.equal(Date.parse(parseRetryAfter("999999999",now))-now,7*86400000);
+});
