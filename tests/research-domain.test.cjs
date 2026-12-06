@@ -10,3 +10,12 @@ test("cross-date risk values excluded",()=>{const f=fixture();f.evidence[2].date
 test("invalid NAV not published as a fund snapshot",()=>{const f=fixture();f.evidence[0].values.nav=-1;assert.equal(projectBrief(f,now).fund,null);});
 test("watchlist filters unsafe and future links",()=>{const f={schemaVersion:1,generated:"2026-12-04T06:29:10Z",companies:[{company:"Example",status:"UNVERIFIED_LEADS",articles:[{title:"Valid",url:"https://example.com/a",seen:"2026-12-03"},{title:"Bad",url:"javascript:alert(1)",seen:"2026-12-03"},{title:"Future",url:"https://example.com/b",seen:"2026-12-05"}]}]};assert.equal(projectWatchlist(f,now)[0].articles.length,1);});
 test("bundled domain exactly matches source",()=>{const fs=require("node:fs"),path=require("node:path");const root=path.join(__dirname,".."),h=fs.readFileSync(path.join(root,"index.html"),"utf8");assert.equal(h.match(/<script id="research-domain-bundle">([\s\S]*?)<\/script>/)[1].trim(),fs.readFileSync(path.join(root,"src/research-domain.js"),"utf8").trim());});
+
+test("missing coverage or missing risk metric cannot project a ready brief",()=>{
+ const f=fixture();f.evidence=f.evidence.filter(e=>e.id!=="company_sources");
+ assert.equal(projectBrief(f,now).state,"partial");
+ const g=fixture();g.evidence.at(-1).values.companies=Array.from({length:5},()=>({status:"UNVERIFIED_LEADS",links:1}));
+ assert.equal(projectBrief(g,now).state,"ready");
+ g.evidence[2].values.drawdown365=null;
+ assert.equal(projectBrief(g,now).state,"partial");
+});

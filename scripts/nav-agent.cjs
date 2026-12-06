@@ -19,7 +19,12 @@ function summarize(series,now){
  const rows=series.rows,last=rows.at(-1);if(now-Date.parse(last.date)>10*86400000)throw Error("Stale NAV");
  const out={id:series.code,name:series.name,date:last.date,nav:last.nav,observations:rows.length};
  for(const days of [30,365]){const t=Date.parse(last.date)-days*86400000,prior=rows.filter(r=>Date.parse(r.date)<=t).at(-1);out["return"+days]=prior&&t-Date.parse(prior.date)<=10*86400000?last.nav/prior.nav-1:null;}
- const window=rows.filter(r=>Date.parse(r.date)>=Date.parse(last.date)-365*86400000);let peak=0,dd=0;for(const r of window){peak=Math.max(peak,r.nav);dd=Math.min(dd,r.nav/peak-1);}out.drawdown365=out.return365===null?null:dd;return out;
+ const cutoff=Date.parse(last.date)-365*86400000;
+ const anchor=rows.findLastIndex(r=>Date.parse(r.date)<=cutoff);
+ const window=anchor<0?[]:rows.slice(anchor);
+ const continuous=window.length>=100&&cutoff-Date.parse(window[0].date)<=10*86400000&&window.every((r,i)=>i===0||Date.parse(r.date)-Date.parse(window[i-1].date)<=10*86400000);
+ let peak=0,dd=0;for(const r of window){peak=Math.max(peak,r.nav);dd=Math.min(dd,r.nav/peak-1);}
+ out.drawdown365=out.return365===null||!continuous?null:dd;return out;
 }
 async function loadScheme(code,now,fetcher=fetch){const res=await fetcher("https://api.mfapi.in/mf/"+code,{signal:AbortSignal.timeout(20000)});if(!res.ok)throw Error("NAV HTTP "+res.status);return summarize(validateNAV(await res.json(),code,now),now);}
 async function selectEvidence(metrics,chooser){

@@ -9,3 +9,10 @@ test("NAV rejects impossible and future dates",()=>{const f=fixture();f.data.pus
 test("NAV metrics and stale data guard",()=>{const s=validateNAV(fixture(),123,now),m=summarize(s,now);assert.ok(m.return365>0);assert.equal(m.drawdown365,0);assert.throws(()=>summarize(s,now+20*86400000));});
 test("model review rejects hallucinated identifiers",async()=>{const m=[{id:"123"}];assert.equal((await selectEvidence(m,async()=>({selected:["999"]}))).status,"MODEL_REVIEW_FAILED");assert.equal((await selectEvidence(m,async()=>({selected:["123"]}))).status,"MODEL_REVIEW_COMPLETED");assert.equal((await selectEvidence([],async()=>{throw Error("not called")})).status,"NO_USABLE_NAV");});
 test("issuer feed preserves source and rejects foreign or future metadata",async()=>{const item={title:"Issuer announcement",url:"https://www.infosys.com/newsroom/a.html",published:"2026-12-03T12:00:00Z",feed:feeds[0]};const out=await officialNews("Infosys",now,async()=>({stdout:JSON.stringify({items:[item,item,{...item,url:"https://evil.example/a"},{...item,url:"https://www.infosys.com/future",published:"2026-12-05T00:00:00Z"}],errors:[]})}));assert.equal(out.articles.length,1);assert.equal(out.articles[0].source,"Infosys official RSS");assert.equal(await officialNews("Other",now),null);});
+
+test("sparse NAV history cannot publish annual drawdown",()=>{
+ const s=validateNAV(fixture(),123,now);
+ const gapped={...s,rows:s.rows.filter((_,i)=>i<100||i>130)};
+ assert.ok(summarize(gapped,now).return365>0);
+ assert.equal(summarize(gapped,now).drawdown365,null);
+});

@@ -22,7 +22,7 @@ function projectBrief(raw,now=Date.now()){
  const source=raw.evidence.find(e=>e.id==="company_sources"&&e.kind==="source_coverage");
  const companies=Array.isArray(source?.values?.companies)?source.values.companies:[],coverage=companies.filter(x=>x?.status==="UNVERIFIED_LEADS"&&Number.isInteger(x.links)&&x.links>0).length;
  const stale=now-Date.parse(raw.generated)>FRESH_MS;
- const state=stale?"stale":raw.status==="RESEARCH_COMPLETED"&&fund&&(fund.return365!==null||fund.drawdown365!==null)?(coverage<companies.length?"partial":"ready"):fund||coverage?"partial":"unavailable";
+ const state=stale?"stale":raw.status==="RESEARCH_COMPLETED"&&fund&&fund.return365!==null&&fund.drawdown365!==null&&companies.length===5&&coverage===5?"ready":fund||coverage?"partial":"unavailable";
  return {state,generated:raw.generated,fund,coverage,total:companies.length,steps:raw.trace.length};
 }
 function formatResearchState(state){return ({ready:"Research updated",partial:"Partial coverage",stale:"Previous report",unavailable:"Research unavailable"})[state]||"Research unavailable";}

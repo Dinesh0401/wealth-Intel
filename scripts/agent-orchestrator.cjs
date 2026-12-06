@@ -2,6 +2,7 @@
 const fs=require("node:fs/promises"),path=require("node:path");
 const {loadScheme}=require("./nav-agent.cjs");
 const MODEL="qwen2.5:1.5b",SCHEME="120716",NAME="UTI Nifty 50 Index Fund - Direct Plan - Growth";
+const COMPANIES=["Reliance Industries","Tata Consultancy Services","Infosys","State Bank of India","HDFC Bank"];
 const TOOLS=["get_nav","review_return","review_drawdown","review_company_sources"];
 function verifyAction(raw,attempted,evidence,remaining){
  if(!raw||typeof raw!=="object"||!Array.isArray(raw.ids)||raw.ids.length>8)throw Error("INVALID_ACTION");
@@ -17,6 +18,15 @@ function verifyAction(raw,attempted,evidence,remaining){
 }
 function permitted(attempted,evidence,remaining){
  return [...TOOLS,"finish"].filter(action=>{try{verifyAction({action,ids:action==="finish"?evidence.map(e=>e.id):[]},attempted,evidence,remaining);return true}catch{return false}});
+}
+function coverageStatus(evidence,selected){
+ const by=id=>selected.includes(id)?evidence.find(e=>e.id===id):null;
+ const nav=by("nav"),returns=by("returns"),drawdown=by("drawdown"),companies=by("company_sources")?.values?.companies;
+ const validNav=Boolean(nav&&Number.isFinite(nav.values?.nav)&&nav.values.nav>0);
+ const validReturn=validNav&&returns?.date===nav.date&&Number.isFinite(returns.values?.return365)&&returns.values.return365>=-1;
+ const validDrawdown=validNav&&drawdown?.date===nav.date&&Number.isFinite(drawdown.values?.drawdown365)&&drawdown.values.drawdown365>=-1&&drawdown.values.drawdown365<=0;
+ const covered=COMPANIES.filter(name=>Array.isArray(companies)&&companies.filter(c=>c.company===name).length===1&&companies.some(c=>c.company===name&&c.status==="UNVERIFIED_LEADS"&&Number.isInteger(c.links)&&c.links>0));
+ return validNav&&validReturn&&validDrawdown&&covered.length===COMPANIES.length?"RESEARCH_COMPLETED":validNav||covered.length?"PARTIAL_RESEARCH":"NO_USABLE_EVIDENCE";
 }
 function makeTools({now,load=loadScheme,companyReport}){
  let metrics=null;
@@ -35,7 +45,7 @@ async function orchestrate({choose,tools,maxSteps=5}){
   let a;
   try{a=verifyAction(await choose({goal:"Review current public fund NAV, historical risk and evidence availability",allowed,attempted:[...attempted],evidence:structuredClone(evidence),remaining}),attempted,evidence,remaining);}
   catch(e){const reason=["INVALID_ACTION","INVALID_CITATION","INSUFFICIENT_RESEARCH","EMPTY_CITATIONS","INVALID_TOOL","MISSING_DEPENDENCY","MODEL_HTTP","MODEL_NETWORK","MODEL_JSON","MODEL_INVALID_CHOICE"].includes(e.message)?e.message:"UNKNOWN_MODEL_FAILURE";trace.push({step,actor:"planner",status:"MODEL_OR_ACTION_FAILED",reason});status="MODEL_OR_ACTION_FAILED";break;}
-  if(a.action==="finish"){selected=a.ids;trace.push({step,actor:"planner",action:"finish",status:"OK",ids:selected});status=evidence.some(e=>e.id==="nav")&&(selected.includes("returns")||selected.includes("drawdown"))?"RESEARCH_COMPLETED":"PARTIAL_RESEARCH";break;}
+  if(a.action==="finish"){selected=a.ids;trace.push({step,actor:"planner",action:"finish",status:"OK",ids:selected});status=coverageStatus(evidence,selected);break;}
   attempted.push(a.action);
   try{const result=await tools[a.action]();if(!result||typeof result.id!=="string"||evidence.some(e=>e.id===result.id))throw Error("INVALID_EVIDENCE");evidence.push(result);trace.push({step,actor:"tool",action:a.action,status:"OK",ids:[result.id]});}
   catch{trace.push({step,actor:"tool",action:a.action,status:"SOURCE_UNAVAILABLE",ids:[]});}
@@ -59,4 +69,4 @@ async function choose(state,fetcher=fetch){
 }
 async function run(){const generated=new Date().toISOString(),now=Date.parse(generated),dir=path.join(__dirname,"..","data");let companyReport=null;try{companyReport=JSON.parse(await fs.readFile(path.join(dir,"latest.json"),"utf8"))}catch{}
  const report={schemaVersion:1,generated,model:MODEL,goal:"Public fund research and source coverage",...await orchestrate({choose,tools:makeTools({now,companyReport})})};await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,"orchestrator-latest.json.tmp"),JSON.stringify(report,null,2)+"\n");await fs.rename(path.join(dir,"orchestrator-latest.json.tmp"),path.join(dir,"orchestrator-latest.json"));console.log(report.status);}
-module.exports={verifyAction,permitted,makeTools,orchestrate,choose};if(require.main===module)run().catch(()=>{console.error("Orchestrator failed");process.exitCode=1});
+module.exports={verifyAction,permitted,makeTools,orchestrate,choose,coverageStatus};if(require.main===module)run().catch(()=>{console.error("Orchestrator failed");process.exitCode=1});
