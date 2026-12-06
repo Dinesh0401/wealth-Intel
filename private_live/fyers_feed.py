@@ -12,8 +12,9 @@ SYMBOLS={
     "NSE:RELIANCE-EQ":"NSE_EQ|FYERS:RELIANCE",
     "NSE:TCS-EQ":"NSE_EQ|FYERS:TCS",
     "NSE:INFY-EQ":"NSE_EQ|FYERS:INFY",
+    "BSE:SBIN-A":"BSE_EQ|FYERS:SBIN",
 }
-WATCH={key:symbol.split(":")[1].removesuffix("-EQ") for symbol,key in SYMBOLS.items()}
+WATCH={key:symbol for symbol,key in SYMBOLS.items()}
 
 class FyersState(FeedState):
     def __init__(self,clock=time.time):
@@ -29,14 +30,15 @@ class FyersState(FeedState):
     def update_status(self,payload):
         # NSE cash, NORMAL session. Ambiguous/missing rows never open the gate.
         rows=payload.get("marketStatus",[]) if isinstance(payload,dict) and payload.get("code")==200 else []
-        matches=[r for r in rows if isinstance(r,dict) and r.get("exchange")==10
-                 and r.get("segment")==10 and r.get("market_type")=="NORMAL"] if isinstance(rows,list) else []
-        status="UNKNOWN"
-        if len(matches)==1 and isinstance(matches[0].get("status"),str):
-            status=matches[0]["status"]
+        segments={}
+        for exchange,segment in ((10,"NSE_EQ"),(12,"BSE_EQ")):
+            matches=[r for r in rows if isinstance(r,dict) and r.get("exchange")==exchange
+                     and r.get("segment")==10 and r.get("market_type")=="NORMAL"] if isinstance(rows,list) else []
+            if len(matches)==1 and isinstance(matches[0].get("status"),str):
+                segments[segment]=matches[0]["status"]
         with self.lock:
             self.status_at=int(self.clock()*1000)
-            self.segments={"NSE_EQ":status} if status!="UNKNOWN" else {}
+            self.segments=segments
 
     def ingest_fyers(self,message):
         if not isinstance(message,dict) or message.get("type")!="sf":

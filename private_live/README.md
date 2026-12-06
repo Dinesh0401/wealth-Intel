@@ -69,3 +69,16 @@ python private_live/app.py --archive-dir "$HOME/wealthintel-private"
 ```
 
 The first command prompts for the token locally and prints only fixed diagnostic labels, never a signed URI or quote. Hosted CI is now fixture-only to avoid repeated unauthorized calls and keep broker credentials out of routine cloud builds. If you previously configured a repository Analytics Token secret, remove it yourself in GitHub settings when no longer needed; do not share it in chat. The second command is optional and prompts for the token again. It stores only sampled, validated live observations in an owner-only directory outside the repository. It records trade, reception and sampling timestamps, deduplicates by instrument and trade timestamp, and refuses initial, stale, synthetic, disconnected and closed-session values. This is a one-second sampled observation archive, not lossless tick history or OHLC candles. It is never uploaded and cannot be used to establish historical coverage before capture began. Protect the directory with owner-only OS permissions (including ACLs on Windows), disk encryption and private backups. Do not expose the server to other users or deploy it to public hosting. Actual recording, token authorization and phone testing require an eligible account and owner-operated device. No cloud host is provisioned.
+
+## FYERS alternative (non-trading personal app)
+
+Official documentation: https://fyers.in/api-docs/v3/getting-started/create-an-app/individual-app/ and https://fyers.in/api-docs/v3/api/websockets/data-socket/data-socket-symbol-update/. FYERS advertises market data at no API subscription fee; account eligibility and charges are separate. Create an individual non-trading app and follow the official authentication flow (https://fyers.in/api-docs/v3/api/authentication/individual-app/authentication-flow). Never paste credentials into chat or public CI.
+
+Install in a separate local environment:
+
+```sh
+python -m pip install -r private_live/requirements-fyers.txt
+python private_live/app.py --provider fyers
+```
+
+Enter your app ID and access token at the local prompts, then open the printed loopback address. The adapter uses official SymbolUpdate messages, NSE/BSE cash session status and conservative timestamp checks. Initial, duplicate, stale and session-unknown values cannot claim live status. No orders, no automatic credential switching, no public distribution, and no FYERS archive until retention permission is confirmed. Symbol entitlement, SDK connection and token lifecycle require real-account verification. The server remains owner-operated, not 24/7 hosted. Do not use the feed for a public app.
