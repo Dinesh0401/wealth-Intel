@@ -58,3 +58,14 @@ Use the printed session password with username `owner`. The API binds to loopbac
 For your trusted phone, configure private HTTPS on your own network (for example, Tailscale Serve on port 8766; no Funnel). In the Android beta, tap **Private synthetic market**, enter the exact private HTTPS snapshot URL and the session password, and fetch the snapshot. Do not enter the Upstox token. The Android viewer refuses plain HTTP, redirects and responses not explicitly labeled synthetic. It does not persist the session password.
 
 This is an owner-operated rehearsal. A durable hosted volume, persistent cloud service and physical-device verification are not provisioned by these changes.
+
+## Local authorization gate and optional archive
+
+Run the following only on your own trusted device after Upstox resolves the account authorization issue:
+
+```sh
+python private_live/smoke_upstox.py --local
+python private_live/app.py --archive-dir "$HOME/wealthintel-private"
+```
+
+The first command prompts for the token locally and prints only fixed diagnostic labels, never a signed URI or quote. Hosted CI is now fixture-only to avoid repeated unauthorized calls and keep broker credentials out of routine cloud builds. If you previously configured a repository Analytics Token secret, remove it yourself in GitHub settings when no longer needed; do not share it in chat. The second command is optional and prompts for the token again. It stores only sampled, validated live observations in an owner-only directory outside the repository. It records trade, reception and sampling timestamps, deduplicates by instrument and trade timestamp, and refuses initial, stale, synthetic, disconnected and closed-session values. This is a one-second sampled observation archive, not lossless tick history or OHLC candles. It is never uploaded and cannot be used to establish historical coverage before capture began. Protect the directory with owner-only OS permissions (including ACLs on Windows), disk encryption and private backups. Do not expose the server to other users or deploy it to public hosting. Actual recording, token authorization and phone testing require an eligible account and owner-operated device. No cloud host is provisioned.

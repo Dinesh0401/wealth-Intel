@@ -1,4 +1,5 @@
 """Private loopback-only dashboard. Never deploy this server publicly."""
+import argparse
 import base64
 import getpass
 import hmac
@@ -40,6 +41,13 @@ def make_handler(state,password):
     return Handler
 
 def main():
+    parser=argparse.ArgumentParser(description="Private local live dashboard")
+    parser.add_argument("--archive-dir",help="Optional owner-only directory outside the repository for local sampled live observations")
+    args=parser.parse_args()
+    db=None
+    if args.archive_dir:
+        from archive import open_archive,record_snapshot
+        db=open_archive(args.archive_dir)
     token=getpass.getpass("Enter your personal Upstox Analytics Token locally (not saved): ").strip()
     if not token:raise SystemExit("No token entered.")
     password=secrets.token_urlsafe(24)
@@ -54,9 +62,22 @@ def main():
     print("Username: owner")
     print("Session password:",password)
     print("Do not share credentials or expose this port publicly.")
-    try:server.serve_forever()
+    try:
+        if db is None:
+            server.serve_forever()
+        else:
+            # SQLite connection belongs to the main thread. HTTP runs separately.
+            worker=threading.Thread(target=server.serve_forever,daemon=True)
+            worker.start()
+            print("Local archive enabled: sampled valid live observations only.")
+            try:
+                while not stop.wait(1):
+                    record_snapshot(db,state.snapshot(),state.keys)
+            finally:
+                server.shutdown()
     except KeyboardInterrupt:pass
     finally:
         stop.set()
         server.server_close()
+        if db is not None:db.close()
 if __name__=="__main__":main()
