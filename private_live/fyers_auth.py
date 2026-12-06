@@ -1,13 +1,9 @@
 """Owner-operated FYERS OAuth. Credentials stay in local process memory."""
 import getpass
-import hashlib
 import hmac
-import json
 import re
 import secrets
-import urllib.error
 import urllib.parse
-import urllib.request
 
 LOGIN="https://api-t1.fyers.in/api/v3/generate-authcode"
 TOKEN="https://api-t1.fyers.in/api/v3/validate-authcode"
@@ -15,10 +11,6 @@ REDIRECT="https://trade.fyers.in/api-login/redirect-uri/index.html"
 
 class AuthError(Exception):
     """Fixed diagnostics only, never include provider body or credentials."""
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self,*args,**kwargs):
-        return None
 
 def valid_app_id(app_id):
     return isinstance(app_id,str) and re.fullmatch(r"[A-Za-z0-9]{5,32}-[0-9]{3}",app_id) is not None
@@ -50,26 +42,26 @@ def parse_callback(callback,state):
     except (ValueError,TypeError,UnicodeError):
         raise AuthError("INVALID_CALLBACK") from None
 
-def exchange(app_id,secret,code,opener=None):
+def exchange(app_id,secret,code,session_factory=None):
     if not valid_app_id(app_id) or not all(isinstance(v,str) and 0<len(v)<=8192 and not any(c.isspace() for c in v) for v in (secret,code)):
         raise AuthError("INVALID_AUTH_INPUT")
-    digest=hashlib.sha256((app_id+":"+secret).encode()).hexdigest()
-    body=json.dumps({"grant_type":"authorization_code","appIdHash":digest,"code":code}).encode()
-    req=urllib.request.Request(TOKEN,data=body,method="POST",headers={"Content-Type":"application/json","Accept":"application/json"})
+    if session_factory is None:
+        try:
+            from fyers_apiv3.fyersModel import SessionModel
+            session_factory=SessionModel
+        except ImportError:
+            raise AuthError("FYERS_SDK_UNAVAILABLE") from None
     try:
-        with (opener or urllib.request.build_opener(NoRedirect())).open(req,timeout=20) as response:
-            raw=response.read(65537)
-            if len(raw)>65536:
-                raise AuthError("INVALID_TOKEN_RESPONSE")
-            payload=json.loads(raw)
-    except urllib.error.HTTPError as exc:
-        raise AuthError("TOKEN_HTTP_"+str(exc.code)) from None
-    except AuthError:
-        raise
+        session=session_factory(client_id=app_id,secret_key=secret,redirect_uri=REDIRECT,response_type="code",grant_type="authorization_code")
+        session.set_token(code)
+        payload=session.generate_token()
     except Exception:
-        raise AuthError("TOKEN_REQUEST_FAILED") from None
+        raise AuthError("FYERS_SDK_TOKEN_REQUEST_FAILED") from None
     token=payload.get("access_token") if isinstance(payload,dict) else None
     if not isinstance(payload,dict) or payload.get("s")!="ok" or payload.get("code")!=200 or not isinstance(token,str) or not 1<=len(token)<=8192 or any(c.isspace() for c in token):
+        error_code=payload.get("code") if isinstance(payload,dict) else None
+        if type(error_code) is int and -9999<=error_code<=9999:
+            raise AuthError("TOKEN_NOT_ISSUED_CODE_"+str(error_code))
         raise AuthError("TOKEN_NOT_ISSUED")
     return token
 
