@@ -43,8 +43,11 @@ def make_handler(state,password):
 def main():
     parser=argparse.ArgumentParser(description="Private local live dashboard")
     parser.add_argument("--provider",choices=("upstox","fyers"),default="upstox")
+    parser.add_argument("--fyers-login",action="store_true",help="Run owner-operated OAuth instead of entering an existing access token")
     parser.add_argument("--archive-dir",help="Optional owner-only directory outside the repository for local sampled live observations")
     args=parser.parse_args()
+    if args.fyers_login and args.provider!="fyers":
+        parser.error("--fyers-login requires --provider fyers")
     db=None
     if args.archive_dir and args.provider!="upstox":
         parser.error("FYERS archive disabled pending explicit data-retention permission")
@@ -54,8 +57,13 @@ def main():
     if args.provider=="fyers":
         from fyers_feed import FyersState,connect_fyers
         client_id=input("FYERS non-trading App ID: ").strip()
-        token=getpass.getpass("FYERS access token (local only): ").strip()
-        if not client_id or ":" in client_id:raise SystemExit("Invalid App ID")
+        from fyers_auth import valid_app_id,authorize_interactive,AuthError
+        if not valid_app_id(client_id):raise SystemExit("Invalid App ID")
+        if args.fyers_login:
+            try:token=authorize_interactive(client_id)
+            except AuthError as exc:raise SystemExit(str(exc)) from None
+        else:
+            token=getpass.getpass("FYERS access token (local only): ").strip()
         state=FyersState()
     else:
         token=getpass.getpass("Enter your personal Upstox Analytics Token locally (not saved): ").strip()

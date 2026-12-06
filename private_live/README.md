@@ -82,3 +82,13 @@ python private_live/app.py --provider fyers
 ```
 
 Enter your app ID and access token at the local prompts, then open the printed loopback address. The adapter uses official SymbolUpdate messages, NSE/BSE cash session status and conservative timestamp checks. Initial, duplicate, stale and session-unknown values cannot claim live status. No orders, no automatic credential switching, no public distribution, and no FYERS archive until retention permission is confirmed. Symbol entitlement, SDK connection and token lifecycle require real-account verification. The server remains owner-operated, not 24/7 hosted. Do not use the feed for a public app.
+
+### Owner-operated OAuth login (no token sharing)
+
+After creating the FYERS non-trading app with the recommended FYERS redirect URL, run on a trusted owner-operated device:
+
+```sh
+python -m pip install -r private_live/requirements-fyers.txt
+python private_live/app.py --provider fyers --fyers-login
+````
+Enter the App ID locally. Open the official login URL printed by the CLI in your browser, authenticate with FYERS, and copy the full returned redirect URL into the hidden CLI prompt. Enter the App Secret in the next hidden prompt. State, origin, callback uniqueness and the official HTTPS token response are checked. No credentials, authorization code, refresh token or access token are saved or uploaded. The access token is used directly by the private dashboard. Access expires daily at 06:30 IST; repeat the owner-operated login after expiry. Never send the redirect URL or secret to a chat or hosted CI. Rotate previously disclosed secrets in the provider dashboard if supported; otherwise recreate the app. Actual account authorization remains unverified. Android/Termux compatibility has not been tested; a supported Python host remains the reference setup.
