@@ -25,7 +25,7 @@ function coverageStatus(evidence,selected){
  const validNav=Boolean(nav&&Number.isFinite(nav.values?.nav)&&nav.values.nav>0);
  const validReturn=validNav&&returns?.date===nav.date&&Number.isFinite(returns.values?.return365)&&returns.values.return365>=-1;
  const validDrawdown=validNav&&drawdown?.date===nav.date&&Number.isFinite(drawdown.values?.drawdown365)&&drawdown.values.drawdown365>=-1&&drawdown.values.drawdown365<=0;
- const covered=COMPANIES.filter(name=>Array.isArray(companies)&&companies.filter(c=>c.company===name).length===1&&companies.some(c=>c.company===name&&c.status==="UNVERIFIED_LEADS"&&Number.isInteger(c.links)&&c.links>0));
+ const covered=COMPANIES.filter(name=>Array.isArray(companies)&&companies.filter(c=>c?.company===name).length===1&&companies.some(c=>c?.company===name&&c.status==="UNVERIFIED_LEADS"&&Number.isInteger(c.links)&&c.links>0));
  return validNav&&validReturn&&validDrawdown&&covered.length===COMPANIES.length?"RESEARCH_COMPLETED":validNav||covered.length?"PARTIAL_RESEARCH":"NO_USABLE_EVIDENCE";
 }
 function makeTools({now,load=loadScheme,companyReport}){

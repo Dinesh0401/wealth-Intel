@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="wealthintel-shell-v10";
+const VERSION="wealthintel-shell-v11";
 const ROOT=new URL("./",self.registration.scope);
 const SHELL=["./index.html","./research-core.js","./manifest.webmanifest","./app-icon.svg","./app-shell.js"];
 function isShell(url){return url.origin===ROOT.origin&&SHELL.some(p=>new URL(p,ROOT).pathname===url.pathname)&&!url.search;}

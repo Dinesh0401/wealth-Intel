@@ -6,6 +6,7 @@
  * @typedef {{state:Availability,generated:string|null,fund:FundSnapshot|null,coverage:number,total:number,steps:number}} Brief
  */
 const FRESH_MS=48*3600000;
+const RESEARCH_WATCHLIST=["Reliance Industries","Tata Consultancy Services","Infosys","State Bank of India","HDFC Bank"];
 const validDate=(x,now)=>typeof x==="string"&&Number.isFinite(Date.parse(x))&&Date.parse(x)<=now;
 const finiteOrNull=x=>typeof x==="number"&&Number.isFinite(x)?x:null;
 function projectBrief(raw,now=Date.now()){
@@ -20,9 +21,9 @@ function projectBrief(raw,now=Date.now()){
   fund={name:n.values.name,nav:n.values.nav,date:n.date,return365:r!==null&&r>=-1?r:null,drawdown365:d!==null&&d>=-1&&d<=0?d:null};
  }
  const source=raw.evidence.find(e=>e.id==="company_sources"&&e.kind==="source_coverage");
- const companies=Array.isArray(source?.values?.companies)?source.values.companies:[],coverage=companies.filter(x=>x?.status==="UNVERIFIED_LEADS"&&Number.isInteger(x.links)&&x.links>0).length;
+ const companies=Array.isArray(source?.values?.companies)?source.values.companies:[],coverage=RESEARCH_WATCHLIST.filter(name=>companies.filter(x=>x?.company===name).length===1&&companies.some(x=>x?.company===name&&x.status==="UNVERIFIED_LEADS"&&Number.isInteger(x.links)&&x.links>0)).length;
  const stale=now-Date.parse(raw.generated)>FRESH_MS;
- const state=stale?"stale":raw.status==="RESEARCH_COMPLETED"&&fund&&fund.return365!==null&&fund.drawdown365!==null&&companies.length===5&&coverage===5?"ready":fund||coverage?"partial":"unavailable";
+ const state=stale?"stale":raw.status==="RESEARCH_COMPLETED"&&fund&&fund.return365!==null&&fund.drawdown365!==null&&coverage===RESEARCH_WATCHLIST.length?"ready":fund||coverage?"partial":"unavailable";
  return {state,generated:raw.generated,fund,coverage,total:companies.length,steps:raw.trace.length};
 }
 function formatResearchState(state){return ({ready:"Research updated",partial:"Partial coverage",stale:"Previous report",unavailable:"Research unavailable"})[state]||"Research unavailable";}
