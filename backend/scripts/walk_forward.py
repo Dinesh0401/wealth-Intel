@@ -11,12 +11,14 @@ def main():
     parser.add_argument("--rights-reference",required=True)
     parser.add_argument("--min-train",type=int,default=20)
     parser.add_argument("--cost-bps",type=float,default=20)
+    parser.add_argument("--as-of",help="Frozen timezone-aware data cutoff; required for licensed data")
+    parser.add_argument("--test-start",help="First holdout session YYYY-MM-DD; required for licensed data")
     args=parser.parse_args()
     with args.csv.open("rb") as file:
         raw=file.read(2_000_001)
     print(json.dumps(evaluate(raw,dataset_kind=args.dataset_kind,
         rights_reference=args.rights_reference,min_train=args.min_train,
-        cost_bps=args.cost_bps),indent=2,allow_nan=False))
+        cost_bps=args.cost_bps,as_of=args.as_of,test_start=args.test_start),indent=2,allow_nan=False))
 
 if __name__=="__main__":
     main()

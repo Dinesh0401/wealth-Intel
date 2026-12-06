@@ -67,3 +67,31 @@ def test_error_degradation_monitor():
     assert error_monitor([.001]*6,3)=="NO_ALERT"
     assert error_monitor([.001]*3+[.01]*3,3)=="DEGRADED"
     assert run(fixture())["error_degradation_alerts"]==0
+
+
+def test_frozen_holdout_requires_explicit_cutoffs():
+    with pytest.raises(ValueError,match="requires as_of"):
+        evaluate(fixture(),dataset_kind="owner_licensed",rights_reference="fixture-attestation")
+    r=evaluate(fixture(),dataset_kind="owner_licensed",rights_reference="fixture-attestation",
+               min_train=5,as_of="2025-02-01T23:59:00Z",test_start="2025-01-25")
+    assert r["first_test_session"]=="2025-01-25"
+    assert r["last_test_session"]=="2025-02-01"
+    assert r["evaluated"]==8
+    assert r["audit"]["bars_after_availability_cutoff"]==8
+    assert r["real_world_validated"] is False
+
+def test_post_cutoff_values_cannot_change_frozen_metrics():
+    raw=fixture()
+    rows=raw.decode().splitlines()
+    modified=("\n".join(rows[:33]+[x.rsplit(",",1)[0]+",999" for x in rows[33:]])+"\n").encode()
+    opts={"as_of":"2025-02-01T23:59:00Z","test_start":"2025-01-25"}
+    a,b=run(raw,**opts),run(modified,**opts)
+    assert a["sha256"]!=b["sha256"]
+    assert a["mae"]==b["mae"]
+    assert a["trade_count"]==b["trade_count"]
+    assert a["mean_hypothetical_net_return_per_session"]==b["mean_hypothetical_net_return_per_session"]
+
+def test_long_gap_is_not_a_trading_session():
+    rows=fixture().decode().splitlines()
+    raw=("\n".join(rows[:15]+rows[25:])+"\n").encode()
+    assert run(raw)["audit"]["excluded_long_gaps"]==2

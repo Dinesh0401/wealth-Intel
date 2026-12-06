@@ -38,7 +38,7 @@ def load_bars(raw):
         day=date.fromisoformat(row["session"])
         op,cl,known=map(stamp,(row["open_at"],row["close_at"],row["known_at"]))
         a,b=float(row["open"]),float(row["close"])
-        if not all(math.isfinite(x) and 0<x<=1e9 for x in (a,b)):
+        if not all(math.isfinite(x) and 1e-8<=x<=1e9 for x in (a,b)):
             raise ValueError("Invalid price")
         if not op<cl<=known or op.date()!=day or cl.date()!=day:
             raise ValueError("Invalid session chronology; UTC date required")
@@ -64,7 +64,7 @@ def error_monitor(residuals, window):
     recent=mean(residuals[-window:])
     return "DEGRADED" if recent>max(2*previous,previous+0.001) else "NO_ALERT"
 
-def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
+def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, as_of=None, test_start=None):
     """Predict next-session intraday return with expanding point-in-time training.
 
     Costs are round-trip notional basis points. Exposure is long or cash, with
@@ -75,12 +75,35 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
         raise ValueError("Explicit dataset kind and provenance reference required")
     if type(min_train) is not int or not 5<=min_train<=1000 or not math.isfinite(cost_bps) or not 0<=cost_bps<=1000:
         raise ValueError("Invalid evaluation configuration")
-    bars=load_bars(raw)
+    # A real-data evaluation requires a frozen availability cutoff and explicit holdout boundary.
+    if dataset_kind=="owner_licensed" and (as_of is None or test_start is None):
+        raise ValueError("Licensed evaluation requires as_of and test_start")
+    cutoff=stamp(as_of) if as_of is not None else None
+    boundary=date.fromisoformat(test_start) if test_start is not None else None
+    if cutoff is not None and boundary is not None and boundary>cutoff.date():
+        raise ValueError("Holdout begins after availability cutoff")
+    all_bars=load_bars(raw)
+    # Do not drop unavailable bars before constructing adjacent sessions; doing so would
+    # silently bridge gaps and invent a next observed session.
+    bars=all_bars
+    excluded_future=sum(cutoff is not None and bar.known_at>cutoff for bar in bars)
+    audit={"input_bars":len(bars),"bars_after_availability_cutoff":excluded_future,
+           "as_of":cutoff.isoformat() if cutoff is not None else None,
+           "test_start":boundary.isoformat() if boundary is not None else None,
+           "min_train":min_train,"rights_reference_sha256":hashlib.sha256(rights_reference.encode()).hexdigest(),
+           "excluded_delayed_decisions":0,"excluded_long_gaps":0,"excluded_unavailable_labels":0}
     examples=[]
     for i in range(1,len(bars)-1):
         prev,current,target=bars[i-1:i+2]
+        if cutoff is not None and max(prev.known_at,current.known_at,target.known_at)>cutoff:
+            audit["excluded_unavailable_labels"]+=1
+            continue
+        if (current.session-prev.session).days>7 or (target.session-current.session).days>7:
+            audit["excluded_long_gaps"]+=1
+            continue
         decision=max(prev.known_at,current.known_at)
         if decision>=target.open_at:
+            audit["excluded_delayed_decisions"]+=1
             continue
         x=current.closing/prev.closing-1
         y=target.closing/target.opening-1
@@ -98,30 +121,33 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20):
         intercept,slope=fit_ridge(xs,ys)
         forecast=intercept+slope*x
         preds={"ridge":forecast,"historical_mean":mean(ys),"zero":0.0}
-        for key,pred in preds.items():
-            errors[key].append(abs(pred-y))
+        in_holdout=boundary is None or day>=boundary
+        if in_holdout:
+            for key,pred in preds.items():
+                errors[key].append(abs(pred-y))
         cost=cost_bps/10000
-        chronological=[abs(p-a) for known,p,a in past_forecasts if known<=decision]
+        chronological=[abs(p-a) for known,p,a in sorted(past_forecasts,key=lambda item:item[0]) if known<=decision]
         monitoring=error_monitor(chronological,min_train)
-        drift_alerts+=int(monitoring=="DEGRADED")
+        drift_alerts+=int(in_holdout and monitoring=="DEGRADED")
         residuals=sorted(chronological)
         # Empirical prior-error interval, not a guaranteed conformal bound.
         radius=residuals[math.ceil(.9*len(residuals))-1] if len(residuals)>=min_train else None
-        if radius is not None:
+        if in_holdout and radius is not None:
             interval_hits.append(abs(forecast-y)<=radius)
             interval_widths.append(2*radius)
         # Conservative simulation: no exposure until prior forecast errors exist.
         trade=radius is not None and monitoring!="DEGRADED" and forecast-radius>cost
-        abstained+=int(not trade)
         past_forecasts.append((known_at,forecast,y))
-        trades+=int(trade)
-        strategy.append(y-cost if trade else 0.0)
-        dates.append(day.isoformat())
+        if in_holdout:
+            abstained+=int(not trade)
+            trades+=int(trade)
+            strategy.append(y-cost if trade else 0.0)
+            dates.append(day.isoformat())
     if not dates:
         return {"status":"insufficient_point_in_time_data","dataset_kind":dataset_kind,
-                "sha256":hashlib.sha256(raw).hexdigest(),"evaluated":0,"real_world_validated":False}
+                "sha256":hashlib.sha256(raw).hexdigest(),"evaluated":0,"audit":audit,"real_world_validated":False}
     return {"status":"research_only","dataset_kind":dataset_kind,
-            "sha256":hashlib.sha256(raw).hexdigest(),"evaluated":len(dates),
+            "sha256":hashlib.sha256(raw).hexdigest(),"evaluated":len(dates),"audit":audit,
             "first_test_session":dates[0],"last_test_session":dates[-1],
             "mae":{k:mean(v) for k,v in errors.items()},
             "mean_hypothetical_net_return_per_session":mean(strategy),

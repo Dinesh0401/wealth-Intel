@@ -13,7 +13,7 @@ Session is the UTC date. Timestamps include offsets. The two prices describe the
 ## Reproduction
 
 ```sh
-PYTHONPATH=backend/src python backend/scripts/walk_forward.py /private/path/bars.csv --dataset-kind owner_licensed --rights-reference PRIVATE-REVIEW-REFERENCE --min-train 20 --cost-bps 20
+PYTHONPATH=backend/src python backend/scripts/walk_forward.py /private/path/bars.csv --dataset-kind owner_licensed --rights-reference PRIVATE-REVIEW-REFERENCE --min-train 20 --cost-bps 20 --as-of 2026-12-04T23:59:00+05:30 --test-start 2026-01-01
 ```
 
 The evaluation predicts the next observed session's open-to-close return using the preceding close-to-close return. Training uses only earlier labels known by the decision timestamp. Expanding ridge regression is compared with zero and historical mean forecasts using MAE. The model has fixed regularization. The optional hypothetical long/cash simulation abstains until prior errors support an empirical interval and only considers exposure when its lower bound exceeds the round-trip cost. The nominal 90% empirical residual interval is not a guaranteed coverage bound. Coverage and width are reported on later outcomes. The cost is a configurable assumption, not a broker fee quote. No execution, slippage, corporate-action or liquidity model is validated. No investment recommendation or real profitability is inferred.
@@ -21,3 +21,7 @@ The evaluation predicts the next observed session's open-to-close return using t
 Fixture tests cover date leakage, invalid inputs, baseline calculations and uncertainty warmup. Production readiness requires independently licensed and audited market data, corporate-action and calendar checks, unseen holdout periods, realistic execution assumptions, uncertainty/drift validation and a separately authorized persistent host.
 
 The error monitor compares two consecutive windows of previously observed forecast residuals, using `min_train` as the window length. It flags degradation when recent MAE exceeds both twice the earlier MAE and the earlier MAE plus 0.001. The simulated policy abstains on that alert. This is a heuristic, not statistically validated market-drift detection; no alert is not proof of stability.
+
+## Frozen evaluation contract
+
+Owner-licensed evaluation requires an explicit timezone-aware `--as-of` and `--test-start`. The evaluator rejects features and labels unavailable at the cutoff and reports results only within the holdout, while previously resolved forecasts can calibrate uncertainty. The report records input count, cutoff exclusions, delayed decisions, long calendar gaps, parameter values and a digest of the rights reference. Gaps longer than seven calendar days are excluded; this heuristic is not an exchange-calendar audit. The actual CSV digest changes even if altered rows occur after the cutoff. A rights reference is an attestation, not evidence of authorization. No real-world validity is claimed.
