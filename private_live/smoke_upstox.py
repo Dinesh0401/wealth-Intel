@@ -1,4 +1,6 @@
 """Read-only authorization and WebSocket smoke test. Never log response data."""
+import argparse
+import getpass
 import json
 import math
 import os
@@ -113,8 +115,9 @@ def quote_probe(token, opener=None):
     except Exception:
         return "QUOTE_NETWORK_OR_RESPONSE_FAILURE"
 
-def run():
-    token = os.environ.pop("UPSTOX_ANALYTICS_TOKEN", "").strip()
+def run(token=None):
+    if token is None:
+        token = os.environ.pop("UPSTOX_ANALYTICS_TOKEN", "").strip()
     try:
         uri = authorized_uri(token)
     except SafeFailure as exc:
@@ -174,4 +177,7 @@ def run():
                 pass
 
 if __name__ == "__main__":
-    raise SystemExit(run())
+    parser=argparse.ArgumentParser(description="Private read-only diagnostic; never prints token, URI or price")
+    parser.add_argument("--local",action="store_true",help="Enter the token in a hidden prompt on your trusted device")
+    args=parser.parse_args()
+    raise SystemExit(run(getpass.getpass("Analytics Token: ").strip() if args.local else None))

@@ -55,4 +55,17 @@ class TestFeed(unittest.TestCase):
         self.packet("market_info",marketInfo={"segmentStatus":{"NSE_EQ":"NORMAL_OPEN"}})
         self.tick()
         self.assertEqual(self.row()["status"],"SESSION_UNKNOWN")
+    def test_duplicate_timestamp_not_live(self):
+        self.tick("initial_feed")
+        self.now+=1
+        self.tick(age=1000)
+        self.assertEqual(self.row()["status"],"INITIAL_SNAPSHOT")
+        self.tick()
+        self.assertEqual(self.row()["status"],"LIVE_TICK")
+    def test_boolean_fractional_and_extreme_values(self):
+        self.tick(price=True)
+        self.tick(previous=1e-300)
+        self.packet("live_feed",feeds={self.k:{"ltpc":{"ltp":100,"cp":80,"ltt":self.now*1000+.5}}})
+        self.assertEqual(self.s.snapshot()["rejected"],3)
+        self.assertNotIn("price",self.row())
 if __name__=="__main__":unittest.main()

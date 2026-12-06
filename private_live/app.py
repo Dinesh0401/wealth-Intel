@@ -44,9 +44,10 @@ def main():
     if not token:raise SystemExit("No token entered.")
     password=secrets.token_urlsafe(24)
     state=FeedState()
+    stop=threading.Event()
     server=ThreadingHTTPServer(("127.0.0.1",8765),make_handler(state,password))
     def start():
-        try:connect(state,token)
+        try:connect(state,token,stop)
         except Exception:state.connection("STARTUP_FAILED")
     threading.Thread(target=start,daemon=True).start()
     print("Private dashboard: http://127.0.0.1:8765")
@@ -55,5 +56,7 @@ def main():
     print("Do not share credentials or expose this port publicly.")
     try:server.serve_forever()
     except KeyboardInterrupt:pass
-    finally:server.server_close()
+    finally:
+        stop.set()
+        server.server_close()
 if __name__=="__main__":main()

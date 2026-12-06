@@ -9,6 +9,13 @@ WATCH = {"NSE_INDEX|Nifty 50": "NIFTY 50", "NSE_INDEX|Nifty Bank": "BANK NIFTY",
          "NSE_EQ|INE009A01021": "INFY", "NSE_EQ|INE062A01020": "SBIN",
          "BSE_EQ|INE002A01018": "RELIANCE (BSE)", "BSE_EQ|INE467B01029": "TCS (BSE)"}
 
+def millis(value):
+    if type(value) is int:
+        return value
+    if isinstance(value,str) and value.isascii() and value.isdecimal() and len(value)<=16:
+        return int(value)
+    raise ValueError("Invalid timestamp")
+
 class FeedState:
     def __init__(self, keys=WATCH, clock=time.time):
         self.keys = dict(keys)
@@ -39,7 +46,7 @@ class FeedState:
             kind = data.get("type")
             if kind not in ("initial_feed", "live_feed", "market_info"):
                 raise ValueError()
-            packet = int(data["currentTs"])
+            packet = millis(data["currentTs"])
             if packet <= 0 or packet > now + 5000:
                 raise ValueError()
         except (ValueError, TypeError, KeyError, OverflowError):
@@ -68,12 +75,17 @@ class FeedState:
                     continue
                 try:
                     q = feed["ltpc"]
-                    price, previous, traded = float(q["ltp"]), float(q.get("cp", 0)), int(q["ltt"])
-                    if not math.isfinite(price) or price <= 0 or not math.isfinite(previous) or previous < 0 or not 0 < traded <= packet + 5000:
+                    if isinstance(q["ltp"],bool) or isinstance(q.get("cp"),bool):
+                        raise ValueError()
+                    price, previous, traded = float(q["ltp"]), float(q.get("cp", 0)), millis(q["ltt"])
+                    if not math.isfinite(price) or not 1e-8 <= price <= 1e12 or not math.isfinite(previous) or not (previous == 0 or 1e-8 <= previous <= 1e12) or not 0 < traded <= packet + 5000:
                         raise ValueError()
                     old = self.quotes.get(key)
                     if old and traded < old["trade_ms"]:
                         raise ValueError()
+                    # A repeated trade timestamp does not prove a new market trade.
+                    if old and traded == old["trade_ms"]:
+                        continue
                     self.quotes[key] = {"key":key,"name":self.keys[key],"price":price,
                         "previous":previous or None,"change_pct":100*(price/previous-1) if previous else None,
                         "trade_ms":traded,"packet_ms":packet,"received_ms":now,"kind":kind if old else "initial_feed"}
@@ -109,7 +121,7 @@ class FeedState:
             return {"connection":self.state,"source":"Upstox V3 LTPC (personal use)",
                     "as_of_ms":now,"rejected":self.rejected,"quotes":rows}
 
-def connect(state, token):
+def connect(state, token, stop=None):
     """Connect to a one-use authorized socket with TLS certificate verification."""
     import ssl
     import uuid
@@ -117,7 +129,11 @@ def connect(state, token):
     from google.protobuf.json_format import MessageToDict
     from upstox_client.feeder.proto.MarketDataFeedV3_pb2 import FeedResponse
     from smoke_upstox import authorized_uri, SafeFailure
+    stop = stop or threading.Event()
     for attempt in range(6):
+        if stop.is_set():
+            state.connection("STOPPED")
+            return
         sock = None
         try:
             state.connection("CONNECTING" if attempt == 0 else "RECONNECTING")
@@ -128,7 +144,7 @@ def connect(state, token):
             request = {"guid": str(uuid.uuid4()), "method": "sub",
                        "data": {"mode": "ltpc", "instrumentKeys": list(state.keys)}}
             sock.send_binary(json.dumps(request).encode())
-            while True:
+            while not stop.is_set():
                 frame = sock.recv()
                 if not frame:
                     raise ConnectionError()
@@ -145,6 +161,10 @@ def connect(state, token):
                     sock.close()
                 except Exception:
                     pass
-        if attempt < 5:
-            time.sleep(5)
+        if stop.is_set():
+            state.connection("STOPPED")
+            return
+        if attempt < 5 and stop.wait(min(60,5 * 2**attempt)):
+            state.connection("STOPPED")
+            return
     state.connection("RECONNECT_STOPPED")
