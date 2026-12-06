@@ -41,5 +41,6 @@ const ISSUER_LINKS=Object.freeze({
  "HDFC Bank":"https://www.hdfc.bank.in/about-us/investor-relations"
 });
 function issuerLink(name){return Object.hasOwn(ISSUER_LINKS,name)?ISSUER_LINKS[name]:null;}
-const WealthDomain=Object.freeze({projectBrief,projectWatchlist,formatResearchState,formatPercent,issuerLink});
+function issuerWatchlist(){return Object.keys(ISSUER_LINKS).map(name=>({name,stale:false,available:false,articles:[],previousLeads:[]}));}
+const WealthDomain=Object.freeze({projectBrief,projectWatchlist,formatResearchState,formatPercent,issuerLink,issuerWatchlist});
 if(typeof module!=="undefined")module.exports=WealthDomain;

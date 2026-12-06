@@ -22,3 +22,5 @@ test("missing coverage or missing risk metric cannot project a ready brief",()=>
  g.evidence[2].values.drawdown365=null;
  assert.equal(projectBrief(g,now).state,"partial");
 });
+
+test("issuer fallback provides five manual links without inventing evidence",()=>{const {issuerWatchlist,issuerLink}=require("../src/research-domain.js");const rows=issuerWatchlist();assert.equal(rows.length,5);assert.ok(rows.every(r=>!r.available&&r.articles.length===0&&issuerLink(r.name).startsWith("https://")));assert.equal(issuerLink("__proto__"),null);assert.equal(issuerLink("Unknown"),null);});

@@ -107,6 +107,11 @@ def run_view(browser,url,width,height):
     assert page.locator("#researchLanding").is_visible()
     assert page.locator("#research details.research-group:visible").count()==0
     assert page.locator("#briefHeadline").is_visible()
+    page.locator("#discoverCompanies .company-row").first.wait_for(state="visible")
+    assert page.locator("#discoverCompanies .company-row").count()==5
+    page.locator("#discoverCompanies .company-row").first.click()
+    assert page.locator("#newsResults").get_by_text("Open official issuer disclosures (manual verification)").is_visible()
+    page.locator("#researchBack").click()
     check_layout(page,width,height)
     if width==390:
         page.evaluate("window.scrollTo(0,0)")
