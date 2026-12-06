@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-05T21:53:56.637Z",
+  "generated": "2026-12-06T21:49:13.428Z",
   "model": "qwen2.5:1.5b",
-  "sourceReport": "2026-12-05T21:52:59.309Z",
-  "status": "NO_USABLE_SOURCE",
+  "sourceReport": "2026-12-06T21:48:24.711Z",
+  "status": "SOURCE_COOLDOWN",
   "trace": [],
   "evidence": [],
   "decision": "ABSTAIN"
