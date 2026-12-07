@@ -5,6 +5,11 @@ on:
     paths:
       - 'backend/**'
       - '.github/workflows/v2-backend.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/v2-backend.yml'
   workflow_dispatch:
 permissions:
   contents: read

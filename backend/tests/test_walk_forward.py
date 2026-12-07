@@ -73,7 +73,8 @@ def test_frozen_holdout_requires_explicit_cutoffs():
     with pytest.raises(ValueError,match="requires as_of"):
         evaluate(fixture(),dataset_kind="owner_licensed",rights_reference="fixture-attestation")
     r=evaluate(fixture(),dataset_kind="owner_licensed",rights_reference="fixture-attestation",
-               min_train=5,as_of="2025-02-01T23:59:00Z",test_start="2025-01-25")
+               min_train=5,as_of="2025-02-01T23:59:00Z",test_start="2025-01-25",
+               expected_sessions=[b.session.isoformat() for b in load_bars(fixture())])
     assert r["first_test_session"]=="2025-01-25"
     assert r["last_test_session"]=="2025-02-01"
     assert r["evaluated"]==8
@@ -95,3 +96,19 @@ def test_long_gap_is_not_a_trading_session():
     rows=fixture().decode().splitlines()
     raw=("\n".join(rows[:15]+rows[25:])+"\n").encode()
     assert run(raw)["audit"]["excluded_long_gaps"]==2
+
+
+def test_licensed_calendar_missing_or_incomplete_fails_closed():
+    raw=fixture()
+    opts=dict(dataset_kind="owner_licensed",rights_reference="fixture-attestation",
+              min_train=5,as_of="2025-02-01T23:59:00Z",test_start="2025-01-25")
+    dates=[b.session.isoformat() for b in load_bars(raw)]
+    with pytest.raises(ValueError,match="session calendar"):
+        evaluate(raw,**opts)
+    with pytest.raises(ValueError,match="exactly match"):
+        evaluate(raw,expected_sessions=dates[:10]+dates[11:],**opts)
+    with pytest.raises(ValueError,match="unique ascending"):
+        evaluate(raw,expected_sessions=dates+[dates[-1]],**opts)
+    result=evaluate(raw,expected_sessions=dates,**opts)
+    assert len(result["audit"]["calendar_sha256"])==64
+    assert result["real_world_validated"] is False
