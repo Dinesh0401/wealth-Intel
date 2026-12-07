@@ -13,6 +13,9 @@ public final class NavigationCheck {
         if (!NavigationPolicy.cloudHealthEndpoint("https://wealthintel-ai.wispbyte.app/health")) throw new AssertionError("Valid cloud health");
         for (String url : new String[]{"http://wealthintel-ai.wispbyte.app/health","https://wealthintel-ai.wispbyte.app.evil.example/health","https://user@wealthintel-ai.wispbyte.app/health","https://wealthintel-ai.wispbyte.app:15397/health","https://wealthintel-ai.wispbyte.app/health?token=x","https://wealthintel-ai.wispbyte.app/health#x","https://wealthintel-ai.wispbyte.app/api/synthetic/latest","https://a.b.wispbyte.app/health",null})
             if (NavigationPolicy.cloudHealthEndpoint(url)) throw new AssertionError("Invalid cloud health: "+url);
+        if (!NavigationPolicy.cloudHealthEndpoint(NavigationPolicy.CLOUD_HEALTH)
+            || !"wealthintel.wispbyte.app".equals(NavigationPolicy.CLOUD_HOST)
+            || NavigationPolicy.CLOUD_PORT!=15397) throw new AssertionError("Owner cloud allocation");
         System.out.println("NAVIGATION_POLICY PASS");
     }
 }

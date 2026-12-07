@@ -3,6 +3,9 @@ import java.net.URI;
 final class NavigationPolicy {
     static final String HOME = "https://dinesh0401.github.io/wealth-Intel/";
     static final String LOCAL_LIVE = "http://127.0.0.1:8765/";
+    static final String CLOUD_HOST = "wealthintel.wispbyte.app";
+    static final int CLOUD_PORT = 15397;
+    static final String CLOUD_HEALTH = "https://"+CLOUD_HOST+"/health";
     private NavigationPolicy() {}
     static boolean internal(String value) {
         try {
