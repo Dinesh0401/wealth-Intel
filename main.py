@@ -14,6 +14,7 @@ sys.path.insert(0,str(ROOT/"private_live"))
 from synthetic_service import Worker,service_handler
 from synthetic_api import latest
 from cloud_pairing import Pairing,load_key,research_summary,PATH
+from decision_summary import decision_summary
 import math
 import sqlite3
 
@@ -53,6 +54,7 @@ def cloud_handler(worker,pairing=None,benchmark=None):
                     if len(q)!=2 or {x["instrument"] for x in q}!={"NSE_EQ|SYNTHETIC","BSE_EQ|SYNTHETIC"} or len({x["simulated_ms"] for x in q})!=1 or any(not math.isfinite(x["price"]) or x["price"]<=0 for x in q):
                         raise ValueError()
                     data["research"]=research_summary(ROOT/"data"/"orchestrator-latest.json")
+                    data["decision_gate"]=decision_summary(ROOT/"data"/"decision-latest.json")
                     data["benchmark"]=benchmark or {"status":"UNAVAILABLE","real_world_validated":False,"runs":0}
                     return self.send_json(200,pairing.envelope(nonce,data))
                 except (OSError,ValueError,sqlite3.Error):
