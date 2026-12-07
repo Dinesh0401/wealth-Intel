@@ -4,10 +4,12 @@ on:
     branches: [main]
     paths:
       - 'private_live/**'
+      - 'main.py'
       - '.github/workflows/private-live.yml'
   pull_request:
     paths:
       - 'private_live/**'
+      - 'main.py'
       - '.github/workflows/private-live.yml'
 permissions:
   contents: read
