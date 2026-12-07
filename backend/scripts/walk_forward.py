@@ -13,12 +13,20 @@ def main():
     parser.add_argument("--cost-bps",type=float,default=20)
     parser.add_argument("--as-of",help="Frozen timezone-aware data cutoff; required for licensed data")
     parser.add_argument("--test-start",help="First holdout session YYYY-MM-DD; required for licensed data")
+    parser.add_argument("--session-calendar",type=Path,help="Reviewed calendar: one ISO session date per line, exact coverage of CSV")
     args=parser.parse_args()
+    expected=None
+    if args.session_calendar is not None:
+        with args.session_calendar.open("rb") as file:
+            calendar=file.read(100_001)
+        if len(calendar)>100_000:
+            parser.error("Calendar exceeds input bounds")
+        expected=calendar.decode("utf-8-sig").splitlines()
     with args.csv.open("rb") as file:
         raw=file.read(2_000_001)
     print(json.dumps(evaluate(raw,dataset_kind=args.dataset_kind,
         rights_reference=args.rights_reference,min_train=args.min_train,
-        cost_bps=args.cost_bps,as_of=args.as_of,test_start=args.test_start),indent=2,allow_nan=False))
+        cost_bps=args.cost_bps,as_of=args.as_of,test_start=args.test_start,expected_sessions=expected),indent=2,allow_nan=False))
 
 if __name__=="__main__":
     main()

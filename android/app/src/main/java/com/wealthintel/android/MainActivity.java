@@ -54,8 +54,24 @@ public final class MainActivity extends Activity {
         GradientDrawable toolbar=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{Color.rgb(24,51,51),Color.rgb(20,34,51)});
         toolbar.setStroke((int)Math.max(1,getResources().getDisplayMetrics().density),Color.rgb(62,91,101));
         synthetic.setBackground(toolbar);
-        root.addView(synthetic,new FrameLayout.LayoutParams(-1,toolbarHeight,Gravity.TOP));
+        LinearLayout actions=new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.addView(synthetic,new LinearLayout.LayoutParams(0,-1,1));
+        Button live=new Button(this);
+        live.setText("Private live");
+        live.setAllCaps(false);
+        live.setContentDescription("Open local Termux live dashboard in browser");
+        actions.addView(live,new LinearLayout.LayoutParams(0,-1,1));
+        root.addView(actions,new FrameLayout.LayoutParams(-1,toolbarHeight,Gravity.TOP));
         synthetic.setOnClickListener(v->showSynthetic());
+        live.setOnClickListener(v->new AlertDialog.Builder(this)
+            .setTitle("Owner-operated local dashboard")
+            .setMessage("Start your trusted WealthIntel Termux server first. This opens the fixed loopback address in your browser. Never enter broker credentials into the app.")
+            .setNegativeButton("Cancel",null)
+            .setPositiveButton("Open browser",(dialog,which)->{
+                try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(NavigationPolicy.LOCAL_LIVE)));}
+                catch(RuntimeException ex){Toast.makeText(this,"No browser available",Toast.LENGTH_SHORT).show();}
+            }).show());
         WebSettings s=web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

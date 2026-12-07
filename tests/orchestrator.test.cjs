@@ -26,3 +26,13 @@ test("completion requires usable selected NAV, both metrics and all five company
  assert.equal((await run(metric,companies.map(c=>({...c,status:"SOURCE_UNAVAILABLE",articles:[]})))).status,"PARTIAL_RESEARCH");
  assert.equal((await run(metric,companies.slice(0,4))).status,"PARTIAL_RESEARCH");
 });
+
+test("deterministic planner is bounded and abstains without an LLM",async()=>{
+ const {chooseDeterministic}=require("../scripts/agent-orchestrator.cjs");
+ const companies=["Reliance Industries","Tata Consultancy Services","Infosys","State Bank of India","HDFC Bank"].map(company=>({company,status:"UNVERIFIED_LEADS",articles:[{}]}));
+ const report={generated:new Date(now).toISOString(),companies};
+ const r=await orchestrate({choose:chooseDeterministic,tools:makeTools({now,load:async()=>metric,companyReport:report})});
+ assert.equal(r.status,"RESEARCH_COMPLETED");assert.equal(r.decision,"ABSTAIN");assert.equal(r.trace.length,5);
+ const failed=await orchestrate({choose:chooseDeterministic,tools:makeTools({now,load:async()=>{throw Error("offline")}})});
+ assert.equal(failed.status,"NO_USABLE_EVIDENCE");assert.equal(failed.decision,"ABSTAIN");
+});

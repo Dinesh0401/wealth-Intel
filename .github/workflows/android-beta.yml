@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths: ['android/**', '.github/workflows/android-beta.yml']
+  pull_request:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android-beta.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -31,6 +34,7 @@ jobs:
           name: WealthIntel-Android-beta
           path: dist/
       - name: Publish development prerelease
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

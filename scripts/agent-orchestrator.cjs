@@ -67,6 +67,12 @@ async function choose(state,fetcher=fetch){
  }
  throw Error(reason);
 }
-async function run(){const generated=new Date().toISOString(),now=Date.parse(generated),dir=path.join(__dirname,"..","data");let companyReport=null;try{companyReport=JSON.parse(await fs.readFile(path.join(dir,"latest.json"),"utf8"))}catch{}
- const report={schemaVersion:1,generated,model:MODEL,goal:"Public fund research and source coverage",...await orchestrate({choose,tools:makeTools({now,companyReport})})};await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,"orchestrator-latest.json.tmp"),JSON.stringify(report,null,2)+"\n");await fs.rename(path.join(dir,"orchestrator-latest.json.tmp"),path.join(dir,"orchestrator-latest.json"));console.log(report.status);}
-module.exports={verifyAction,permitted,makeTools,orchestrate,choose,coverageStatus};if(require.main===module)run().catch(()=>{console.error("Orchestrator failed");process.exitCode=1});
+async function chooseDeterministic(state){
+ for(const action of [...TOOLS,"finish"]){
+  if(state.allowed.includes(action))return {action,ids:action==="finish"?state.evidence.map(e=>e.id):[]};
+ }
+ throw Error("MODEL_INVALID_CHOICE");
+}
+async function run(){const deterministic=process.argv.includes("--deterministic");const generated=new Date().toISOString(),now=Date.parse(generated),dir=path.join(__dirname,"..","data");let companyReport=null;try{companyReport=JSON.parse(await fs.readFile(path.join(dir,"latest.json"),"utf8"))}catch{}
+ const report={schemaVersion:1,generated,model:deterministic?"deterministic-rules":MODEL,goal:"Public fund research and source coverage",...await orchestrate({choose:deterministic?chooseDeterministic:choose,tools:makeTools({now,companyReport})})};await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,"orchestrator-latest.json.tmp"),JSON.stringify(report,null,2)+"\n");await fs.rename(path.join(dir,"orchestrator-latest.json.tmp"),path.join(dir,"orchestrator-latest.json"));console.log(report.status);}
+module.exports={verifyAction,permitted,makeTools,orchestrate,choose,chooseDeterministic,coverageStatus};if(require.main===module)run().catch(()=>{console.error("Orchestrator failed");process.exitCode=1});

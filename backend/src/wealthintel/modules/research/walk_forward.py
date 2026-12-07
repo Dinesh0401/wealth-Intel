@@ -64,7 +64,7 @@ def error_monitor(residuals, window):
     recent=mean(residuals[-window:])
     return "DEGRADED" if recent>max(2*previous,previous+0.001) else "NO_ALERT"
 
-def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, as_of=None, test_start=None):
+def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, as_of=None, test_start=None, expected_sessions=None):
     """Predict next-session intraday return with expanding point-in-time training.
 
     Costs are round-trip notional basis points. Exposure is long or cash, with
@@ -86,11 +86,25 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, 
     # Do not drop unavailable bars before constructing adjacent sessions; doing so would
     # silently bridge gaps and invent a next observed session.
     bars=all_bars
+    if dataset_kind=="owner_licensed" and expected_sessions is None:
+        raise ValueError("Licensed evaluation requires an explicit reviewed session calendar")
+    calendar_digest=None
+    if expected_sessions is not None:
+        if not isinstance(expected_sessions,(list,tuple)) or not 1<=len(expected_sessions)<=MAX_ROWS:
+            raise ValueError("Invalid expected session calendar")
+        if any(not isinstance(s,str) for s in expected_sessions):
+            raise ValueError("Expected sessions must be ISO dates")
+        dates=[date.fromisoformat(s) for s in expected_sessions]
+        if any(d.isoformat()!=s for d,s in zip(dates,expected_sessions)) or dates!=sorted(set(dates)):
+            raise ValueError("Calendar must contain unique ascending ISO dates")
+        if dates!=[bar.session for bar in bars]:
+            raise ValueError("Bar sessions do not exactly match reviewed calendar")
+        calendar_digest=hashlib.sha256("\n".join(expected_sessions).encode()).hexdigest()
     excluded_future=sum(cutoff is not None and bar.known_at>cutoff for bar in bars)
     audit={"input_bars":len(bars),"bars_after_availability_cutoff":excluded_future,
            "as_of":cutoff.isoformat() if cutoff is not None else None,
            "test_start":boundary.isoformat() if boundary is not None else None,
-           "min_train":min_train,"rights_reference_sha256":hashlib.sha256(rights_reference.encode()).hexdigest(),
+           "min_train":min_train,"calendar_sha256":calendar_digest,"rights_reference_sha256":hashlib.sha256(rights_reference.encode()).hexdigest(),
            "excluded_delayed_decisions":0,"excluded_long_gaps":0,"excluded_unavailable_labels":0}
     examples=[]
     for i in range(1,len(bars)-1):

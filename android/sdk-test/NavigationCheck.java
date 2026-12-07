@@ -9,6 +9,7 @@ public final class NavigationCheck {
         if (!NavigationPolicy.syntheticEndpoint("https://owner.example/api/synthetic/latest") || !NavigationPolicy.syntheticEndpoint("https://owner.example:443/api/synthetic/latest")) throw new AssertionError("Valid private endpoint");
         for (String url : new String[]{"http://owner.example/api/synthetic/latest","https://user@owner.example/api/synthetic/latest","https://owner.example:444/api/synthetic/latest","https://owner.example/api/synthetic/latest?token=x","https://owner.example/api/synthetic/latest#x","https://owner.example/api/synthetic/%6catest","https://owner.example/api/live",null})
             if (NavigationPolicy.syntheticEndpoint(url)) throw new AssertionError("Invalid private endpoint: "+url);
+        if (!"http://127.0.0.1:8765/".equals(NavigationPolicy.LOCAL_LIVE) || NavigationPolicy.internal(NavigationPolicy.LOCAL_LIVE) || NavigationPolicy.externalHttps(NavigationPolicy.LOCAL_LIVE) || NavigationPolicy.syntheticEndpoint(NavigationPolicy.LOCAL_LIVE)) throw new AssertionError("Local launcher must remain separate from WebView and synthetic API");
         System.out.println("NAVIGATION_POLICY PASS");
     }
 }
