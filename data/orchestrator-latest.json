@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-06T21:49:21.050Z",
-  "model": "qwen2.5:1.5b",
+  "generated": "2026-12-07T07:57:48.795Z",
+  "model": "deterministic-rules",
   "goal": "Public fund research and source coverage",
   "status": "PARTIAL_RESEARCH",
   "trace": [
@@ -93,7 +93,7 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-06T21:48:24.711Z",
+      "date": "2026-12-07T07:57:37.881Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
@@ -133,7 +133,7 @@
     "drawdown",
     "company_sources"
   ],
-  "citationPolicy": "All observed evidence IDs attached by deterministic code at model-selected finish",
+  "citationPolicy": "All observed evidence IDs attached by deterministic code at planner-selected finish",
   "decision": "ABSTAIN",
   "limitations": [
     "No live broker quotes or orders",

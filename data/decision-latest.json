@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-12-07T07:57:49.958Z",
+  "policy": "decision-rehearsal-v1",
+  "scope": "PUBLIC_RESEARCH_ONLY",
+  "researchStatus": "PARTIAL_RESEARCH",
+  "proposal": "ABSTAIN",
+  "review": "BLOCKED",
+  "decision": "ABSTAIN",
+  "reasons": [
+    "REAL_DATA_RIGHTS_UNVERIFIED",
+    "REAL_MODEL_NOT_VALIDATED",
+    "FUNDAMENTALS_NOT_VALIDATED",
+    "PORTFOLIO_RISK_NOT_VALIDATED",
+    "PRIVATE_INGRESS_NOT_APPROVED",
+    "RESEARCH_COVERAGE_INCOMPLETE"
+  ],
+  "executionAllowed": false,
+  "reviewer": "DETERMINISTIC_POLICY",
+  "modelApproval": false
+}

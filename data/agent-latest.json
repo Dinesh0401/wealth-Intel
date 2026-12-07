@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-06T21:49:13.428Z",
-  "model": "qwen2.5:1.5b",
-  "sourceReport": "2026-12-06T21:48:24.711Z",
+  "generated": "2026-12-07T07:57:47.592Z",
+  "model": "deterministic-rules",
+  "sourceReport": "2026-12-07T07:57:37.881Z",
   "status": "SOURCE_COOLDOWN",
   "trace": [],
   "evidence": [],
