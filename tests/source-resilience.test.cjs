@@ -16,3 +16,5 @@ test("sparse NAV history cannot publish annual drawdown",()=>{
  assert.ok(summarize(gapped,now).return365>0);
  assert.equal(summarize(gapped,now).drawdown365,null);
 });
+
+test("free NAV planner abstains on incomplete history and selects only usable evidence",async()=>{const {chooseDeterministic}=require("../scripts/nav-agent.cjs");assert.deepEqual(await chooseDeterministic([{id:"1",nav:100,return365:null,drawdown365:0}]),{selected:[],abstained:true});assert.deepEqual(await chooseDeterministic([{id:"1",nav:100,return365:.1,drawdown365:-.2}]),{selected:["1"]});});

@@ -48,7 +48,13 @@ async function choose(metrics,fetcher=fetch){
  }
  throw Error(reason);
 }
-async function run(){const generated=new Date().toISOString(),now=Date.parse(generated),metrics=[],errors=[];for(const w of watch){try{const m=await loadScheme(w.code,now);if(m.name.trim().toLowerCase()!==w.name.toLowerCase())throw Error("Unexpected scheme identity");metrics.push(m);}catch{errors.push({code:w.code,status:"NAV_UNAVAILABLE"});}}
- const review=await selectEvidence(metrics,choose),report={schemaVersion:1,generated,source:"MFapi.in historical NAV (not intraday prices)",model:"qwen2.5:1.5b",metrics,errors,...review,decision:"ABSTAIN — historical NAV does not predict returns"};
+async function chooseDeterministic(metrics){
+ const usable=metrics.filter(m=>Number.isFinite(m.nav)&&m.nav>0&&Number.isFinite(m.return365)&&Number.isFinite(m.drawdown365));
+ return usable.length?{selected:usable.map(m=>m.id)}:{selected:[],abstained:true};
+}
+async function run(){const deterministic=process.argv.includes("--deterministic");const generated=new Date().toISOString(),now=Date.parse(generated),metrics=[],errors=[];for(const w of watch){try{const m=await loadScheme(w.code,now);if(m.name.trim().toLowerCase()!==w.name.toLowerCase())throw Error("Unexpected scheme identity");metrics.push(m);}catch{errors.push({code:w.code,status:"NAV_UNAVAILABLE"});}}
+ const review=await selectEvidence(metrics,deterministic?chooseDeterministic:choose);
+ if(deterministic&&review.status.startsWith("MODEL_"))review.status=review.status.replace("MODEL_","DETERMINISTIC_");
+ const report={schemaVersion:1,generated,source:"MFapi.in historical NAV (not intraday prices)",model:deterministic?"deterministic-rules":"qwen2.5:1.5b",metrics,errors,...review,decision:"ABSTAIN — historical NAV does not predict returns"};
  const dir=path.join(__dirname,"..","data");await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,"nav-agent-latest.json.tmp"),JSON.stringify(report,null,2)+"\n");await fs.rename(path.join(dir,"nav-agent-latest.json.tmp"),path.join(dir,"nav-agent-latest.json"));console.log(report.status);}
-module.exports={validateNAV,summarize,loadScheme,selectEvidence,choose};if(require.main===module)run().catch(()=>{console.error("NAV research failed");process.exitCode=1;});
+module.exports={validateNAV,summarize,loadScheme,selectEvidence,choose,chooseDeterministic};if(require.main===module)run().catch(()=>{console.error("NAV research failed");process.exitCode=1;});
