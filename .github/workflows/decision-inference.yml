@@ -1,0 +1,47 @@
+name: Local AI decision inference validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/decision-inference.yml'
+      - 'scripts/decision-inference.cjs'
+      - 'scripts/decision-agent.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: decision-inference
+  cancel-in-progress: false
+jobs:
+  inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install local Ollama runtime
+        run: |
+          curl --fail --location --max-time 120 https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
+          sh "$RUNNER_TEMP/ollama-install.sh"
+          OLLAMA_HOST=127.0.0.1:11434 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Download local reviewer and record identity
+        run: |
+          ollama pull qwen2.5:1.5b
+          ollama list
+          ollama --version
+      - name: Actual fictional inference and gate checks
+        run: node scripts/decision-inference.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fictional-inference-validation
+          path: artifacts/decision-inference.json
+          if-no-files-found: warn
+          retention-days: 7
