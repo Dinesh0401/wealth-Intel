@@ -49,22 +49,12 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/daily-research.cjs
-      - name: Start bounded local inference
-        continue-on-error: true
-        run: |
-          docker run -d --name wealth-ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.6.8
-          for i in $(seq 1 20); do
-            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
-            sleep 2
-          done
-          docker exec wealth-ollama ollama pull qwen2.5:1.5b
-          curl -fsS --max-time 20 http://127.0.0.1:11434/api/tags >/dev/null
-      - name: Run autonomous public research agent
-        run: node scripts/research-agent.cjs
-      - name: Review current historical NAV evidence
-        run: node scripts/nav-agent.cjs
-      - name: Execute model-directed research tools
-        run: node scripts/agent-orchestrator.cjs
+      - name: Run bounded public company research (no LLM)
+        run: node scripts/research-agent.cjs --deterministic
+      - name: Review historical NAV evidence (no LLM)
+        run: node scripts/nav-agent.cjs --deterministic
+      - name: Execute public research tools (no LLM)
+        run: node scripts/agent-orchestrator.cjs --deterministic
       - name: Commit public research only
         run: |
           git config user.name "github-actions[bot]"

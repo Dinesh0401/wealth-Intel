@@ -105,3 +105,13 @@ python private_live/check_session.py
 ```
 
 Enter the local dashboard session password only on the device. Share only the boolean verdict if needed. It establishes advancing trades in both exchanges, not continuous capture or network recovery. Run during an open session. No FYERS archive is enabled.
+
+### Bounded manual recovery test (FYERS)
+
+With the private dashboard running during open market hours, in a second Termux session run:
+
+```sh
+python private_live/check_session.py --recovery --samples 24 --interval 10
+```
+
+Wait for `baseline_observed: true`, then turn your phone's network off briefly and back on. Keep Termux alive. A pass requires a sampled impairment after the baseline, followed by two fresh advancing observations for both exchanges. Do not interrupt important activity or keep trying if authentication fails. This bounded test reports only redacted verdicts; it does not save data, place orders or prove uninterrupted capture. Run the ordinary two-sample check if you do not want to interrupt the connection.

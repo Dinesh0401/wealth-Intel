@@ -35,10 +35,16 @@ async function search(company,action){
  const q=new URLSearchParams({query:'"'+company+'" '+terms,mode:"artlist",format:"json",timespan:"30d",maxrecords:"20",sort:"datedesc"});
  try{const res=await fetch("https://api.gdeltproject.org/api/v2/doc/doc?"+q,{signal:AbortSignal.timeout(20000)});if(res.status===429)throw Object.assign(Error("Provider throttled"),{rateLimited:true,retryAfter:parseRetryAfter(res.headers?.get?.("retry-after"),Date.now())});if(!res.ok)throw Error("Search unavailable");return normalizeNews(await res.json(),Date.now());}catch(e){if(e.rateLimited||company!=="Infosys")throw e;const fallback=await officialNews(company,Date.now());if(!fallback.articles.length&&fallback.errors.length)throw Error("Issuer feed unavailable");const pattern=action==="search_growth"?/contract|expansion|acquisition|partnership|launch/i:/loss|debt|investigation|decline|risk/i;return fallback.articles.filter(a=>pattern.test(a.title));}
 }
-async function run(){const dir=path.join(__dirname,"..","data"),report=JSON.parse(await fs.readFile(path.join(dir,"latest.json"),"utf8"));
+async function chooseDeterministic(state){
+ if(state.remaining>1){
+  for(const action of ["search_growth","search_risk"])if(!state.used.includes(action))return {action};
+ }
+ return {action:"finish",evidenceIds:state.evidence.slice(0,6).map(x=>x.id)};
+}
+async function run(){const deterministic=process.argv.includes("--deterministic");const dir=path.join(__dirname,"..","data"),report=JSON.parse(await fs.readFile(path.join(dir,"latest.json"),"utf8"));
  const candidates=report.companies.filter(c=>c.status==="UNVERIFIED_LEADS"&&c.articles.length);
  let result={status:"NO_USABLE_SOURCE",trace:[],evidence:[],decision:"ABSTAIN"};
- if(Date.parse(report.providerHealth?.retryAfter)>Date.now()){result.status="SOURCE_COOLDOWN";}else if(candidates.length){const day=Math.floor(Date.now()/86400000),c=candidates[day%candidates.length];result=await agentLoop({company:c.company,initial:c.articles,choose,search});}
+ if(Date.parse(report.providerHealth?.retryAfter)>Date.now()){result.status="SOURCE_COOLDOWN";}else if(candidates.length){const day=Math.floor(Date.now()/86400000),c=candidates[day%candidates.length];result=await agentLoop({company:c.company,initial:c.articles,choose:deterministic?chooseDeterministic:choose,search});}
  if(result.providerCooldown){report.providerHealth={...report.providerHealth,provider:"GDELT",status:"COOLDOWN",retryAfter:result.providerCooldown};const sourceTemp=path.join(dir,"latest.json.tmp");await fs.writeFile(sourceTemp,JSON.stringify(report,null,2)+"\n");await fs.rename(sourceTemp,path.join(dir,"latest.json"));}
- const out={schemaVersion:1,generated:new Date().toISOString(),model,sourceReport:report.generated,...result};const temp=path.join(dir,"agent-latest.json.tmp");await fs.writeFile(temp,JSON.stringify(out,null,2)+"\n");await fs.rename(temp,path.join(dir,"agent-latest.json"));console.log(out.status);}
-module.exports={validateAction,agentLoop};if(require.main===module)run().catch(e=>{console.error(e.message);process.exitCode=1;});
+ const out={schemaVersion:1,generated:new Date().toISOString(),model:deterministic?"deterministic-rules":model,sourceReport:report.generated,...result};const temp=path.join(dir,"agent-latest.json.tmp");await fs.writeFile(temp,JSON.stringify(out,null,2)+"\n");await fs.rename(temp,path.join(dir,"agent-latest.json"));console.log(out.status);}
+module.exports={validateAction,agentLoop,chooseDeterministic};if(require.main===module)run().catch(e=>{console.error(e.message);process.exitCode=1;});

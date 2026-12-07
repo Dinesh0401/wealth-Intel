@@ -50,7 +50,7 @@ async function orchestrate({choose,tools,maxSteps=5}){
   try{const result=await tools[a.action]();if(!result||typeof result.id!=="string"||evidence.some(e=>e.id===result.id))throw Error("INVALID_EVIDENCE");evidence.push(result);trace.push({step,actor:"tool",action:a.action,status:"OK",ids:[result.id]});}
   catch{trace.push({step,actor:"tool",action:a.action,status:"SOURCE_UNAVAILABLE",ids:[]});}
  }
- return {status,trace,evidence,selected,citationPolicy:"All observed evidence IDs attached by deterministic code at model-selected finish",decision:"ABSTAIN",limitations:["No live broker quotes or orders","No verified current company valuation","No prospective profitability evidence"]};
+ return {status,trace,evidence,selected,citationPolicy:"All observed evidence IDs attached by deterministic code at planner-selected finish",decision:"ABSTAIN",limitations:["No live broker quotes or orders","No verified current company valuation","No prospective profitability evidence"]};
 }
 async function choose(state,fetcher=fetch){
  const allowed=state.allowed;

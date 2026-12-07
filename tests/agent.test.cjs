@@ -14,3 +14,5 @@ test("agent stops immediately after provider throttles and records cooldown",asy
  assert.equal(calls,1);assert.equal(r.providerCooldown,retryAfter);assert.equal(r.status,"PARTIAL_SOURCE_FAILURE");assert.equal(r.trace[0].status,"PROVIDER_COOLDOWN");
 });
 test("agent cannot finish with empty citations",()=>assert.throws(()=>validateAction({action:"finish",evidenceIds:[]},[],[1])));
+
+test("free company planner investigates both sides and cites only observed IDs",async()=>{const {chooseDeterministic}=require("../scripts/research-agent.cjs");const calls=[];const r=await agentLoop({company:"Example",initial:[sample],choose:chooseDeterministic,search:async(c,action)=>{calls.push(action);return []}});assert.deepEqual(calls,["search_growth","search_risk"]);assert.equal(r.status,"COMPLETED_RESEARCH");assert.deepEqual(r.selectedEvidenceIds,[1]);assert.equal(r.decision,"ABSTAIN");});
