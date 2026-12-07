@@ -58,16 +58,13 @@ public final class MainActivity extends Activity {
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.addView(synthetic,new LinearLayout.LayoutParams(0,-1,1));
         Button live=new Button(this);
-        live.setText("Live market · pending");
+        live.setText("Cloud market lab");
         live.setAllCaps(false);
-        live.setContentDescription("Explain live cloud market availability");
+        live.setContentDescription("Open paired synthetic cloud dashboard; real market pending");
         actions.addView(live,new LinearLayout.LayoutParams(0,-1,1));
         root.addView(actions,new FrameLayout.LayoutParams(-1,toolbarHeight,Gravity.TOP));
         synthetic.setOnClickListener(v->showCloud());
-        live.setOnClickListener(v->new AlertDialog.Builder(this)
-            .setTitle("Live cloud market not enabled")
-            .setMessage("The cloud deployment is a synthetic rehearsal. Live NSE/BSE prices require an authorized FYERS cloud connection and secure private ingress. This app does not start a phone server or open localhost.")
-            .setPositiveButton("Close",null).show());
+        live.setOnClickListener(v->showPairedLab());
         WebSettings s=web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -193,6 +190,46 @@ public final class MainActivity extends Activity {
                 ||!"not_configured".equals(data.getString("private_access")))throw new IllegalStateException();
             return "HTTPS response received: synthetic service ready. Private access is not configured. No real market data. This is a single health observation, not an uptime guarantee.";
         }finally{conn.disconnect();}
+    }
+    private void showPairedLab(){
+        EditText input=new EditText(this);
+        input.setSingleLine(true);
+        input.setHint("64-character rehearsal pairing key");
+        input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        new AlertDialog.Builder(this).setTitle("Cloud market lab — simulated")
+            .setMessage("Read-only fictional NSE/BSE values and public research. Real FYERS streaming remains disabled. Enter only your separately generated rehearsal key, never your broker credentials. Key is not saved.")
+            .setView(input).setNegativeButton("Cancel",null)
+            .setPositiveButton("Connect",(d,w)->{
+                String text=input.getText().toString().trim();
+                input.setText("");
+                if(!text.matches("[0-9a-f]{64}")){
+                    Toast.makeText(this,"Invalid rehearsal key",Toast.LENGTH_SHORT).show();return;
+                }
+                byte[] key=new byte[32];
+                for(int i=0;i<32;i++)key[i]=(byte)Integer.parseInt(text.substring(2*i,2*i+2),16);
+                TextView output=new TextView(this);
+                output.setPadding(24,24,24,24);
+                output.setText("Connecting securely…");
+                java.util.concurrent.atomic.AtomicBoolean active=new java.util.concurrent.atomic.AtomicBoolean(true);
+                AlertDialog dialog=new AlertDialog.Builder(this).setTitle("wI · SIMULATED DATA — NOT LIVE")
+                    .setView(output).setPositiveButton("Close",null).create();
+                dialog.setOnDismissListener(v->active.set(false));
+                dialog.show();
+                new Thread(()->{
+                    try{
+                        for(int i=0;i<6&&active.get();i++){
+                            String result;
+                            try{result=PairedCloud.fetch(key);}
+                            catch(Exception ex){result="Unavailable: verify rehearsal pairing, HTTPS and server status. No live data."; }
+                            final String value=result;
+                            runOnUiThread(()->{if(active.get()&&!isDestroyed())output.setText(value);});
+                            if(i<5&&active.get())Thread.sleep(10000);
+                        }
+                        runOnUiThread(()->{if(active.get()&&!isDestroyed())output.append("\n\nRefresh window ended. Reopen to check again.");});
+                    }catch(InterruptedException ex){Thread.currentThread().interrupt();}
+                    finally{java.util.Arrays.fill(key,(byte)0);}
+                }).start();
+            }).show();
     }
     private void showSynthetic(){
         LinearLayout form=new LinearLayout(this);

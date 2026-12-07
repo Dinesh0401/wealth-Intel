@@ -12,6 +12,10 @@ from http.server import ThreadingHTTPServer
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/"private_live"))
 from synthetic_service import Worker,service_handler
+from synthetic_api import latest
+from cloud_pairing import Pairing,load_key,research_summary,PATH
+import math
+import sqlite3
 
 def port_from_env(env):
     # Wispbyte allocated port for this deployment; explicit environment overrides.
@@ -20,7 +24,7 @@ def port_from_env(env):
         raise ValueError("Invalid allocated port")
     return port
 
-def cloud_handler(worker):
+def cloud_handler(worker,pairing=None,benchmark=None):
     # The provider has not yet established an owner-only HTTPS ingress.
     # Only non-sensitive readiness is reachable; no Basic-auth password over HTTP.
     parent=service_handler(worker,secrets.token_urlsafe(32))
@@ -35,7 +39,24 @@ def cloud_handler(worker):
                 return self.send_json(200 if ready else 503,{
                     "status":"ready" if ready else "unavailable",
                     "source":"SYNTHETIC_ONLY","is_live":False,
-                    "private_access":"not_configured"})
+                    "private_access":"not_configured",
+                    "rehearsal_pairing":"enabled" if pairing else "disabled"})
+            if self.path=="/api/rehearsal/challenge" and pairing is not None:
+                return self.send_json(200,{"epoch":pairing.epoch,"scope":"SYNTHETIC_ONLY"})
+            if self.path==PATH and pairing is not None:
+                nonce=pairing.verify(self.headers)
+                if nonce is None:return self.send_json(401,{"error":"authentication failed"})
+                if not worker.ready():return self.send_json(503,{"error":"simulation unavailable"})
+                try:
+                    data=latest(worker.path)
+                    q=data["quotes"]
+                    if len(q)!=2 or {x["instrument"] for x in q}!={"NSE_EQ|SYNTHETIC","BSE_EQ|SYNTHETIC"} or len({x["simulated_ms"] for x in q})!=1 or any(not math.isfinite(x["price"]) or x["price"]<=0 for x in q):
+                        raise ValueError()
+                    data["research"]=research_summary(ROOT/"data"/"orchestrator-latest.json")
+                    data["benchmark"]=benchmark or {"status":"UNAVAILABLE","real_world_validated":False,"runs":0}
+                    return self.send_json(200,pairing.envelope(nonce,data))
+                except (OSError,ValueError,sqlite3.Error):
+                    return self.send_json(503,{"error":"simulation unavailable"})
             return self.send_json(403,{"error":"private access not configured"})
     return Handler
 
@@ -90,13 +111,29 @@ def startup_probe(port,stop):
             return
     print("WEALTHINTEL_LOCAL_HTTP_FAIL: inspect worker/listener; external routing not tested",flush=True)
 
+def fixture_summary():
+    # Existing offline fixture suite only; no licensed dataset or provider network.
+    try:
+        sys.path.insert(0,str(ROOT/"backend"/"src"))
+        sys.path.insert(0,str(ROOT/"backend"/"scripts"))
+        from fixture_benchmark import benchmark
+        result=benchmark()
+        return {"status":"SYNTHETIC_ONLY","real_world_validated":False,
+                "runs":len(result["runs"]),"scenarios":3}
+    except Exception:
+        return {"status":"UNAVAILABLE","real_world_validated":False,"runs":0}
+
 def main():
     port=port_from_env(os.environ)
     runtime=ROOT/".wealthintel-runtime"
     runtime.mkdir(mode=0o700,exist_ok=True)
     worker=Worker(runtime/"synthetic.db",interval=10,retain=2000)
+    key=load_key(runtime/"pairing.key")
+    pairing=Pairing(key) if key else None
+    summary=fixture_summary()
+    print("WEALTHINTEL_REHEARSAL_PAIRING_"+("ENABLED" if pairing else "DISABLED"),flush=True)
     stop=threading.Event()
-    with BoundedServer(("0.0.0.0",port),cloud_handler(worker)) as server:
+    with BoundedServer(("0.0.0.0",port),cloud_handler(worker,pairing,summary)) as server:
         server.timeout=1
         def shutdown(*_):
             stop.set()
