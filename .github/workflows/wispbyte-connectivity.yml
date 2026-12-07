@@ -1,0 +1,52 @@
+name: Wispbyte external connectivity
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wispbyte-connectivity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: DNS and bounded HTTP and verified TLS probes
+        shell: bash
+        run: |
+          python - <<'PY'
+          import socket,ssl,http.client,json
+          host="wealthintel.wispbyte.app"
+          expected="78.154.103.35"
+          try:
+              ips=sorted({x[4][0] for x in socket.getaddrinfo(host,None,socket.AF_INET)})
+              print("DNS",ips,"EXPECTED_IP_MATCH",expected in ips,flush=True)
+          except OSError as exc:
+              print("DNS_FAILED",type(exc).__name__,flush=True)
+          for name,address,port,tls in [
+              ("DIRECT_HTTP",expected,15397,False),
+              ("DOMAIN_HTTP",host,15397,False),
+              ("DOMAIN_HTTPS",host,443,True),
+              ("ALLOCATED_HTTPS",host,15397,True)]:
+              conn=None
+              try:
+                  conn=(http.client.HTTPSConnection(address,port,timeout=5,context=ssl.create_default_context())
+                        if tls else http.client.HTTPConnection(address,port,timeout=5))
+                  conn.request("GET","/health",headers={"Accept":"application/json","Connection":"close"})
+                  response=conn.getresponse()
+                  raw=response.read(4097)
+                  ready=False
+                  if len(raw)<=4096:
+                      try:
+                          data=json.loads(raw)
+                          ready=(isinstance(data,dict) and response.status==200
+                                 and data.get("status")=="ready" and data.get("source")=="SYNTHETIC_ONLY"
+                                 and data.get("is_live") is False and data.get("private_access")=="not_configured")
+                      except (ValueError,TypeError):
+                          pass
+                  print(name,"HTTP_STATUS",response.status,"SYNTHETIC_READY",ready,flush=True)
+              except (OSError,http.client.HTTPException) as exc:
+                  print(name,"FAILED",type(exc).__name__,flush=True)
+              finally:
+                  if conn:conn.close()
+          PY
