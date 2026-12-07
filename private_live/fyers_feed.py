@@ -19,15 +19,22 @@ WATCH={key:symbol for symbol,key in SYMBOLS.items()}
 class FyersState(FeedState):
     def __init__(self,clock=time.time):
         super().__init__(WATCH,clock)
+        self.lock=threading.RLock()
         self.status_at=None
+        self.generation=0
 
     def connection(self,state):
-        super().connection(state)
         with self.lock:
+            super().connection(state)
+            self.generation+=1
             self.status_at=None
             self.segments.clear()
 
-    def update_status(self,payload):
+    def status_generation(self):
+        with self.lock:
+            return self.generation if self.connected else None
+
+    def update_status(self,payload,generation=None):
         # NSE cash, NORMAL session. Ambiguous/missing rows never open the gate.
         rows=payload.get("marketStatus",[]) if isinstance(payload,dict) and payload.get("code")==200 else []
         segments={}
@@ -37,6 +44,8 @@ class FyersState(FeedState):
             if len(matches)==1 and isinstance(matches[0].get("status"),str):
                 segments[segment]=matches[0]["status"]
         with self.lock:
+            if not self.connected or (generation is not None and generation!=self.generation):
+                return
             self.status_at=int(self.clock()*1000)
             self.segments=segments
 
@@ -79,16 +88,17 @@ class FyersState(FeedState):
                 self.rejected+=1
 
     def snapshot(self):
-        result=super().snapshot()
-        result["source"]=SOURCE
         with self.lock:
+            result=super().snapshot()
+            result["source"]=SOURCE
             fresh=self.status_at is not None and 0<=result["as_of_ms"]-self.status_at<=90000
-        if not fresh:
-            for row in result["quotes"]:
-                row["market_status"]="UNKNOWN"
-                if row["status"] in ("LIVE_TICK","INITIAL_SNAPSHOT","SESSION_NOT_OPEN"):
-                    row["status"]="SESSION_UNKNOWN"
-        return result
+            if not fresh:
+                for row in result["quotes"]:
+                    row["market_status"]="UNKNOWN"
+                    if row["status"] in ("LIVE_TICK","INITIAL_SNAPSHOT","SESSION_NOT_OPEN"):
+                        row["status"]="SESSION_UNKNOWN"
+            return result
+
 
 def connect_fyers(state,client_id,token,stop):
     """Official SDK only. Tokens supplied locally and never included in diagnostics."""
@@ -118,10 +128,12 @@ def connect_fyers(state,client_id,token,stop):
                     on_connect=opened,on_close=closed,on_error=failed,on_message=state.ingest_fyers)
         def poll():
             while not stop.is_set():
-                try:
-                    state.update_status(rest.market_status())
-                except Exception:
-                    state.update_status({})
+                generation=state.status_generation()
+                if generation is not None:
+                    try:
+                        state.update_status(rest.market_status(),generation)
+                    except Exception:
+                        state.update_status({},generation)
                 if stop.wait(30):
                     break
         monitor=threading.Thread(target=poll,daemon=True)
