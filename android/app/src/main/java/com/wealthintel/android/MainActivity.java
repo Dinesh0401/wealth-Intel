@@ -58,20 +58,16 @@ public final class MainActivity extends Activity {
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.addView(synthetic,new LinearLayout.LayoutParams(0,-1,1));
         Button live=new Button(this);
-        live.setText("Private live");
+        live.setText("Live market · pending");
         live.setAllCaps(false);
-        live.setContentDescription("Open local Termux live dashboard in browser");
+        live.setContentDescription("Explain live cloud market availability");
         actions.addView(live,new LinearLayout.LayoutParams(0,-1,1));
         root.addView(actions,new FrameLayout.LayoutParams(-1,toolbarHeight,Gravity.TOP));
         synthetic.setOnClickListener(v->showCloud());
         live.setOnClickListener(v->new AlertDialog.Builder(this)
-            .setTitle("Owner-operated local dashboard")
-            .setMessage("Start your trusted WealthIntel Termux server first. This opens the fixed loopback address in your browser. Never enter broker credentials into the app.")
-            .setNegativeButton("Cancel",null)
-            .setPositiveButton("Open browser",(dialog,which)->{
-                try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(NavigationPolicy.LOCAL_LIVE)));}
-                catch(RuntimeException ex){Toast.makeText(this,"No browser available",Toast.LENGTH_SHORT).show();}
-            }).show());
+            .setTitle("Live cloud market not enabled")
+            .setMessage("The cloud deployment is a synthetic rehearsal. Live NSE/BSE prices require an authorized FYERS cloud connection and secure private ingress. This app does not start a phone server or open localhost.")
+            .setPositiveButton("Close",null).show());
         WebSettings s=web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -134,10 +130,11 @@ public final class MainActivity extends Activity {
         int pad=(int)(20*getResources().getDisplayMetrics().density);
         form.setPadding(pad,pad,pad,pad);
         TextView notice=new TextView(this);
-        notice.setText("Enter the HTTPS subdomain assigned by Wispbyte, ending in /health. No password or broker token is sent. This checks synthetic hosting, not live prices.");
+        notice.setText("Check the assigned cloud host. DNS/TCP diagnostics send no credentials. HTTPS readiness is checked separately and certificate verification remains enabled. Simulation only.");
         form.addView(notice);
         EditText endpoint=new EditText(this);
-        endpoint.setHint("https://your-name.wispbyte.app/health");
+        endpoint.setHint(NavigationPolicy.CLOUD_HEALTH);
+        endpoint.setText(NavigationPolicy.CLOUD_HEALTH);
         endpoint.setSingleLine(true);
         endpoint.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
         form.addView(endpoint);
@@ -149,7 +146,7 @@ public final class MainActivity extends Activity {
                 new Thread(()->{
                     String result;
                     try{result=fetchCloudHealth(address);}
-                    catch(Exception ex){result="Cloud status unavailable. Check the assigned HTTPS subdomain and server status. Do not bypass certificate warnings.";}
+                    catch(Exception ex){result=cloudFailure(ex)+"\n\n"+probeAllocatedPort();}
                     final String message=result;
                     runOnUiThread(()->{
                         if(!isFinishing()&&!isDestroyed())new AlertDialog.Builder(this)
@@ -157,6 +154,23 @@ public final class MainActivity extends Activity {
                     });
                 }).start();
             }).show();
+    }
+    private static String cloudFailure(Exception ex){
+        if(ex instanceof IllegalArgumentException)return "Invalid HTTPS health address. Use the assigned Wispbyte hostname and /health.";
+        if(ex instanceof java.net.UnknownHostException)return "HTTPS: DNS lookup failed.";
+        if(ex instanceof javax.net.ssl.SSLException)return "HTTPS: TLS handshake or certificate verification failed. Do not bypass verification.";
+        if(ex instanceof java.net.SocketTimeoutException)return "HTTPS: connection or response timed out.";
+        if(ex instanceof java.net.ConnectException)return "HTTPS: connection refused or unreachable.";
+        return "HTTPS: no valid synthetic health response.";
+    }
+    private static String probeAllocatedPort(){
+        // No HTTP requests, authentication or broker information on the raw allocation.
+        try(java.net.Socket socket=new java.net.Socket()){
+            socket.connect(new java.net.InetSocketAddress(NavigationPolicy.CLOUD_HOST,NavigationPolicy.CLOUD_PORT),4000);
+            return "Allocated TCP port 15397 reachable. This does not verify HTTP readiness or TLS.";
+        }catch(java.net.UnknownHostException ex){return "Allocated port: DNS lookup failed.";}
+        catch(java.net.SocketTimeoutException ex){return "Allocated port: connection timed out.";}
+        catch(java.io.IOException ex){return "Allocated port: connection unavailable.";}
     }
     private static String fetchCloudHealth(String address)throws Exception{
         if(!NavigationPolicy.cloudHealthEndpoint(address))throw new IllegalArgumentException();

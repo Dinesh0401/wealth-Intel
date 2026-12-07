@@ -13,3 +13,7 @@ In Wispbyte create a free subdomain assigned to the server. Open its actual HTTP
 ## Startup diagnosis
 
 A bounded internal HTTP probe requests /health on loopback after startup and prints WEALTHINTEL_LOCAL_HTTP_PASS or WEALTHINTEL_LOCAL_HTTP_FAIL. PASS confirms the local worker and HTTP response only. If the browser still times out, report the allocated TCP port, node and local HTTP PASS to Wispbyte support and ask whether inbound HTTP is enabled for that allocation. Do not share passwords or enable quote endpoints. No external requests are performed by this probe.
+
+## Cloud-first Android behavior
+
+The Android app defaults to the assigned wealthintel.wispbyte.app HTTPS health URL and no longer launches the phone's localhost dashboard from its live-market button. The button reports that cloud live market access is not enabled. On HTTPS failure, it distinguishes invalid address, DNS, TLS, timeout and connection failure, then checks TCP connectivity to the assigned port 15397 without sending application data. TCP success is not evidence of HTTP or TLS success. The raw port remains non-sensitive readiness-only. Do not transmit credentials or enable cleartext or disable certificate verification. Wispbyte subdomain assignment is DNS only until TLS ingress is independently confirmed.
