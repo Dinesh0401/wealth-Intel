@@ -55,11 +55,13 @@ jobs:
         run: node scripts/nav-agent.cjs --deterministic
       - name: Execute public research tools (no LLM)
         run: node scripts/agent-orchestrator.cjs --deterministic
+      - name: Generate independent decision gate report
+        run: node scripts/decision-agent.cjs
       - name: Commit public research only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/latest.json data/agent-latest.json data/nav-agent-latest.json data/orchestrator-latest.json
+          git add -- data/latest.json data/agent-latest.json data/nav-agent-latest.json data/orchestrator-latest.json data/decision-latest.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "data: refresh dated public company research"
           git push origin HEAD:main

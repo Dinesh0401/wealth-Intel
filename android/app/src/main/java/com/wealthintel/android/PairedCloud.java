@@ -73,6 +73,11 @@ final class PairedCloud {
         JSONObject research=data.getJSONObject("research"),benchmark=data.getJSONObject("benchmark");
         if(benchmark.getBoolean("real_world_validated")||!"ABSTAIN".equals(research.getString("decision")))throw new IllegalStateException();
         out.append("\nPublic research: ").append(research.getString("status")).append("\nReport: ").append(research.optString("generated","unavailable")).append("\nDecision: ABSTAIN");
+        JSONObject gate=data.optJSONObject("decision_gate");
+        if(gate!=null){
+            if(!"ABSTAIN".equals(gate.getString("decision"))||!"BLOCKED".equals(gate.getString("review"))||gate.getBoolean("execution_allowed")||gate.getBoolean("model_approval"))throw new IllegalStateException();
+            out.append("\nIndependent decision gate: BLOCKED").append("\nReport: ").append(gate.getString("report_status")).append("\nReal investment approval: not enabled.");
+        }
         out.append("\n\nSynthetic ML benchmark runs: ").append(benchmark.getInt("runs")).append("\nActual-data ML: not validated.");
         return out.toString();
     }
