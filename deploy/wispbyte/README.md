@@ -9,3 +9,7 @@ Expected console: WEALTHINTEL_SYNTHETIC_HOST_STARTED. Expected readiness: status
 ## Android cloud status and safe ingress verification
 
 In Wispbyte create a free subdomain assigned to the server. Open its actual HTTPS URL with /health appended, without the raw port. Do not assume the name is available or a certificate has been issued. A successful browser TLS response establishes browser-to-edge connectivity only; it does not establish encrypted origin transport or owner-only access. Android cloud status accepts a single-label wispbyte.app HTTPS host on default port 443, disables redirects, sends no credentials and checks the synthetic readiness schema. If Wispbyte assigns a different domain, review it before extending this allowlist. Private quote endpoints remain denied until a secure ingress is established. The raw listener limits concurrent handlers and sets a five-second socket inactivity timeout; this is not comprehensive DDoS protection. Enable Wispbyte account 2FA and do not store financial data or broker secrets on this rehearsal host.
+
+## Startup diagnosis
+
+A bounded internal HTTP probe requests /health on loopback after startup and prints WEALTHINTEL_LOCAL_HTTP_PASS or WEALTHINTEL_LOCAL_HTTP_FAIL. PASS confirms the local worker and HTTP response only. If the browser still times out, report the allocated TCP port, node and local HTTP PASS to Wispbyte support and ask whether inbound HTTP is enabled for that allocation. Do not share passwords or enable quote endpoints. No external requests are performed by this probe.

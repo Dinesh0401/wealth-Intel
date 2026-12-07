@@ -1,5 +1,7 @@
 """Wispbyte startup: synthetic-only rehearsal, no credentials or real market data."""
 import os
+import json
+from http.client import HTTPConnection
 import secrets
 import signal
 import sys
@@ -59,6 +61,35 @@ class BoundedServer(ThreadingHTTPServer):
         finally:
             self.slots.release()
 
+def local_probe(port):
+    """Verify actual local HTTP response, not merely process startup."""
+    conn=HTTPConnection("127.0.0.1",port,timeout=3)
+    try:
+        conn.request("GET","/health")
+        response=conn.getresponse()
+        body=response.read(4097)
+        if len(body)>4096:
+            return False
+        data=json.loads(body)
+        return (response.status==200 and data.get("status")=="ready"
+                and data.get("source")=="SYNTHETIC_ONLY"
+                and data.get("is_live") is False
+                and data.get("private_access")=="not_configured")
+    except (OSError,ValueError,AttributeError):
+        return False
+    finally:
+        conn.close()
+
+def startup_probe(port,stop):
+    # Run off the main HTTP thread and retry only a bounded number of times.
+    for _ in range(6):
+        if stop.wait(2):
+            return
+        if local_probe(port):
+            print("WEALTHINTEL_LOCAL_HTTP_PASS: synthetic readiness confirmed; external routing not tested",flush=True)
+            return
+    print("WEALTHINTEL_LOCAL_HTTP_FAIL: inspect worker/listener; external routing not tested",flush=True)
+
 def main():
     port=port_from_env(os.environ)
     runtime=ROOT/".wealthintel-runtime"
@@ -74,6 +105,8 @@ def main():
         thread=threading.Thread(target=worker.loop,args=(stop,),daemon=True)
         thread.start()
         print(f"WEALTHINTEL_SYNTHETIC_HOST_STARTED port={port}; readiness only; no broker data",flush=True)
+        probe=threading.Thread(target=startup_probe,args=(port,stop),daemon=True)
+        probe.start()
         try:
             while not stop.is_set():
                 server.handle_request()
