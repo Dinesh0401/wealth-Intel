@@ -1,0 +1,15 @@
+{
+  "provider": "REVIEW_REQUIRED",
+  "instrument": "REVIEW_REQUIRED",
+  "exchange": "NSE",
+  "rights_reference": "REVIEW_REQUIRED",
+  "reviewed_on": "2000-01-01",
+  "retention_allowed": false,
+  "offline_ml_allowed": false,
+  "backtesting_allowed": false,
+  "point_in_time_verified": false,
+  "corporate_actions_reviewed": false,
+  "calendar_reviewed": false,
+  "csv_sha256": "REVIEW_REQUIRED",
+  "calendar_sha256": "REVIEW_REQUIRED"
+}
