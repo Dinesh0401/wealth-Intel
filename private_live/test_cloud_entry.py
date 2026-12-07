@@ -48,3 +48,20 @@ class CloudEntryTests(unittest.TestCase):
             for _ in range(8):server.slots.release()
             self.assertTrue(server.slots.acquire(blocking=False))
             server.slots.release()
+
+    def test_real_local_http_probe(self):
+        class Worker:
+            path="unused"
+            ready_flag=True
+            def ready(self):return self.ready_flag
+        worker=Worker()
+        with entry.BoundedServer(("127.0.0.1",0),entry.cloud_handler(worker)) as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True)
+            thread.start()
+            try:
+                self.assertTrue(entry.local_probe(server.server_port))
+                worker.ready_flag=False
+                self.assertFalse(entry.local_probe(server.server_port))
+            finally:
+                server.shutdown()
+                thread.join()
