@@ -46,11 +46,11 @@ public final class MainActivity extends Activity {
         webParams.topMargin=toolbarHeight;
         root.addView(web,webParams);
         Button synthetic=new Button(this);
-        synthetic.setText("Private synthetic market  ›");
+        synthetic.setText("wI · Cloud status");
         synthetic.setAllCaps(false);
         synthetic.setTextSize(14);
         synthetic.setTextColor(Color.rgb(162,245,209));
-        synthetic.setContentDescription("Open private simulated market viewer");
+        synthetic.setContentDescription("Check cloud hosting over HTTPS without credentials");
         GradientDrawable toolbar=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{Color.rgb(24,51,51),Color.rgb(20,34,51)});
         toolbar.setStroke((int)Math.max(1,getResources().getDisplayMetrics().density),Color.rgb(62,91,101));
         synthetic.setBackground(toolbar);
@@ -63,7 +63,7 @@ public final class MainActivity extends Activity {
         live.setContentDescription("Open local Termux live dashboard in browser");
         actions.addView(live,new LinearLayout.LayoutParams(0,-1,1));
         root.addView(actions,new FrameLayout.LayoutParams(-1,toolbarHeight,Gravity.TOP));
-        synthetic.setOnClickListener(v->showSynthetic());
+        synthetic.setOnClickListener(v->showCloud());
         live.setOnClickListener(v->new AlertDialog.Builder(this)
             .setTitle("Owner-operated local dashboard")
             .setMessage("Start your trusted WealthIntel Termux server first. This opens the fixed loopback address in your browser. Never enter broker credentials into the app.")
@@ -127,6 +127,58 @@ public final class MainActivity extends Activity {
             @Override public void onReceivedSslError(WebView view,SslErrorHandler handler,android.net.http.SslError err){handler.cancel();showError();}
         });
         loadHome();
+    }
+    private void showCloud(){
+        LinearLayout form=new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int pad=(int)(20*getResources().getDisplayMetrics().density);
+        form.setPadding(pad,pad,pad,pad);
+        TextView notice=new TextView(this);
+        notice.setText("Enter the HTTPS subdomain assigned by Wispbyte, ending in /health. No password or broker token is sent. This checks synthetic hosting, not live prices.");
+        form.addView(notice);
+        EditText endpoint=new EditText(this);
+        endpoint.setHint("https://your-name.wispbyte.app/health");
+        endpoint.setSingleLine(true);
+        endpoint.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
+        form.addView(endpoint);
+        new AlertDialog.Builder(this).setTitle("wI · Cloud status")
+            .setView(form).setNegativeButton("Cancel",null)
+            .setNeutralButton("Private simulation",(dialog,which)->showSynthetic())
+            .setPositiveButton("Check HTTPS",(dialog,which)->{
+                final String address=endpoint.getText().toString().trim();
+                new Thread(()->{
+                    String result;
+                    try{result=fetchCloudHealth(address);}
+                    catch(Exception ex){result="Cloud status unavailable. Check the assigned HTTPS subdomain and server status. Do not bypass certificate warnings.";}
+                    final String message=result;
+                    runOnUiThread(()->{
+                        if(!isFinishing()&&!isDestroyed())new AlertDialog.Builder(this)
+                            .setTitle("Cloud hosting — simulation only").setMessage(message).setPositiveButton("Close",null).show();
+                    });
+                }).start();
+            }).show();
+    }
+    private static String fetchCloudHealth(String address)throws Exception{
+        if(!NavigationPolicy.cloudHealthEndpoint(address))throw new IllegalArgumentException();
+        HttpsURLConnection conn=(HttpsURLConnection)new URL(address).openConnection();
+        conn.setInstanceFollowRedirects(false);
+        conn.setConnectTimeout(5000);
+        conn.setReadTimeout(5000);
+        conn.setRequestProperty("Accept","application/json");
+        conn.setUseCaches(false);
+        try{
+            if(conn.getResponseCode()!=200)throw new IllegalStateException();
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            try(InputStream in=conn.getInputStream()){
+                byte[] buffer=new byte[1024];int n;
+                while((n=in.read(buffer))!=-1){if(bytes.size()+n>4096)throw new IllegalStateException();bytes.write(buffer,0,n);}
+            }
+            JSONObject data=new JSONObject(new String(bytes.toByteArray(),StandardCharsets.UTF_8));
+            if(!"SYNTHETIC_ONLY".equals(data.getString("source"))||data.getBoolean("is_live")
+                ||!"ready".equals(data.getString("status"))
+                ||!"not_configured".equals(data.getString("private_access")))throw new IllegalStateException();
+            return "HTTPS response received: synthetic service ready. Private access is not configured. No real market data. This is a single health observation, not an uptime guarantee.";
+        }finally{conn.disconnect();}
     }
     private void showSynthetic(){
         LinearLayout form=new LinearLayout(this);

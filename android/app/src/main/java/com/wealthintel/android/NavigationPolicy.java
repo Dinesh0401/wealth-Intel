@@ -17,6 +17,17 @@ final class NavigationPolicy {
                 && !path.contains("/./") && !path.endsWith("/.");
         } catch(RuntimeException e) {return false;}
     }
+    static boolean cloudHealthEndpoint(String value) {
+        try {
+            URI uri=URI.create(value);
+            String host=uri.getHost();
+            return "https".equalsIgnoreCase(uri.getScheme()) && host!=null
+                && host.toLowerCase(java.util.Locale.ROOT).matches("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.wispbyte\\.app")
+                && uri.getRawUserInfo()==null && (uri.getPort()==-1||uri.getPort()==443)
+                && uri.getRawQuery()==null && uri.getRawFragment()==null
+                && "/health".equals(uri.getRawPath());
+        } catch(RuntimeException e) {return false;}
+    }
     static boolean syntheticEndpoint(String value) {
         try {
             URI uri=URI.create(value);
