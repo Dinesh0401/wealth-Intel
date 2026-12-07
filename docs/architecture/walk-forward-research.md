@@ -13,7 +13,7 @@ Session is the UTC date. Timestamps include offsets. The two prices describe the
 ## Reproduction
 
 ```sh
-PYTHONPATH=backend/src python backend/scripts/walk_forward.py /private/path/bars.csv --dataset-kind owner_licensed --rights-reference PRIVATE-REVIEW-REFERENCE --min-train 20 --cost-bps 20 --as-of 2026-12-04T23:59:00+05:30 --test-start 2026-01-01 --session-calendar /private/path/sessions.txt
+PYTHONPATH=backend/src python backend/scripts/walk_forward.py /private/path/bars.csv --dataset-kind owner_licensed --rights-reference PRIVATE-REVIEW-REFERENCE --min-train 20 --cost-bps 20 --as-of 2026-12-04T23:59:00+05:30 --test-start 2026-01-01 --session-calendar /private/path/sessions.txt --manifest /private/path/manifest.json
 ```
 
 The evaluation predicts the next observed session's open-to-close return using the preceding close-to-close return. Training uses only earlier labels known by the decision timestamp. Expanding ridge regression is compared with zero and historical mean forecasts using MAE. The model has fixed regularization. The optional hypothetical long/cash simulation abstains until prior errors support an empirical interval and only considers exposure when its lower bound exceeds the round-trip cost. The nominal 90% empirical residual interval is not a guaranteed coverage bound. Coverage and width are reported on later outcomes. The cost is a configurable assumption, not a broker fee quote. No execution, slippage, corporate-action or liquidity model is validated. No investment recommendation or real profitability is inferred.
@@ -29,3 +29,15 @@ Owner-licensed evaluation requires an explicit timezone-aware `--as-of` and `--t
 ## Reviewed session coverage
 
 Owner-licensed runs now require an exact list of expected session dates (one ISO YYYY-MM-DD per line) from a reviewed exchange calendar, covering the entire input CSV. Missing, extra, duplicate or unordered dates fail closed. The calendar digest appears in the audit. This verifies agreement with the supplied calendar, not its authority or the truth of data rights; review both independently and keep files private. Fixture runs may omit the calendar.
+
+## Private historical intake
+
+Licensed CLI runs require an owner-reviewed manifest outside the repository, alongside the original CSV and calendar. The manifest pins both raw file SHA-256 hashes, provenance, review date, retention, offline ML, backtesting, point-in-time, calendar and corporate-action attestations. The template is intentionally false by default. Passing the gate is not an independent rights or accuracy check; do not mark attestations true without evidence. FYERS History API availability does not imply rights for this purpose. FYERS archive remains disabled. See the provider terms at https://fyers.in/terms-and-conditions-api and history guide at https://fyers.in/api-docs/v3/getting-started/guides/work-with-historical-market-data. Do not publish licensed inputs or derived reports.
+
+## Synthetic benchmark
+
+```sh
+PYTHONPATH=backend/src python backend/scripts/fixture_benchmark.py
+```
+
+Runs fixed-seed fictional stable, regime-shift and delayed-label scenarios over a fixed chronological holdout and three cost assumptions. Report is printed only. This is an engineering stress test, not an actual market backtest. No profitability or model promotion claim.
