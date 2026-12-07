@@ -94,3 +94,14 @@ python private_live/app.py --provider fyers --fyers-login
 Enter the App ID locally. Open the official login URL printed by the CLI in your browser, authenticate with FYERS, and copy the full returned redirect URL into the hidden CLI prompt. Enter the App Secret in the next hidden prompt. State, origin, callback uniqueness and the official HTTPS token response are checked. No credentials, authorization code, refresh token or access token are saved or uploaded. The access token is used directly by the private dashboard. Access expires daily at 06:30 IST; repeat the owner-operated login after expiry. Never send the redirect URL or secret to a chat or hosted CI. Rotate previously disclosed secrets in the provider dashboard if supported; otherwise recreate the app. Actual account authorization remains unverified. Android/Termux compatibility has not been tested; a supported Python host remains the reference setup.
 
 Token exchange now uses the official FYERS SDK `SessionModel` rather than raw `urllib`, whose default user-agent may be rejected by the FYERS edge. Callback origin and state validation remain mandatory. SDK failures are redacted; only bounded numeric response codes are displayed. Update the local checkout with `git pull --ff-only` and initiate a fresh login. A successful token exchange on the actual account remains unverified.
+
+## Sanitized on-device acceptance evidence
+
+After updating and starting the private FYERS server, open its authenticated /api/health endpoint for aggregate NSE/BSE counts and latest live trade timestamps only. No prices, instrument names, credentials or archives are included. The endpoint is loopback-only and uses the existing dashboard password. To verify two observations 30 seconds apart, open a second Termux session:
+
+```sh
+cd ~/wealth-Intel
+python private_live/check_session.py
+```
+
+Enter the local dashboard session password only on the device. Share only the boolean verdict if needed. It establishes advancing trades in both exchanges, not continuous capture or network recovery. Run during an open session. No FYERS archive is enabled.
