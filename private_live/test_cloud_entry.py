@@ -40,3 +40,11 @@ class CloudEntryTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 thread.join()
+
+    def test_bounded_server_capacity(self):
+        with entry.BoundedServer(("127.0.0.1",0),entry.cloud_handler(type("Worker",(),{"path":"unused","ready":lambda self:True})())) as server:
+            for _ in range(8):self.assertTrue(server.slots.acquire(blocking=False))
+            self.assertFalse(server.slots.acquire(blocking=False))
+            for _ in range(8):server.slots.release()
+            self.assertTrue(server.slots.acquire(blocking=False))
+            server.slots.release()

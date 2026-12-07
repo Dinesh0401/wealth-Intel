@@ -23,6 +23,10 @@ def cloud_handler(worker):
     # Only non-sensitive readiness is reachable; no Basic-auth password over HTTP.
     parent=service_handler(worker,secrets.token_urlsafe(32))
     class Handler(parent):
+        def setup(self):
+            super().setup()
+            self.connection.settimeout(5)
+
         def do_GET(self):
             if self.path in ("/","/health"):
                 ready=worker.ready()
@@ -33,13 +37,35 @@ def cloud_handler(worker):
             return self.send_json(403,{"error":"private access not configured"})
     return Handler
 
+class BoundedServer(ThreadingHTTPServer):
+    """Bound concurrent handlers on a small shared container."""
+    def __init__(self,*args,**kwargs):
+        self.slots=threading.BoundedSemaphore(8)
+        super().__init__(*args,**kwargs)
+
+    def process_request(self,request,client_address):
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request,client_address)
+        except BaseException:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self,request,client_address):
+        try:
+            super().process_request_thread(request,client_address)
+        finally:
+            self.slots.release()
+
 def main():
     port=port_from_env(os.environ)
     runtime=ROOT/".wealthintel-runtime"
     runtime.mkdir(mode=0o700,exist_ok=True)
     worker=Worker(runtime/"synthetic.db",interval=10,retain=2000)
     stop=threading.Event()
-    with ThreadingHTTPServer(("0.0.0.0",port),cloud_handler(worker)) as server:
+    with BoundedServer(("0.0.0.0",port),cloud_handler(worker)) as server:
         server.timeout=1
         def shutdown(*_):
             stop.set()
