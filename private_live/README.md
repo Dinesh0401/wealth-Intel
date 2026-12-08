@@ -115,3 +115,13 @@ python private_live/check_session.py --recovery --samples 24 --interval 10
 ```
 
 Wait for `baseline_observed: true`, then turn your phone's network off briefly and back on. Keep Termux alive. A pass requires a sampled impairment after the baseline, followed by two fresh advancing observations for both exchanges. Do not interrupt important activity or keep trying if authentication fails. This bounded test reports only redacted verdicts; it does not save data, place orders or prove uninterrupted capture. Run the ordinary two-sample check if you do not want to interrupt the connection.
+
+### On-device historical acceptance check
+
+Only after reviewing FYERS permissions for private historical requests, and independently checking the exact exchange calendar, use the bounded local diagnostic. Example for a single reviewed completed session (replace dates as appropriate):
+
+```sh
+python private_live/check_history.py --symbol NSE:SBIN-EQ --start 2026-12-04 --end 2026-12-04
+```
+
+Confirm permission, enter the reviewed session date(s), and authorize locally. No history is saved or passed to ML; the report contains only a status, session count and false retention/validation flags. No provider request is attempted until the review inputs pass validation. SDK temporary logs remain on the owner device and are removed at normal exit. A pass proves the historical response contract for that request, not retention rights, point-in-time vintage, adjusted prices or profitability. Keep all financial data out of GitHub. A failed contract must not be bypassed.
