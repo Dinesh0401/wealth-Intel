@@ -64,6 +64,39 @@ def error_monitor(residuals, window):
     recent=mean(residuals[-window:])
     return "DEGRADED" if recent>max(2*previous,previous+0.001) else "NO_ALERT"
 
+def risk_metrics(returns):
+    # Full-notional daily long/cash simulation, no leverage.
+    wealth=peak=1.0
+    drawdown=0.0
+    for value in returns:
+        wealth*=max(0.0,1.0+value)
+        if not math.isfinite(wealth):
+            return {"cumulative_return":None,"max_drawdown":None}
+        peak=max(peak,wealth)
+        drawdown=max(drawdown,1.0-wealth/peak)
+    return {"cumulative_return":wealth-1.0,"max_drawdown":drawdown}
+
+def research_gate(report):
+    reasons=[]
+    if report["dataset_kind"]!="owner_licensed":
+        reasons.append("FIXTURE_ONLY")
+    if report["evaluated"]<100:
+        reasons.append("INSUFFICIENT_HOLDOUT")
+    mae=report.get("mae",{})
+    if not mae or mae["ridge"]>=0.95*min(mae["historical_mean"],mae["zero"]):
+        reasons.append("BASELINE_NOT_BEATEN")
+    if (report.get("empirical_interval_coverage") or 0)<0.85 or report.get("empirical_interval_count",0)<100:
+        reasons.append("INTERVAL_EVIDENCE_INSUFFICIENT")
+    risk=report.get("risk",{})
+    if risk.get("max_drawdown") is None or risk["max_drawdown"]>0.15:
+        reasons.append("DRAWDOWN_LIMIT")
+    if risk.get("cumulative_return") is None or risk["cumulative_return"]<=0:
+        reasons.append("NONPOSITIVE_RETURN")
+    if report.get("error_degradation_alerts",0):
+        reasons.append("ERROR_DEGRADATION")
+    return {"status":"REJECTED" if reasons else "MANUAL_REVIEW_REQUIRED",
+            "reasons":reasons,"promotion_allowed":False}
+
 def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, as_of=None, test_start=None, expected_sessions=None):
     """Predict next-session intraday return with expanding point-in-time training.
 
@@ -126,6 +159,7 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, 
         examples.append((decision,target.known_at,x,y,target.session))
     errors={"ridge":[],"historical_mean":[],"zero":[]}
     strategy=[]; dates=[]; trades=0
+    stress={bps:[] for bps in sorted({20,50,100,cost_bps})}
     past_forecasts=[]; interval_hits=[]; interval_widths=[]; abstained=0; drift_alerts=0
     for index,(decision,known_at,x,y,day) in enumerate(examples):
         train=[(a,b) for _,known,a,b,_ in examples[:index] if known<=decision]
@@ -156,11 +190,15 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, 
             abstained+=int(not trade)
             trades+=int(trade)
             strategy.append(y-cost if trade else 0.0)
+            for bps,returns in stress.items():
+                fee=bps/10000
+                eligible=radius is not None and monitoring!="DEGRADED" and forecast-radius>fee
+                returns.append(y-fee if eligible else 0.0)
             dates.append(day.isoformat())
     if not dates:
         return {"status":"insufficient_point_in_time_data","dataset_kind":dataset_kind,
                 "sha256":hashlib.sha256(raw).hexdigest(),"evaluated":0,"audit":audit,"real_world_validated":False}
-    return {"status":"research_only","dataset_kind":dataset_kind,
+    report={"status":"research_only","dataset_kind":dataset_kind,
             "sha256":hashlib.sha256(raw).hexdigest(),"evaluated":len(dates),"audit":audit,
             "first_test_session":dates[0],"last_test_session":dates[-1],
             "mae":{k:mean(v) for k,v in errors.items()},
@@ -171,3 +209,7 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, 
             "empirical_interval_coverage":mean(interval_hits) if interval_hits else None,
             "mean_empirical_interval_width":mean(interval_widths) if interval_widths else None,
             "real_world_validated":False}
+    report["risk"]=risk_metrics(strategy)
+    report["cost_sensitivity"]={str(bps):risk_metrics(returns) for bps,returns in stress.items()}
+    report["promotion_gate"]=research_gate(report)
+    return report
