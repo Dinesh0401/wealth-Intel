@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-07T07:57:47.592Z",
+  "generated": "2026-12-08T03:31:29.218Z",
   "model": "deterministic-rules",
-  "sourceReport": "2026-12-07T07:57:37.881Z",
-  "status": "SOURCE_COOLDOWN",
+  "sourceReport": "2026-12-08T03:30:10.426Z",
+  "status": "NO_USABLE_SOURCE",
   "trace": [],
   "evidence": [],
   "decision": "ABSTAIN"
