@@ -27,3 +27,8 @@ The startup sets umask 077 and rejects symlinked, shared, hard-linked or non-own
 
 ## Evidence-backed external status
 The Wispbyte connectivity workflow saves a bounded JSON artifact with the observed HTTP statuses, synthetic readiness and certificate-verified HTTPS edge result. A green probe job indicates that diagnostics ran, not that hosting is ready. Even a verified HTTPS edge does not establish private ingress, encrypted origin transport or permanent uptime. The private-live test suite exercises the actual loopback HTTP handler, denied private routes, security headers and readiness transitions using fictional data only.
+
+### Current routing handoff (2026-12-08)
+GitHub Actions run 48066589179 confirmed direct allocated-port HTTP readiness (200, synthetic only). The public HTTPS hostname returned HTTP 200 but not the expected readiness schema. Port 15397 via the domain did not connect. DNS resolved to proxy addresses rather than the allocation IP; this alone is not a failure for a proxied hostname. See https://github.com/Dinesh0401/wealth-Intel/actions/runs/48066589179. The probe now classifies response media and redirect/schema mismatches without recording response bodies or credentials.
+
+Owner/provider action: verify that the HTTPS subdomain is mapped to the HTTP service on the allocated port 15397, not a default web page or another service. Ask the hosting provider whether HTTPS reverse proxying to this allocation is supported. Do not publish secrets, quote endpoints, or enable real-market traffic. After routing changes, rerun Wispbyte external connectivity and require EXPECTED_READY on DOMAIN_HTTPS. This verifies only synthetic edge readiness, not secure private ingress or permanent hosting.

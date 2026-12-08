@@ -46,7 +46,14 @@ jobs:
                                  and data.get("is_live") is False and data.get("private_access")=="not_configured")
                       except (ValueError,TypeError):
                           pass
-                  results[name]={"http_status":response.status,"synthetic_ready":ready}
+                  media=(response.getheader("Content-Type") or "").split(";")[0].strip().lower()
+                  media=media if media in ("application/json","text/html","text/plain") else "other"
+                  category=("EXPECTED_READY" if ready else "HTTP_REDIRECT" if 300<=response.status<400
+                            else "OVERSIZE_RESPONSE" if len(raw)>4096 else "HTML_RESPONSE" if media=="text/html"
+                            else "UNEXPECTED_JSON" if media=="application/json" else "UNEXPECTED_RESPONSE")
+                  results[name]={"http_status":response.status,"synthetic_ready":ready,
+                                 "media_type":media,"category":category}
+                  print(name,"RESPONSE_CATEGORY",category,"MEDIA_TYPE",media,flush=True)
                   print(name,"HTTP_STATUS",response.status,"SYNTHETIC_READY",ready,flush=True)
               except (OSError,http.client.HTTPException) as exc:
                   results[name]={"synthetic_ready":False,"failure":type(exc).__name__}
@@ -54,9 +61,12 @@ jobs:
               finally:
                   if conn:conn.close()
           edge=results.get("DOMAIN_HTTPS",{}).get("synthetic_ready") is True
-          report={"scope":"SYNTHETIC_ONLY","checks":results,
+          direct=results.get("DIRECT_HTTP",{}).get("synthetic_ready") is True
+          diagnosis=("EDGE_READY" if edge else "DIRECT_READY_EDGE_MISMATCH" if direct else "BACKEND_NOT_VERIFIED")
+          report={"scope":"SYNTHETIC_ONLY","checks":results,"diagnosis":diagnosis,
                   "verified_https_edge_readiness":edge,
                   "private_ingress_verified":False,"real_market_enabled":False}
+          print("ROUTING_DIAGNOSIS",diagnosis,flush=True)
           with open("wispbyte-probe.json","w") as f:json.dump(report,f,indent=2)
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
               f.write("## Wispbyte external readiness\n\n")
