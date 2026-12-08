@@ -140,3 +140,21 @@ def test_promotion_gate_manual_review_and_rejection():
                            ({"error_degradation_alerts":1},"ERROR_DEGRADATION")]:
         assert reason in research_gate({**good,**changes})["reasons"]
     assert run(fixture(4))["promotion_gate"]["status"]=="REJECTED"
+
+
+def test_paired_block_bootstrap_and_economic_baselines():
+    from wealthintel.modules.research.walk_forward import block_mean_interval
+    assert block_mean_interval([1.0]*19)["status"]=="INSUFFICIENT_SAMPLE"
+    interval=block_mean_interval([.01]*40)
+    assert interval["lower"]==pytest.approx(.01)
+    assert interval["upper"]==pytest.approx(.01)
+    assert interval==block_mean_interval([.01]*40)
+    r=run(fixture())
+    assert r["economic_baselines"]["cash"]["cumulative_return"]==0
+    assert r["economic_baselines"]["always_long_intraday"]["cumulative_return"]==pytest.approx(1.008**33-1)
+    u=r["exploratory_uncertainty"]
+    assert u["ridge_vs_mean_mae"]["mean"]==pytest.approx(0)
+    assert u["ridge_vs_zero_mae"]["mean"]==pytest.approx(.01)
+    assert u["strategy_vs_cash"]["mean"]==pytest.approx(.008*28/33)
+    assert u["strategy_vs_always_long_intraday"]["mean"]==pytest.approx(-.008*5/33)
+    assert not r["promotion_gate"]["promotion_allowed"]

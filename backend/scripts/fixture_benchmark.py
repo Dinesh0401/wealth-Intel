@@ -48,6 +48,9 @@ def benchmark():
                             "mae":result.get("mae"),"coverage":result.get("empirical_interval_coverage"),
                             "hypothetical_exposure_count":result.get("trade_count",0),
                             "degradation_alerts":result.get("error_degradation_alerts",0),
+                            "risk":result.get("risk"),"economic_baselines":result.get("economic_baselines"),
+                            "exploratory_uncertainty":result.get("exploratory_uncertainty"),
+                            "promotion_gate":result.get("promotion_gate"),
                             "delayed_decisions":result["audit"]["excluded_delayed_decisions"]})
     return {"dataset_kind":"fixture","real_world_validated":False,"seed":42,
             "status":"SYNTHETIC_ONLY","runs":reports}

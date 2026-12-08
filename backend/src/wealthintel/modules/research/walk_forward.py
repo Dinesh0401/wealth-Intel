@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import math
+import random
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from statistics import mean
@@ -75,6 +76,28 @@ def risk_metrics(returns):
         peak=max(peak,wealth)
         drawdown=max(drawdown,1.0-wealth/peak)
     return {"cumulative_return":wealth-1.0,"max_drawdown":drawdown}
+
+def block_mean_interval(values, *, block=5, draws=400, seed=42):
+    """Exploratory circular block bootstrap for an ordered paired difference series.
+
+    Not a calibrated confidence guarantee: nonstationarity, missing sessions and
+    block-length choice can invalidate inference. No model promotion from this alone.
+    """
+    n=len(values)
+    if n<20:
+        return {"status":"INSUFFICIENT_SAMPLE","n":n,"lower":None,"upper":None}
+    if any(not math.isfinite(v) for v in values):
+        raise ValueError("Nonfinite bootstrap input")
+    rng=random.Random(seed)
+    # Precompute block sums for bounded runtime on the maximum accepted CSV.
+    sums=[sum(values[(i+j)%n] for j in range(block)) for i in range(n)]
+    full,remainder=divmod(n,block)
+    tail=[sum(values[(i+j)%n] for j in range(remainder)) for i in range(n)] if remainder else []
+    samples=sorted((sum(sums[rng.randrange(n)] for _ in range(full))+
+                    (tail[rng.randrange(n)] if remainder else 0))/n for _ in range(draws))
+    return {"status":"EXPLORATORY_ONLY","n":n,"mean":mean(values),
+            "lower":samples[int(.025*(draws-1))],"upper":samples[math.ceil(.975*(draws-1))],
+            "block":block,"draws":draws,"seed":seed}
 
 def research_gate(report):
     reasons=[]
@@ -158,7 +181,7 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, 
             raise ValueError("Invalid return")
         examples.append((decision,target.known_at,x,y,target.session))
     errors={"ridge":[],"historical_mean":[],"zero":[]}
-    strategy=[]; dates=[]; trades=0
+    strategy=[]; always_long=[]; dates=[]; trades=0
     stress={bps:[] for bps in sorted({20,50,100,cost_bps})}
     past_forecasts=[]; interval_hits=[]; interval_widths=[]; abstained=0; drift_alerts=0
     for index,(decision,known_at,x,y,day) in enumerate(examples):
@@ -190,6 +213,7 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, 
             abstained+=int(not trade)
             trades+=int(trade)
             strategy.append(y-cost if trade else 0.0)
+            always_long.append(y-cost)
             for bps,returns in stress.items():
                 fee=bps/10000
                 eligible=radius is not None and monitoring!="DEGRADED" and forecast-radius>fee
@@ -213,5 +237,14 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, 
             "real_world_validated":False}
     report["risk"]=risk_metrics(strategy)
     report["cost_sensitivity"]={str(bps):risk_metrics(returns) for bps,returns in stress.items()}
+    report["economic_baselines"]={"cash":risk_metrics([0.0]*len(strategy)),
+                                  "always_long_intraday":risk_metrics(always_long)}
+    report["exploratory_uncertainty"]={
+        "ridge_vs_mean_mae":block_mean_interval([b-a for a,b in zip(errors["ridge"],errors["historical_mean"])]),
+        "ridge_vs_zero_mae":block_mean_interval([b-a for a,b in zip(errors["ridge"],errors["zero"])]),
+        "strategy_vs_cash":block_mean_interval(strategy),
+        "strategy_vs_always_long_intraday":block_mean_interval([a-b for a,b in zip(strategy,always_long)]),
+        "interpretation":"Positive difference favors the evaluated model or strategy; exploratory only."
+    }
     report["promotion_gate"]=research_gate(report)
     return report
