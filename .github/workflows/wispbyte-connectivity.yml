@@ -16,6 +16,8 @@ jobs:
         run: |
           python - <<'PY'
           import socket,ssl,http.client,json
+          import os
+          results={}
           host="wealthintel.wispbyte.app"
           expected="78.154.103.35"
           try:
@@ -44,9 +46,26 @@ jobs:
                                  and data.get("is_live") is False and data.get("private_access")=="not_configured")
                       except (ValueError,TypeError):
                           pass
+                  results[name]={"http_status":response.status,"synthetic_ready":ready}
                   print(name,"HTTP_STATUS",response.status,"SYNTHETIC_READY",ready,flush=True)
               except (OSError,http.client.HTTPException) as exc:
+                  results[name]={"synthetic_ready":False,"failure":type(exc).__name__}
                   print(name,"FAILED",type(exc).__name__,flush=True)
               finally:
                   if conn:conn.close()
+          edge=results.get("DOMAIN_HTTPS",{}).get("synthetic_ready") is True
+          report={"scope":"SYNTHETIC_ONLY","checks":results,
+                  "verified_https_edge_readiness":edge,
+                  "private_ingress_verified":False,"real_market_enabled":False}
+          with open("wispbyte-probe.json","w") as f:json.dump(report,f,indent=2)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write("## Wispbyte external readiness\n\n")
+              f.write(("HTTPS edge synthetic readiness verified." if edge else "HTTPS edge synthetic readiness NOT verified.")+"\n\n")
+              f.write("Private ingress and real market access remain unverified.\n")
           PY
+      - name: Preserve redacted connectivity evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: wispbyte-connectivity-evidence
+          path: wispbyte-probe.json
+          retention-days: 14
