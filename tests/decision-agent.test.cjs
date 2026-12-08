@@ -42,3 +42,13 @@ test("model cannot override deterministic veto and fails closed",async()=>{
  assert.equal((await modelReview(base,p,now,()=>fake({verdict:"BUY"}))).verdict,"REJECT_PAPER");
  assert.equal((await modelReview(base,p,now,async()=>{throw Error()})).verdict,"REJECT_PAPER");
 });
+
+test("public audit is redacted, bound to decision and detects alteration",()=>{
+ const {auditedDecision,verifyDecisionAudit}=require("../scripts/decision-agent.cjs");
+ const a=auditedDecision({generated:new Date(now).toISOString(),status:"RESEARCH_COMPLETED",privateToken:"DO_NOT_LOG"},now);
+ assert.equal(verifyDecisionAudit(a),true);
+ assert.equal(JSON.stringify(a).includes("DO_NOT_LOG"),false);
+ assert.equal(verifyDecisionAudit({...a,decision:"BUY"}),false);
+ assert.equal(verifyDecisionAudit({...a,reasons:[]}),false);
+ assert.equal(verifyDecisionAudit({...a,audit:{...a.audit,evidence:{...a.audit.evidence,status:"PARTIAL_RESEARCH"}}}),false);
+});

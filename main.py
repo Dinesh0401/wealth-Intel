@@ -1,5 +1,6 @@
 """Wispbyte startup: synthetic-only rehearsal, no credentials or real market data."""
 import os
+import stat
 import json
 from http.client import HTTPConnection
 import secrets
@@ -30,11 +31,24 @@ def cloud_handler(worker,pairing=None,benchmark=None):
     # Only non-sensitive readiness is reachable; no Basic-auth password over HTTP.
     parent=service_handler(worker,secrets.token_urlsafe(32))
     class Handler(parent):
+        server_version="WealthIntel"
+        sys_version=""
+
+        def end_headers(self):
+            self.send_header("Referrer-Policy","no-referrer")
+            self.send_header("X-Frame-Options","DENY")
+            self.send_header("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'")
+            super().end_headers()
+
         def setup(self):
             super().setup()
             self.connection.settimeout(5)
 
         def do_GET(self):
+            if self.headers.get_all("Transfer-Encoding") or self.headers.get_all("Content-Length",[]) not in ([],["0"]):
+                return self.send_json(400,{"error":"request body not accepted"})
+            if any(len(self.headers.get_all(k,[]))>1 for k in ("X-WI-Epoch","X-WI-Time","X-WI-Nonce","X-WI-Signature")):
+                return self.send_json(400,{"error":"duplicate authentication header"})
             if self.path in ("/","/health"):
                 ready=worker.ready()
                 return self.send_json(200 if ready else 503,{
@@ -125,10 +139,25 @@ def fixture_summary():
     except Exception:
         return {"status":"UNAVAILABLE","real_world_validated":False,"runs":0}
 
+def secure_runtime(runtime):
+    runtime.mkdir(mode=0o700,exist_ok=True)
+    info=runtime.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o077 or info.st_uid!=os.getuid():
+        raise ValueError("Runtime directory must be owner-only")
+    for name in ("synthetic.db","synthetic.db-wal","synthetic.db-shm","synthetic.db-journal","pairing.key"):
+        p=runtime/name
+        if p.is_symlink():
+            raise ValueError("Runtime symlinks are not allowed")
+        if p.exists():
+            info=p.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid() or info.st_nlink!=1 or info.st_mode & 0o077:
+                raise ValueError("Runtime files must be owner-only regular files")
+
 def main():
+    os.umask(0o077)
     port=port_from_env(os.environ)
     runtime=ROOT/".wealthintel-runtime"
-    runtime.mkdir(mode=0o700,exist_ok=True)
+    secure_runtime(runtime)
     worker=Worker(runtime/"synthetic.db",interval=10,retain=2000)
     key=load_key(runtime/"pairing.key")
     pairing=Pairing(key) if key else None

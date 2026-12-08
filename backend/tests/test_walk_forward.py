@@ -112,3 +112,31 @@ def test_licensed_calendar_missing_or_incomplete_fails_closed():
     result=evaluate(raw,expected_sessions=dates,**opts)
     assert len(result["audit"]["calendar_sha256"])==64
     assert result["real_world_validated"] is False
+
+
+def test_risk_and_cost_sensitivity():
+    from wealthintel.modules.research.walk_forward import risk_metrics
+    assert risk_metrics([.10,-.20,.25]) == pytest.approx({"cumulative_return":.10,"max_drawdown":.20})
+    assert risk_metrics([-1,.5]) == {"cumulative_return":-1,"max_drawdown":1}
+    r=run(fixture())
+    assert r["risk"]["cumulative_return"] == pytest.approx(1.008**28-1)
+    assert r["risk"]["max_drawdown"] == 0
+    assert r["cost_sensitivity"]["20"] == r["risk"]
+    assert r["cost_sensitivity"]["50"]["cumulative_return"] == pytest.approx(1.005**28-1)
+    assert r["cost_sensitivity"]["100"]["cumulative_return"] == 0
+    assert r["promotion_gate"]["promotion_allowed"] is False
+    assert "FIXTURE_ONLY" in r["promotion_gate"]["reasons"]
+
+def test_promotion_gate_manual_review_and_rejection():
+    from wealthintel.modules.research.walk_forward import research_gate
+    good={"dataset_kind":"owner_licensed","evaluated":150,
+          "mae":{"ridge":.008,"historical_mean":.010,"zero":.012},
+          "empirical_interval_coverage":.9,"empirical_interval_count":150,
+          "risk":{"cumulative_return":.1,"max_drawdown":.1},"error_degradation_alerts":0}
+    assert research_gate(good)=={"status":"MANUAL_REVIEW_REQUIRED","reasons":[],"promotion_allowed":False}
+    for changes,reason in [({"evaluated":99},"INSUFFICIENT_HOLDOUT"),
+                           ({"empirical_interval_count":99},"INTERVAL_EVIDENCE_INSUFFICIENT"),
+                           ({"risk":{"cumulative_return":.1,"max_drawdown":.2}},"DRAWDOWN_LIMIT"),
+                           ({"error_degradation_alerts":1},"ERROR_DEGRADATION")]:
+        assert reason in research_gate({**good,**changes})["reasons"]
+    assert run(fixture(4))["promotion_gate"]["status"]=="REJECTED"

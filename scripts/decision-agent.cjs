@@ -58,10 +58,25 @@ function publicDecision(report,now=Date.now()){
 async function run(){
  const dir=path.join(__dirname,"..","data");
  let report=null;try{const file=path.join(dir,"orchestrator-latest.json");if((await fs.stat(file)).size<=131072)report=JSON.parse(await fs.readFile(file,"utf8"));}catch{}
- const result=publicDecision(report);
+ const result=auditedDecision(report);
  await fs.writeFile(path.join(dir,"decision-latest.json.tmp"),JSON.stringify(result,null,2)+"\n");
  await fs.rename(path.join(dir,"decision-latest.json.tmp"),path.join(dir,"decision-latest.json"));
  console.log(result.decision,result.review);
 }
-module.exports={propose,review,modelReview,publicDecision,normalize,POLICY};
+// Only canonical public status and timestamp enter the audit; never raw evidence or secrets.
+function auditedDecision(report,now=Date.now()){
+ const result=publicDecision(report,now);
+ const generated=typeof report?.generated==="string"?Date.parse(report.generated):NaN;
+ const evidence={generated:Number.isFinite(generated)?new Date(generated).toISOString():null,status:result.researchStatus};
+ return {...result,audit:{version:1,evidenceHash:digest(evidence),decisionHash:digest(result),
+  evidence,history:"PUBLIC_GIT_HISTORY",executionAllowed:false}};
+}
+function verifyDecisionAudit(record){
+ try{
+  const {audit,...result}=record;
+  return audit.version===1&&audit.executionAllowed===false&&result.executionAllowed===false&&result.decision==="ABSTAIN"&&
+   audit.evidence.status===result.researchStatus&&audit.evidenceHash===digest(audit.evidence)&&audit.decisionHash===digest(result);
+ }catch{return false}
+}
+module.exports={propose,review,modelReview,publicDecision,auditedDecision,verifyDecisionAudit,normalize,POLICY};
 if(require.main===module)run().catch(()=>{console.error("Decision audit failed");process.exitCode=1});

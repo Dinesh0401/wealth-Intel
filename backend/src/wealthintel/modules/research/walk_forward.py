@@ -196,8 +196,10 @@ def evaluate(raw, *, dataset_kind, rights_reference, min_train=20, cost_bps=20, 
                 returns.append(y-fee if eligible else 0.0)
             dates.append(day.isoformat())
     if not dates:
-        return {"status":"insufficient_point_in_time_data","dataset_kind":dataset_kind,
+        report={"status":"insufficient_point_in_time_data","dataset_kind":dataset_kind,
                 "sha256":hashlib.sha256(raw).hexdigest(),"evaluated":0,"audit":audit,"real_world_validated":False}
+        report["promotion_gate"]=research_gate(report)
+        return report
     report={"status":"research_only","dataset_kind":dataset_kind,
             "sha256":hashlib.sha256(raw).hexdigest(),"evaluated":len(dates),"audit":audit,
             "first_test_session":dates[0],"last_test_session":dates[-1],

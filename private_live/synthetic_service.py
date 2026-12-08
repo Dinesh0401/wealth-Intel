@@ -43,13 +43,19 @@ class Worker:
                     and self.clock()-self.last_success <= max(30, self.interval*3))
 
     def loop(self, stop):
+        failures=0
         while not stop.is_set():
             try:
                 self.batch()
+                if failures:
+                    print("SYNTHETIC_BATCH_RECOVERED", flush=True)
+                failures=0
             except Exception:
-                # Never log credentials, paths or payloads; recover on the next interval.
+                with self.lock:
+                    self.failed=True
+                failures=min(failures+1,6)
                 print("SYNTHETIC_BATCH_FAILED", flush=True)
-            stop.wait(self.interval)
+            stop.wait(min(self.interval*2**failures,max(self.interval,120)))
 
 def service_handler(worker, password):
     parent = handler(worker.path, password, ready=worker.ready)
