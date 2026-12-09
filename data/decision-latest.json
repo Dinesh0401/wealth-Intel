@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-08T03:31:31.674Z",
+  "generated": "2026-12-09T00:41:00.646Z",
   "policy": "decision-rehearsal-v1",
   "scope": "PUBLIC_RESEARCH_ONLY",
   "researchStatus": "PARTIAL_RESEARCH",
@@ -17,5 +17,16 @@
   ],
   "executionAllowed": false,
   "reviewer": "DETERMINISTIC_POLICY",
-  "modelApproval": false
+  "modelApproval": false,
+  "audit": {
+    "version": 1,
+    "evidenceHash": "f3dbb75ed4a605fd2f0ff798577e7ca47f81c08890b1e86b6847cd4711a6bdf9",
+    "decisionHash": "5f55347af4e583e001a6763a5516e45eefefaf0ab5c32c6da9d7d0ca029ffecb",
+    "evidence": {
+      "generated": "2026-12-09T00:40:59.539Z",
+      "status": "PARTIAL_RESEARCH"
+    },
+    "history": "PUBLIC_GIT_HISTORY",
+    "executionAllowed": false
+  }
 }

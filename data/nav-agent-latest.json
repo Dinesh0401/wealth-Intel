@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-08T03:31:29.251Z",
+  "generated": "2026-12-09T00:40:58.280Z",
   "source": "MFapi.in historical NAV (not intraday prices)",
   "model": "deterministic-rules",
   "metrics": [
     {
       "id": "120716",
       "name": "UTI Nifty 50 Index Fund - Direct Plan - Growth",
-      "date": "2026-12-07",
-      "nav": 182.6111,
-      "observations": 3427,
-      "return30": 0.03556020061199816,
-      "return365": -0.0020013411499678613,
+      "date": "2026-12-08",
+      "nav": 182.7093,
+      "observations": 3428,
+      "return30": 0.03611707810575471,
+      "return365": 0.007240516461507696,
       "drawdown365": -0.15125472035594711
     }
   ],
