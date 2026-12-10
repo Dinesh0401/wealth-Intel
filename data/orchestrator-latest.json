@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-09T00:40:59.539Z",
+  "generated": "2026-12-10T05:02:01.142Z",
   "model": "deterministic-rules",
   "goal": "Public fund research and source coverage",
   "status": "PARTIAL_RESEARCH",
@@ -59,23 +59,23 @@
       "id": "nav",
       "source": "MFapi.in",
       "url": "https://api.mfapi.in/mf/120716",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "kind": "daily_nav",
       "values": {
         "name": "UTI Nifty 50 Index Fund - Direct Plan - Growth",
-        "nav": 182.7093,
-        "observations": 3428
+        "nav": 182.9056,
+        "observations": 3429
       }
     },
     {
       "id": "returns",
       "source": "Computed from MFapi.in NAV history",
       "url": "https://api.mfapi.in/mf/120716",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "kind": "historical_returns",
       "values": {
-        "return30": 0.03611707810575471,
-        "return365": 0.007240516461507696
+        "return30": 0.03665473992891566,
+        "return365": 0.01304680144004422
       },
       "limitation": "Not a prediction; excludes investor-level taxes."
     },
@@ -83,7 +83,7 @@
       "id": "drawdown",
       "source": "Computed from MFapi.in NAV history",
       "url": "https://api.mfapi.in/mf/120716",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "kind": "historical_drawdown",
       "values": {
         "drawdown365": -0.15125472035594711
@@ -93,7 +93,7 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-09T00:40:45.196Z",
+      "date": "2026-12-10T05:00:40.772Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
