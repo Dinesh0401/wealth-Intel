@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-11T07:06:25.310Z",
+  "generated": "2026-12-12T07:02:52.720Z",
   "purpose": "Public company headline research; no investment recommendations",
   "source": "GDELT DOC 2.0 / Infosys official RSS",
   "dataStatus": "PARTIAL_OR_UNAVAILABLE",
@@ -11,7 +11,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active"
+        "HTTP 429"
       ],
       "agents": {
         "discovery": {
@@ -103,7 +103,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "HTTP 429"
+        "GDELT cooldown active"
       ],
       "agents": {
         "discovery": {
@@ -133,7 +133,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active"
+        "GDELT request failed"
       ],
       "agents": {
         "discovery": {
@@ -162,8 +162,8 @@
   "providerHealth": {
     "provider": "GDELT",
     "status": "COOLDOWN",
-    "attempts": 1,
-    "retryAfter": "2026-12-11T13:06:25.310Z",
-    "nextOffset": 4
+    "attempts": 2,
+    "retryAfter": "2026-12-12T13:02:52.720Z",
+    "nextOffset": 1
   }
 }
