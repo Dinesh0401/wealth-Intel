@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-12T07:03:23.415Z",
+  "generated": "2026-12-13T05:36:42.864Z",
   "model": "deterministic-rules",
   "goal": "Public fund research and source coverage",
   "status": "PARTIAL_RESEARCH",
@@ -93,7 +93,7 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-12T07:02:52.720Z",
+      "date": "2026-12-13T05:36:30.227Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
