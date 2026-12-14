@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-13T05:36:41.568Z",
+  "generated": "2026-12-14T05:00:01.240Z",
   "model": "deterministic-rules",
-  "sourceReport": "2026-12-13T05:36:30.227Z",
+  "sourceReport": "2026-12-14T04:59:50.450Z",
   "status": "SOURCE_COOLDOWN",
   "trace": [],
   "evidence": [],
