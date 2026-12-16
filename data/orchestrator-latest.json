@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-16T06:57:56.317Z",
+  "generated": "2026-12-16T22:12:02.320Z",
   "model": "deterministic-rules",
   "goal": "Public fund research and source coverage",
   "status": "PARTIAL_RESEARCH",
@@ -93,7 +93,7 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-16T06:57:43.659Z",
+      "date": "2026-12-16T22:10:36.138Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
@@ -114,8 +114,8 @@
           },
           {
             "company": "State Bank of India",
-            "status": "SOURCE_UNAVAILABLE",
-            "links": 0
+            "status": "UNVERIFIED_LEADS",
+            "links": 20
           },
           {
             "company": "HDFC Bank",
