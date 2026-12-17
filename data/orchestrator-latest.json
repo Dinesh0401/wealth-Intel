@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-16T22:12:02.320Z",
+  "generated": "2026-12-17T18:58:48.528Z",
   "model": "deterministic-rules",
   "goal": "Public fund research and source coverage",
   "status": "PARTIAL_RESEARCH",
@@ -59,23 +59,23 @@
       "id": "nav",
       "source": "MFapi.in",
       "url": "https://api.mfapi.in/mf/120716",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "kind": "daily_nav",
       "values": {
         "name": "UTI Nifty 50 Index Fund - Direct Plan - Growth",
-        "nav": 182.4576,
-        "observations": 3433
+        "nav": 180.8088,
+        "observations": 3434
       }
     },
     {
       "id": "returns",
       "source": "Computed from MFapi.in NAV history",
       "url": "https://api.mfapi.in/mf/120716",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "kind": "historical_returns",
       "values": {
-        "return30": 0.029891285941680446,
-        "return365": 0.0033169392656984265
+        "return30": 0.014676172432679824,
+        "return365": 0.0006846164957707845
       },
       "limitation": "Not a prediction; excludes investor-level taxes."
     },
@@ -83,7 +83,7 @@
       "id": "drawdown",
       "source": "Computed from MFapi.in NAV history",
       "url": "https://api.mfapi.in/mf/120716",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "kind": "historical_drawdown",
       "values": {
         "drawdown365": -0.15125472035594711
@@ -93,7 +93,7 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-16T22:10:36.138Z",
+      "date": "2026-12-17T18:58:36.178Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
@@ -114,8 +114,8 @@
           },
           {
             "company": "State Bank of India",
-            "status": "UNVERIFIED_LEADS",
-            "links": 20
+            "status": "SOURCE_UNAVAILABLE",
+            "links": 0
           },
           {
             "company": "HDFC Bank",
