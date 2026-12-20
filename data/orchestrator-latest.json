@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-19T18:21:42.371Z",
+  "generated": "2026-12-20T18:18:48.674Z",
   "model": "deterministic-rules",
   "goal": "Public fund research and source coverage",
   "status": "PARTIAL_RESEARCH",
@@ -93,14 +93,14 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-19T18:21:12.524Z",
+      "date": "2026-12-20T18:17:53.344Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
           {
             "company": "Reliance Industries",
-            "status": "SOURCE_UNAVAILABLE",
-            "links": 0
+            "status": "UNVERIFIED_LEADS",
+            "links": 20
           },
           {
             "company": "Tata Consultancy Services",
