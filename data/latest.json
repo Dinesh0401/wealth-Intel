@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-20T18:17:53.344Z",
+  "generated": "2026-12-21T22:02:29.851Z",
   "purpose": "Public company headline research; no investment recommendations",
   "source": "GDELT DOC 2.0 / Infosys official RSS",
   "dataStatus": "PARTIAL_OR_UNAVAILABLE",
@@ -8,218 +8,17 @@
   "companies": [
     {
       "company": "Reliance Industries",
-      "status": "UNVERIFIED_LEADS",
-      "articles": [
-        {
-          "title": "रिलायंस , ONGC विदेश , रेप्सोल ने वेनेजुएला के साथ 7 . 5 अरब डॉलर का तेल समझौता किया - reliance ongc videsh repsol sign 7 5 billion oil deal with venezuela",
-          "url": "https://www.punjabkesari.in/business/news/reliance-ongc-videsh-repsol-sign-7-5-billion-oil-deal-with-venezuela-2410128",
-          "seen": "2026-12-17T10:00:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "NSE Share Price : आईपीओ के इश्यू प्राइस से 45 % चढ़ा शेयर , आज ऑल - टाइम हाई पर पहुंचा , अभी और चढ़ेगा शेयर",
-          "url": "https://hindi.moneycontrol.com/news/markets/nse-share-price-share-has-surged-25-percent-from-ipo-issue-price-today-on-all-time-high-level-2488669.html",
-          "seen": "2026-12-17T10:00:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "কে জি বেসিন গ্যাস বিবাদের নিষ্পত্তি , কেন্দ্রীয় সরকারকে ১৬ হাজার কোটি দেবে রিলায়েন্স",
-          "url": "https://bartamanpatrika.com/news/reliance-to-pay-rs-16000-crore-to-central-government-to-settle-kg-basin-gas-dispute",
-          "seen": "2026-12-12T01:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "IT और बैंकिंग शेयरों में चमक , सेंसेक्स 84 , 829 पर पहुंचा ; रुपये में भी सुधार",
-          "url": "https://www.dainiktribuneonline.com/news/nation/sensex-nifty-rise-rupee-gains-against-dollar-december-9-2026/",
-          "seen": "2026-12-09T06:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Jio प्लेटफॉर्म्स शेयर के बढ़ेंगे भाव ? मॉर्गन स्टेनली और जेफरीज ने कहा - खरीदो",
-          "url": "https://www.livehindustan.com/business/mukesh-ambani-led-jio-platforms-stock-gets-multiple-buy-calls-up-25-percent-from-ipo-price-201796469105583.html",
-          "seen": "2026-12-05T12:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Wall Street Banks Bet on Jio Platform Future Growth After Record IPO , ETTelecom",
-          "url": "https://telecom.economictimes.indiatimes.com/news/industry/goldman-sachs-jpmorgan-and-other-wall-street-banks-see-more-upside-in-jio-platforms-after-its-bumper-ipo/136442143",
-          "seen": "2026-12-04T06:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Rate - hike fears weigh on markets as Sensex , Nifty extend losses",
-          "url": "https://economictimes.indiatimes.com/markets/stocks/news/large-rate-hike-jitters-pull-down-markets-for-a-third-day/articleshow/136437072.cms",
-          "seen": "2026-12-04T02:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Potential risk"
-          ]
-        },
-        {
-          "title": "Eternal , Adani Ports , ICICI Bank lead Nifty pack with up to 33 % gains . Will 2027 be bigger and better for bluechip companies ? ",
-          "url": "https://economictimes.indiatimes.com/markets/stocks/news/eternal-adani-ports-icici-bank-lead-nifty-pack-with-up-to-33-gains-will-2027-be-bigger-and-better-for-bluechip-companies/articleshow/136359800.cms",
-          "seen": "2026-12-02T06:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "शेयर बाजार पर दबाव , सेंसेक्स और निफ्टी में गिरावट दर्ज",
-          "url": "https://www.tarunmitra.in/business/pressure-on-stock-market-sensex-and-nifty-fall/article-174727",
-          "seen": "2026-12-02T06:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "ઈન્વેસ્ટમેન્ટ પોઈન્ટ - વૈશ્વિક અનિશ્ચિતતાથી શેરબજારમાં તેજી - મંદી : નવેમ્બરના અંતિમ ટ્રેડિંગ સત્રમાં ભારતીય શેરબજારમાં મજબૂત તેજી પણ રોકાણકારોમાં સાવચેતીનો માહોલ યથાવત્ - Indian Share Market Rally ; Sensex Nifty Surge in November Trading Session",
-          "url": "https://www.divyabhaskar.co.in/business/news/indian-share-market-rally-november-trading-nifty-sensex-updates-139848250.html",
-          "seen": "2026-11-30T21:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Why is market rising today ? Sensex soars 800 pts , Nifty above 25 , 800 . 5 factors behind cyber bull comeback",
-          "url": "https://economictimes.indiatimes.com/markets/stocks/news/why-is-market-rising-today-sensex-soars-800-pts-nifty-above-25800-4-factors-behind-cyber-bulls-comeback/articleshow/136281375.cms",
-          "seen": "2026-11-30T05:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "IPO shareholder quota : Better odds , but dont buy the parent just to qualify",
-          "url": "https://economictimes.indiatimes.com/wealth/invest/ipo-shareholder-quota-better-odds-but-dont-buy-the-parent-just-to-qualify/articleshow/136237363.cms",
-          "seen": "2026-11-30T03:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Forgot your foreign asset ? FAST - DS is your last chance before December 31",
-          "url": "https://economictimes.indiatimes.com/wealth/tax/forgot-your-foreign-asset-fast-ds-is-your-last-chance-before-december-31/articleshow/136236732.cms",
-          "seen": "2026-11-30T03:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Sensex set for best November - month rally since 1993 ; will the gains last ? ",
-          "url": "https://www.business-standard.com/markets/news/sensex-set-for-best-november-month-rally-since-1993-will-the-gains-last-126112900633_1.html",
-          "seen": "2026-11-30T02:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "जैन दीक्षा महोत्सव में पहुंचे अक्षय कुमार - शाहिद कपूर : विक्की कौशल , सिद्धार्थ मल्होत्रा समेत कई सेलेब्स शामिल हुए ; अनंत अंबानी को मिली करुणा दूत की उपाधि - Jain Diksha Mahotsav Mumbai",
-          "url": "https://www.bhaskar.com/g/entertainment/bollywood/news/mumbai-jain-diksha-mahotsav-anant-ambani-vicky-kaushal-photos-139836072.html",
-          "seen": "2026-11-30T02:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "अनंत अंबानी के गोवर्धन दौरे के बाद रिलायंस का बड़ा ऐलान , ब्रज के विकास पर खर्च होंगे 18 करोड़ रुपये",
-          "url": "https://navbharattimes.indiatimes.com/state/uttar-pradesh/mathura/vrindavan-govardhan-braj-development-anant-ambani-reliance-18-crore/articleshow/136268334.cms",
-          "seen": "2026-11-29T15:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Indian refiners lock in tankers as freight volatility raises crude import costs",
-          "url": "https://www.businesstimes.com.sg/international/global/indian-refiners-lock-tankers-freight-volatility-raises-crude-import-costs",
-          "seen": "2026-11-29T13:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "ब्रज के विकास के लिए रिलायंस समूह की 18 करोड़ रुपये की सेवा - भेंट : अनंत अंबानी ने गुरु सान्निध्य में की गिरिराज परिक्रमा",
-          "url": "https://pressnote.in/article1075_546590.html",
-          "seen": "2026-11-29T10:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "अनंत अंबानी के मथुरा दौरे के बाद रिलायंस ग्रुप का बड़ा ऐलान , ब्रज के विकास पर खर्च होंगे 18 करोड़ रुपये",
-          "url": "https://www.livehindustan.com/uttar-pradesh/after-anant-ambani-visit-to-mathura-reliance-group-announced-to-spend-18-crore-on-the-development-of-braj-201795942130366.html",
-          "seen": "2026-11-29T10:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "India Russian oil imports slide as Middle East supplies recover , refiners diversify crude sourcing",
-          "url": "https://www.moneycontrol.com/news/business/india-s-russian-oil-imports-slide-as-middle-east-supplies-recover-refiners-diversify-crude-sourcing-14091172.html",
-          "seen": "2026-11-29T10:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        }
+      "status": "SOURCE_UNAVAILABLE",
+      "articles": [],
+      "errors": [
+        "GDELT request failed"
       ],
-      "errors": [],
       "agents": {
         "discovery": {
           "catalystLinks": []
         },
         "risk": {
-          "riskLinks": [
-            "https://economictimes.indiatimes.com/markets/stocks/news/large-rate-hike-jitters-pull-down-markets-for-a-third-day/articleshow/136437072.cms"
-          ]
+          "riskLinks": []
         },
         "financial": {
           "outlookLinks": []
@@ -235,7 +34,228 @@
           ]
         }
       },
-      "previousLeads": []
+      "previousLeads": [
+        {
+          "title": "रिलायंस , ONGC विदेश , रेप्सोल ने वेनेजुएला के साथ 7 . 5 अरब डॉलर का तेल समझौता किया - reliance ongc videsh repsol sign 7 5 billion oil deal with venezuela",
+          "url": "https://www.punjabkesari.in/business/news/reliance-ongc-videsh-repsol-sign-7-5-billion-oil-deal-with-venezuela-2410128",
+          "seen": "2026-12-17T10:00:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "NSE Share Price : आईपीओ के इश्यू प्राइस से 45 % चढ़ा शेयर , आज ऑल - टाइम हाई पर पहुंचा , अभी और चढ़ेगा शेयर",
+          "url": "https://hindi.moneycontrol.com/news/markets/nse-share-price-share-has-surged-25-percent-from-ipo-issue-price-today-on-all-time-high-level-2488669.html",
+          "seen": "2026-12-17T10:00:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "কে জি বেসিন গ্যাস বিবাদের নিষ্পত্তি , কেন্দ্রীয় সরকারকে ১৬ হাজার কোটি দেবে রিলায়েন্স",
+          "url": "https://bartamanpatrika.com/news/reliance-to-pay-rs-16000-crore-to-central-government-to-settle-kg-basin-gas-dispute",
+          "seen": "2026-12-12T01:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "IT और बैंकिंग शेयरों में चमक , सेंसेक्स 84 , 829 पर पहुंचा ; रुपये में भी सुधार",
+          "url": "https://www.dainiktribuneonline.com/news/nation/sensex-nifty-rise-rupee-gains-against-dollar-december-9-2026/",
+          "seen": "2026-12-09T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Jio प्लेटफॉर्म्स शेयर के बढ़ेंगे भाव ? मॉर्गन स्टेनली और जेफरीज ने कहा - खरीदो",
+          "url": "https://www.livehindustan.com/business/mukesh-ambani-led-jio-platforms-stock-gets-multiple-buy-calls-up-25-percent-from-ipo-price-201796469105583.html",
+          "seen": "2026-12-05T12:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Wall Street Banks Bet on Jio Platform Future Growth After Record IPO , ETTelecom",
+          "url": "https://telecom.economictimes.indiatimes.com/news/industry/goldman-sachs-jpmorgan-and-other-wall-street-banks-see-more-upside-in-jio-platforms-after-its-bumper-ipo/136442143",
+          "seen": "2026-12-04T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Rate - hike fears weigh on markets as Sensex , Nifty extend losses",
+          "url": "https://economictimes.indiatimes.com/markets/stocks/news/large-rate-hike-jitters-pull-down-markets-for-a-third-day/articleshow/136437072.cms",
+          "seen": "2026-12-04T02:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Potential risk"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Eternal , Adani Ports , ICICI Bank lead Nifty pack with up to 33 % gains . Will 2027 be bigger and better for bluechip companies ? ",
+          "url": "https://economictimes.indiatimes.com/markets/stocks/news/eternal-adani-ports-icici-bank-lead-nifty-pack-with-up-to-33-gains-will-2027-be-bigger-and-better-for-bluechip-companies/articleshow/136359800.cms",
+          "seen": "2026-12-02T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "शेयर बाजार पर दबाव , सेंसेक्स और निफ्टी में गिरावट दर्ज",
+          "url": "https://www.tarunmitra.in/business/pressure-on-stock-market-sensex-and-nifty-fall/article-174727",
+          "seen": "2026-12-02T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "ઈન્વેસ્ટમેન્ટ પોઈન્ટ - વૈશ્વિક અનિશ્ચિતતાથી શેરબજારમાં તેજી - મંદી : નવેમ્બરના અંતિમ ટ્રેડિંગ સત્રમાં ભારતીય શેરબજારમાં મજબૂત તેજી પણ રોકાણકારોમાં સાવચેતીનો માહોલ યથાવત્ - Indian Share Market Rally ; Sensex Nifty Surge in November Trading Session",
+          "url": "https://www.divyabhaskar.co.in/business/news/indian-share-market-rally-november-trading-nifty-sensex-updates-139848250.html",
+          "seen": "2026-11-30T21:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Why is market rising today ? Sensex soars 800 pts , Nifty above 25 , 800 . 5 factors behind cyber bull comeback",
+          "url": "https://economictimes.indiatimes.com/markets/stocks/news/why-is-market-rising-today-sensex-soars-800-pts-nifty-above-25800-4-factors-behind-cyber-bulls-comeback/articleshow/136281375.cms",
+          "seen": "2026-11-30T05:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "IPO shareholder quota : Better odds , but dont buy the parent just to qualify",
+          "url": "https://economictimes.indiatimes.com/wealth/invest/ipo-shareholder-quota-better-odds-but-dont-buy-the-parent-just-to-qualify/articleshow/136237363.cms",
+          "seen": "2026-11-30T03:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Forgot your foreign asset ? FAST - DS is your last chance before December 31",
+          "url": "https://economictimes.indiatimes.com/wealth/tax/forgot-your-foreign-asset-fast-ds-is-your-last-chance-before-december-31/articleshow/136236732.cms",
+          "seen": "2026-11-30T03:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Sensex set for best November - month rally since 1993 ; will the gains last ? ",
+          "url": "https://www.business-standard.com/markets/news/sensex-set-for-best-november-month-rally-since-1993-will-the-gains-last-126112900633_1.html",
+          "seen": "2026-11-30T02:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "जैन दीक्षा महोत्सव में पहुंचे अक्षय कुमार - शाहिद कपूर : विक्की कौशल , सिद्धार्थ मल्होत्रा समेत कई सेलेब्स शामिल हुए ; अनंत अंबानी को मिली करुणा दूत की उपाधि - Jain Diksha Mahotsav Mumbai",
+          "url": "https://www.bhaskar.com/g/entertainment/bollywood/news/mumbai-jain-diksha-mahotsav-anant-ambani-vicky-kaushal-photos-139836072.html",
+          "seen": "2026-11-30T02:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "अनंत अंबानी के गोवर्धन दौरे के बाद रिलायंस का बड़ा ऐलान , ब्रज के विकास पर खर्च होंगे 18 करोड़ रुपये",
+          "url": "https://navbharattimes.indiatimes.com/state/uttar-pradesh/mathura/vrindavan-govardhan-braj-development-anant-ambani-reliance-18-crore/articleshow/136268334.cms",
+          "seen": "2026-11-29T15:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Indian refiners lock in tankers as freight volatility raises crude import costs",
+          "url": "https://www.businesstimes.com.sg/international/global/indian-refiners-lock-tankers-freight-volatility-raises-crude-import-costs",
+          "seen": "2026-11-29T13:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "ब्रज के विकास के लिए रिलायंस समूह की 18 करोड़ रुपये की सेवा - भेंट : अनंत अंबानी ने गुरु सान्निध्य में की गिरिराज परिक्रमा",
+          "url": "https://pressnote.in/article1075_546590.html",
+          "seen": "2026-11-29T10:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "अनंत अंबानी के मथुरा दौरे के बाद रिलायंस ग्रुप का बड़ा ऐलान , ब्रज के विकास पर खर्च होंगे 18 करोड़ रुपये",
+          "url": "https://www.livehindustan.com/uttar-pradesh/after-anant-ambani-visit-to-mathura-reliance-group-announced-to-spend-18-crore-on-the-development-of-braj-201795942130366.html",
+          "seen": "2026-11-29T10:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "India Russian oil imports slide as Middle East supplies recover , refiners diversify crude sourcing",
+          "url": "https://www.moneycontrol.com/news/business/india-s-russian-oil-imports-slide-as-middle-east-supplies-recover-refiners-diversify-crude-sourcing-14091172.html",
+          "seen": "2026-11-29T10:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        }
+      ]
     },
     {
       "company": "Tata Consultancy Services",
@@ -272,7 +292,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active",
+        "GDELT request failed",
         "Issuer feed unavailable",
         "Issuer feed unavailable"
       ],
@@ -304,7 +324,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active"
+        "GDELT request failed"
       ],
       "agents": {
         "discovery": {
@@ -573,8 +593,8 @@
   "providerHealth": {
     "provider": "GDELT",
     "status": "COOLDOWN",
-    "attempts": 3,
-    "retryAfter": "2026-12-21T00:17:53.344Z",
+    "attempts": 5,
+    "retryAfter": "2026-12-22T04:02:29.851Z",
     "nextOffset": 2
   }
 }
