@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-21T22:02:29.851Z",
+  "generated": "2026-12-22T20:24:05.451Z",
   "purpose": "Public company headline research; no investment recommendations",
   "source": "GDELT DOC 2.0 / Infosys official RSS",
   "dataStatus": "PARTIAL_OR_UNAVAILABLE",
@@ -11,7 +11,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT request failed"
+        "GDELT cooldown active"
       ],
       "agents": {
         "discovery": {
@@ -262,7 +262,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "HTTP 429"
+        "GDELT cooldown active"
       ],
       "agents": {
         "discovery": {
@@ -292,7 +292,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT request failed",
+        "HTTP 429",
         "Issuer feed unavailable",
         "Issuer feed unavailable"
       ],
@@ -324,7 +324,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT request failed"
+        "GDELT cooldown active"
       ],
       "agents": {
         "discovery": {
@@ -564,7 +564,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT request failed"
+        "GDELT cooldown active"
       ],
       "agents": {
         "discovery": {
@@ -593,8 +593,8 @@
   "providerHealth": {
     "provider": "GDELT",
     "status": "COOLDOWN",
-    "attempts": 5,
-    "retryAfter": "2026-12-22T04:02:29.851Z",
-    "nextOffset": 2
+    "attempts": 1,
+    "retryAfter": "2026-12-23T02:24:05.451Z",
+    "nextOffset": 3
   }
 }
