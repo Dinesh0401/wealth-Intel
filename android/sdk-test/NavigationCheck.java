@@ -19,3 +19,4 @@ public final class NavigationCheck {
         System.out.println("NAVIGATION_POLICY PASS");
     }
 }
+ 
