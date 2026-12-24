@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-23T19:55:50.480Z",
+  "generated": "2026-12-24T19:56:54.108Z",
   "purpose": "Public company headline research; no investment recommendations",
   "source": "GDELT DOC 2.0 / Infosys official RSS",
   "dataStatus": "PARTIAL_OR_UNAVAILABLE",
@@ -11,7 +11,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active"
+        "HTTP 429"
       ],
       "agents": {
         "discovery": {
@@ -321,225 +321,20 @@
     },
     {
       "company": "State Bank of India",
-      "status": "UNVERIFIED_LEADS",
-      "articles": [
-        {
-          "title": "Parliament Winter Session begins today : Agenda , key Bills , issues to watch",
-          "url": "https://www.business-standard.com/india-news/parliament-winter-session-gst-corporate-laws-anti-doping-bills-on-agenda-126122100126_1.html",
-          "seen": "2026-12-21T06:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Bank dividend king : SBI vs HDFC Bank vs ICICI Bank vs Bank of Baroda - Which bank paid the biggest dividend in 2026 ? ",
-          "url": "https://www.livemint.com/market/stock-market-news/bank-dividend-king-sbi-vs-hdfc-bank-vs-icici-bank-vs-bank-of-baroda-which-bank-paid-the-biggest-dividend-in-2026-11797768344469.html",
-          "seen": "2026-12-20T17:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "SBI Chief Setty tells public to be vigilant on increasing cyber fraud",
-          "url": "https://www.thehindubusinessline.com/money-and-banking/sbi-chief-setty-tells-public-to-be-vigilant-on-increasing-cyber-fraud/article71838029.ece",
-          "seen": "2026-12-20T17:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Potential risk"
-          ]
-        },
-        {
-          "title": "Sensex Plunges 689 Points as IT Stocks Drag Market ; Nifty Below 25 , 725",
-          "url": "https://dailypioneer.com/business/it-stocks-drag-sensex-down-689-points-in-early-trade-nifty-falls-below-25750",
-          "seen": "2026-12-16T07:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "GUJCET 2027 registration begins today : Check direct link , eligibility , application fee and exam date",
-          "url": "https://www.educationtimes.com/news/gujcet-2027-registration-begins-today-check-direct-link-eligibility-application-fee-and-exam-date/articleshow/136776358.cms",
-          "seen": "2026-12-16T05:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "RBI AI guidance puts bank oversight and customer protection in focus",
-          "url": "https://www.business-standard.com/opinion/editorial/rbi-s-ai-guidance-puts-banks-oversight-and-customer-protection-in-focus-126121401420_1.html",
-          "seen": "2026-12-14T17:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Financial/outlook mention"
-          ]
-        },
-        {
-          "title": "Mangala - Star of Mysore",
-          "url": "https://starofmysore.com/mangala-4/",
-          "seen": "2026-12-10T15:00:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Residential rooftop solar capacity crosses 20 GW led by AP , UP , Maharashtra",
-          "url": "https://www.thehindubusinessline.com/economy/residential-rooftop-solar-capacity-crosses-20-gw-led-by-ap-up-maharashtra/article71790814.ece",
-          "seen": "2026-12-08T17:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Potential business development"
-          ]
-        },
-        {
-          "title": "slice credit card base grows 26 times in a year , becomes fifth - largest issuer in October ahead of Kotak , HDFC",
-          "url": "https://www.moneycontrol.com/technology/slice-s-credit-card-base-grows-26-times-in-a-year-becomes-fifth-largest-issuer-in-october-ahead-of-kotak-hdfc-article-14095820.html",
-          "seen": "2026-12-04T06:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "3 reasons why stock market rebounded despite largest RBI rate hike since 2022",
-          "url": "https://www.businesstoday.in/markets/stocks/story/3-reasons-why-stock-market-rebounded-despite-largest-rbi-rate-hike-since-2022-571206-2026-12-04",
-          "seen": "2026-12-04T06:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Home , car loans to get costlier as RBI lifts repo rate by 50 bps",
-          "url": "https://economictimes.indiatimes.com/news/economy/policy/home-car-loans-to-get-costlier-as-rbi-lifts-repo-rate-by-50-bps/articleshow/136442213.cms",
-          "seen": "2026-12-04T06:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Stocks to focus today : Tech Mahindra , IEX , Dr Reddy , IREDA , Refex Ind , NBCC , TVS Motor and others",
-          "url": "https://www.thehindubusinessline.com/markets/stocks-to-focus-today-tech-mahindra-iex-dr-reddys-ireda-refex-ind-nbcc-tvs-motor-and-others/article71775661.ece",
-          "seen": "2026-12-04T04:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Indian bonds seen little changed as market divided over quantum of RBI rate hike",
-          "url": "https://www.thehindubusinessline.com/markets/indian-bonds-seen-little-changed-as-market-divided-over-quantum-of-rbi-rate-hike/article71775718.ece",
-          "seen": "2026-12-04T04:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "സെൻസെക്സ് 538 പോയിന്‍റ് ഇടിഞ്ഞു ; നിഫ്റ്റിയും താഴേക്ക് ; ഓട്ടോ , ബാങ്കിങ് ഓഹരികൾക്ക് വൻ തിരിച്ചടിയായത് ഇവ ... | share market updation",
-          "url": "https://www.madhyamam.com/business/market/share-market-updation-1577656",
-          "seen": "2026-12-01T11:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Hotel shares extend rally ; Indian Hotels , ITC , EIH , Chalet surge up to 5 % ",
-          "url": "https://www.business-standard.com/markets/news/hotel-shares-extend-rally-indian-hotels-itc-eih-chalet-surge-up-to-5-126120100590_1.html",
-          "seen": "2026-12-01T11:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "India GDP grows 7 . 9 % in Q2 FY27 as manufacturing , services stay strong",
-          "url": "https://www.business-standard.com/economy/news/india-gdp-gross-domestic-product-q2-fy27-rate-economy-growth-west-asia-crisis-126113000710_1.html",
-          "seen": "2026-11-30T11:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Inflationary Pressures , Monetary Policy and Global Economic Fragmentation Dominate Discussions at GIT 2026",
-          "url": "http://www.britainnews.net/news/279474657/inflationary-pressures-monetary-policy-and-global-economic-fragmentation-dominate-discussions-at-git-2026",
-          "seen": "2026-11-30T11:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "UP Election 2027 LIVE : स्वगणना का आज आखिरी दिन , गोरखपुर में सीएम योगी का जनता दर्शन",
-          "url": "https://www.livehindustan.com/uttar-pradesh/up-news-live-30-november-yogi-adityanath-gorakhpur-akhilesh-yadav-brajesh-pathak-assembly-elections-bjp-congress-weather-live-blog-201796007740890.html",
-          "seen": "2026-11-30T04:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "50 - bps RBI hike on the cards ? Inflation and growth fuel debate",
-          "url": "https://economictimes.indiatimes.com/markets/stocks/news/50-bps-rbi-hike-on-the-cards-inflation-and-growth-fuel-debate/articleshow/136278706.cms",
-          "seen": "2026-11-30T03:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "एसबीआई ग्राहकों के खातों से लाखों उड़ाए , कैशियर और 2 CSP संचालकों पर एफआईआर",
-          "url": "https://www.livehindustan.com/uttar-pradesh/lakhs-siphoned-from-sbi-customer-accounts-in-gorakhpur-fir-lodged-against-cashier-and-2-csp-operators-201796006282434.html",
-          "seen": "2026-11-30T03:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        }
+      "status": "SOURCE_UNAVAILABLE",
+      "articles": [],
+      "errors": [
+        "GDELT cooldown active"
       ],
-      "errors": [],
       "agents": {
         "discovery": {
-          "catalystLinks": [
-            "https://www.thehindubusinessline.com/economy/residential-rooftop-solar-capacity-crosses-20-gw-led-by-ap-up-maharashtra/article71790814.ece"
-          ]
+          "catalystLinks": []
         },
         "risk": {
-          "riskLinks": [
-            "https://www.thehindubusinessline.com/money-and-banking/sbi-chief-setty-tells-public-to-be-vigilant-on-increasing-cyber-fraud/article71838029.ece"
-          ]
+          "riskLinks": []
         },
         "financial": {
-          "outlookLinks": [
-            "https://www.business-standard.com/opinion/editorial/rbi-s-ai-guidance-puts-banks-oversight-and-customer-protection-in-focus-126121401420_1.html"
-          ]
+          "outlookLinks": []
         },
         "evidence": {
           "officialFilingVerified": false,
@@ -552,14 +347,224 @@
           ]
         }
       },
-      "previousLeads": []
+      "previousLeads": [
+        {
+          "title": "Parliament Winter Session begins today : Agenda , key Bills , issues to watch",
+          "url": "https://www.business-standard.com/india-news/parliament-winter-session-gst-corporate-laws-anti-doping-bills-on-agenda-126122100126_1.html",
+          "seen": "2026-12-21T06:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Bank dividend king : SBI vs HDFC Bank vs ICICI Bank vs Bank of Baroda - Which bank paid the biggest dividend in 2026 ? ",
+          "url": "https://www.livemint.com/market/stock-market-news/bank-dividend-king-sbi-vs-hdfc-bank-vs-icici-bank-vs-bank-of-baroda-which-bank-paid-the-biggest-dividend-in-2026-11797768344469.html",
+          "seen": "2026-12-20T17:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "SBI Chief Setty tells public to be vigilant on increasing cyber fraud",
+          "url": "https://www.thehindubusinessline.com/money-and-banking/sbi-chief-setty-tells-public-to-be-vigilant-on-increasing-cyber-fraud/article71838029.ece",
+          "seen": "2026-12-20T17:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Potential risk"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Sensex Plunges 689 Points as IT Stocks Drag Market ; Nifty Below 25 , 725",
+          "url": "https://dailypioneer.com/business/it-stocks-drag-sensex-down-689-points-in-early-trade-nifty-falls-below-25750",
+          "seen": "2026-12-16T07:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "GUJCET 2027 registration begins today : Check direct link , eligibility , application fee and exam date",
+          "url": "https://www.educationtimes.com/news/gujcet-2027-registration-begins-today-check-direct-link-eligibility-application-fee-and-exam-date/articleshow/136776358.cms",
+          "seen": "2026-12-16T05:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "RBI AI guidance puts bank oversight and customer protection in focus",
+          "url": "https://www.business-standard.com/opinion/editorial/rbi-s-ai-guidance-puts-banks-oversight-and-customer-protection-in-focus-126121401420_1.html",
+          "seen": "2026-12-14T17:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Financial/outlook mention"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Mangala - Star of Mysore",
+          "url": "https://starofmysore.com/mangala-4/",
+          "seen": "2026-12-10T15:00:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Residential rooftop solar capacity crosses 20 GW led by AP , UP , Maharashtra",
+          "url": "https://www.thehindubusinessline.com/economy/residential-rooftop-solar-capacity-crosses-20-gw-led-by-ap-up-maharashtra/article71790814.ece",
+          "seen": "2026-12-08T17:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Potential business development"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "slice credit card base grows 26 times in a year , becomes fifth - largest issuer in October ahead of Kotak , HDFC",
+          "url": "https://www.moneycontrol.com/technology/slice-s-credit-card-base-grows-26-times-in-a-year-becomes-fifth-largest-issuer-in-october-ahead-of-kotak-hdfc-article-14095820.html",
+          "seen": "2026-12-04T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "3 reasons why stock market rebounded despite largest RBI rate hike since 2022",
+          "url": "https://www.businesstoday.in/markets/stocks/story/3-reasons-why-stock-market-rebounded-despite-largest-rbi-rate-hike-since-2022-571206-2026-12-04",
+          "seen": "2026-12-04T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Home , car loans to get costlier as RBI lifts repo rate by 50 bps",
+          "url": "https://economictimes.indiatimes.com/news/economy/policy/home-car-loans-to-get-costlier-as-rbi-lifts-repo-rate-by-50-bps/articleshow/136442213.cms",
+          "seen": "2026-12-04T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Stocks to focus today : Tech Mahindra , IEX , Dr Reddy , IREDA , Refex Ind , NBCC , TVS Motor and others",
+          "url": "https://www.thehindubusinessline.com/markets/stocks-to-focus-today-tech-mahindra-iex-dr-reddys-ireda-refex-ind-nbcc-tvs-motor-and-others/article71775661.ece",
+          "seen": "2026-12-04T04:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Indian bonds seen little changed as market divided over quantum of RBI rate hike",
+          "url": "https://www.thehindubusinessline.com/markets/indian-bonds-seen-little-changed-as-market-divided-over-quantum-of-rbi-rate-hike/article71775718.ece",
+          "seen": "2026-12-04T04:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "സെൻസെക്സ് 538 പോയിന്‍റ് ഇടിഞ്ഞു ; നിഫ്റ്റിയും താഴേക്ക് ; ഓട്ടോ , ബാങ്കിങ് ഓഹരികൾക്ക് വൻ തിരിച്ചടിയായത് ഇവ ... | share market updation",
+          "url": "https://www.madhyamam.com/business/market/share-market-updation-1577656",
+          "seen": "2026-12-01T11:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Hotel shares extend rally ; Indian Hotels , ITC , EIH , Chalet surge up to 5 % ",
+          "url": "https://www.business-standard.com/markets/news/hotel-shares-extend-rally-indian-hotels-itc-eih-chalet-surge-up-to-5-126120100590_1.html",
+          "seen": "2026-12-01T11:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "India GDP grows 7 . 9 % in Q2 FY27 as manufacturing , services stay strong",
+          "url": "https://www.business-standard.com/economy/news/india-gdp-gross-domestic-product-q2-fy27-rate-economy-growth-west-asia-crisis-126113000710_1.html",
+          "seen": "2026-11-30T11:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "UP Election 2027 LIVE : स्वगणना का आज आखिरी दिन , गोरखपुर में सीएम योगी का जनता दर्शन",
+          "url": "https://www.livehindustan.com/uttar-pradesh/up-news-live-30-november-yogi-adityanath-gorakhpur-akhilesh-yadav-brajesh-pathak-assembly-elections-bjp-congress-weather-live-blog-201796007740890.html",
+          "seen": "2026-11-30T04:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "50 - bps RBI hike on the cards ? Inflation and growth fuel debate",
+          "url": "https://economictimes.indiatimes.com/markets/stocks/news/50-bps-rbi-hike-on-the-cards-inflation-and-growth-fuel-debate/articleshow/136278706.cms",
+          "seen": "2026-11-30T03:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "एसबीआई ग्राहकों के खातों से लाखों उड़ाए , कैशियर और 2 CSP संचालकों पर एफआईआर",
+          "url": "https://www.livehindustan.com/uttar-pradesh/lakhs-siphoned-from-sbi-customer-accounts-in-gorakhpur-fir-lodged-against-cashier-and-2-csp-operators-201796006282434.html",
+          "seen": "2026-11-30T03:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        }
+      ]
     },
     {
       "company": "HDFC Bank",
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "HTTP 429"
+        "GDELT cooldown active"
       ],
       "agents": {
         "discovery": {
@@ -588,8 +593,8 @@
   "providerHealth": {
     "provider": "GDELT",
     "status": "COOLDOWN",
-    "attempts": 2,
-    "retryAfter": "2026-12-24T01:55:50.480Z",
-    "nextOffset": 0
+    "attempts": 1,
+    "retryAfter": "2026-12-25T01:56:54.108Z",
+    "nextOffset": 1
   }
 }
