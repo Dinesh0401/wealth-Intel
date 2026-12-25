@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-24T19:56:54.108Z",
+  "generated": "2026-12-25T19:46:36.013Z",
   "purpose": "Public company headline research; no investment recommendations",
   "source": "GDELT DOC 2.0 / Infosys official RSS",
   "dataStatus": "PARTIAL_OR_UNAVAILABLE",
@@ -11,7 +11,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "HTTP 429"
+        "GDELT cooldown active"
       ],
       "agents": {
         "discovery": {
@@ -259,17 +259,221 @@
     },
     {
       "company": "Tata Consultancy Services",
-      "status": "SOURCE_UNAVAILABLE",
-      "articles": [],
-      "errors": [
-        "GDELT cooldown active"
+      "status": "UNVERIFIED_LEADS",
+      "articles": [
+        {
+          "title": "Inside New York unemployment mess",
+          "url": "https://www.fingerlakes1.com/2026/12/25/new-york-unemployment-upgrade-payment-delays-new-york-focus/",
+          "seen": "2026-12-25T10:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Tata stks strong on charts : Jatin Gedia picks Trent , Voltas , Indian Hotels",
+          "url": "https://www.business-standard.com/markets/news/tata-group-stocks-strong-on-charts-jatin-gedia-picks-trent-voltas-indian-hotels-here-s-why-126122200225_1.html",
+          "seen": "2026-12-22T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Sensex Plunges 689 Points as IT Stocks Drag Market ; Nifty Below 25 , 725",
+          "url": "https://dailypioneer.com/business/it-stocks-drag-sensex-down-689-points-in-early-trade-nifty-falls-below-25750",
+          "seen": "2026-12-16T07:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "TCS techie assaulted with iron rod in Bengaluru road rage ; 3 arrested , minor detained : Police",
+          "url": "https://www.hindustantimes.com/india-news/tcs-techie-assaulted-with-iron-rod-in-bengaluru-road-rage-3-arrested-minor-detained-police-101797397250978.html",
+          "seen": "2026-12-16T05:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "సెన్సెక్స్ నష్టాలతో ప్రారంభం 25 , 800 దిగువకు జారిపోయిన నిఫ్టీ",
+          "url": "https://www.suryaa.com/telugu-news/business/senseks-nashtaalato-praarmbhm-25800-diguvaku-jaaripoyina-niphtee",
+          "seen": "2026-12-16T05:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Sensex falls 450 pts from day high , Nifty near 25 , 900 : Key reasons behind sharp market reversal",
+          "url": "https://www.moneycontrol.com/news/business/markets/sensex-falls-400-pts-from-day-s-high-nifty-below-25-950-key-reasons-behind-markets-paring-gains-14099500.html",
+          "seen": "2026-12-09T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "IT और बैंकिंग शेयरों में चमक , सेंसेक्स 84 , 829 पर पहुंचा ; रुपये में भी सुधार",
+          "url": "https://www.dainiktribuneonline.com/news/nation/sensex-nifty-rise-rupee-gains-against-dollar-december-9-2026/",
+          "seen": "2026-12-09T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Bulls Extend Winning Streak As Sensex Surges 681 Points , Nifty Eyes 26 , 000 Amid IT - Led Rally",
+          "url": "https://www.freepressjournal.in/business/bulls-extend-winning-streak-as-sensex-surges-681-points-nifty-eyes-26000-amid-it-led-rally",
+          "seen": "2026-12-07T11:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "TCS , Grasim , LTM : Top stocks to trade Check key levels , target price & stop loss",
+          "url": "https://www.businesstoday.in/markets/trending-stocks/story/tcs-grasim-ltm-top-stocks-to-trade-check-key-levels-target-price-stop-loss-570880-2026-12-03",
+          "seen": "2026-12-03T03:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Potential risk"
+          ]
+        },
+        {
+          "title": "Why small and growing businesses face vendor and patching risks that far outweigh today quantum headlines Dynamic Business",
+          "url": "https://dynamicbusiness.com/news/why-small-and-growing-businesses-face-vendor-and-patching-risks-that-far-outweigh-today-s-quantum-headlines",
+          "seen": "2026-12-03T00:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Inside India newsletter : Why frontier AI wont break India IT industry",
+          "url": "https://www.cnbc.com/2026/12/03/india-ai-software-niftyit-tech.html",
+          "seen": "2026-12-03T00:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Sensex Tumbles 725 Points , Nifty Falls Below 25 , 700 in Early Trade",
+          "url": "https://www.asianage.com/business/economics/sensex-tumbles-725-points-nifty-falls-below-25700-in-early-trade-2009961",
+          "seen": "2026-12-02T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "शेयर बाजार पर दबाव , सेंसेक्स और निफ्टी में गिरावट दर्ज",
+          "url": "https://www.tarunmitra.in/business/pressure-on-stock-market-sensex-and-nifty-fall/article-174727",
+          "seen": "2026-12-02T06:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "शेयर बाजार में गिरावट , सेंसेक्स 1 , 010 अंक लुढ़का , निफ्टी फिसल कर 25 , 611 पर - stock market decline bse plunges 1 010 points nifty slips to 25 611",
+          "url": "https://www.punjabkesari.in/business/news/stock-market-decline-bse-plunges-1-010-points-nifty-slips-to-25-611-2404990",
+          "seen": "2026-12-02T05:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Potential risk"
+          ]
+        },
+        {
+          "title": "ટાટા ઇન્વેસ્ટમેન્ટ 10 . 7 % અને ટાટા કેમિકલ્સના શેર 6 . 6 % વધ્યા : કારણ - ટાટા સન્સ બોર્ડે લિસ્ટિંગ પ્લાનને મંજૂરી આપી ; નોએલના મર્જર પ્રસ્તાવને નકારી કાઢ્યો - Tata Sons Board Approves Listing Plan ; Noel Tata Merger Proposal Rejected",
+          "url": "https://www.divyabhaskar.co.in/business/news/tata-sons-listing-plan-approved-stock-market-surge-139854332.html",
+          "seen": "2026-12-02T03:00:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Tata Power , TMPV , Tata Chemicals shares : Tata Sons IPO plan may lift Tata stocks",
+          "url": "https://www.businesstoday.in/markets/stocks/story/tata-power-tmpv-tata-chemicals-shares-tata-sons-ipo-plan-may-lift-tata-stocks-570387-2026-12-01",
+          "seen": "2026-12-01T03:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Tata Sons power tussle : Can the board override Tata Trust voting rights ? ",
+          "url": "https://www.business-standard.com/companies/news/tata-sons-tata-trusts-board-powers-chandrasekaran-reappointment-legal-dispute-126120100102_1.html",
+          "seen": "2026-12-01T03:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "AI Investment boom is facing cooling pressures",
+          "url": "https://thenorthlines.com/ai-investment-boom-is-facing-cooling-pressures/",
+          "seen": "2026-11-30T21:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Potential business development"
+          ]
+        },
+        {
+          "title": "India Economy Is Good ; Im a Big Modi fan : Donald Trump",
+          "url": "https://www.oneindia.com/international/india-s-economy-is-good-im-a-big-modi-fan-donald-trump-8274075.html",
+          "seen": "2026-11-30T06:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Stock to buy today : TCS ( ₹2 , 575 ) - The HinduBusinessLine",
+          "url": "https://www.thehindubusinessline.com/portfolio/technical-analysis/stock-to-buy-today-tcs2575/article71753654.ece",
+          "seen": "2026-11-30T05:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        }
       ],
+      "errors": [],
       "agents": {
         "discovery": {
-          "catalystLinks": []
+          "catalystLinks": [
+            "https://thenorthlines.com/ai-investment-boom-is-facing-cooling-pressures/"
+          ]
         },
         "risk": {
-          "riskLinks": []
+          "riskLinks": [
+            "https://www.businesstoday.in/markets/trending-stocks/story/tcs-grasim-ltm-top-stocks-to-trade-check-key-levels-target-price-stop-loss-570880-2026-12-03",
+            "https://www.punjabkesari.in/business/news/stock-market-decline-bse-plunges-1-010-points-nifty-slips-to-25-611-2404990"
+          ]
         },
         "financial": {
           "outlookLinks": []
@@ -292,7 +496,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active",
+        "GDELT request failed",
         "Issuer feed unavailable",
         "Issuer feed unavailable"
       ],
@@ -324,7 +528,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active"
+        "HTTP 429"
       ],
       "agents": {
         "discovery": {
@@ -593,8 +797,8 @@
   "providerHealth": {
     "provider": "GDELT",
     "status": "COOLDOWN",
-    "attempts": 1,
-    "retryAfter": "2026-12-25T01:56:54.108Z",
-    "nextOffset": 1
+    "attempts": 3,
+    "retryAfter": "2026-12-26T01:46:36.013Z",
+    "nextOffset": 4
   }
 }
