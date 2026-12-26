@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-25T19:47:27.118Z",
+  "generated": "2026-12-26T18:49:20.958Z",
   "model": "deterministic-rules",
   "goal": "Public fund research and source coverage",
   "status": "PARTIAL_RESEARCH",
@@ -93,7 +93,7 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-25T19:46:36.013Z",
+      "date": "2026-12-26T18:49:06.710Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
@@ -104,8 +104,8 @@
           },
           {
             "company": "Tata Consultancy Services",
-            "status": "UNVERIFIED_LEADS",
-            "links": 20
+            "status": "SOURCE_UNAVAILABLE",
+            "links": 0
           },
           {
             "company": "Infosys",
