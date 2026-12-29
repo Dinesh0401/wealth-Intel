@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-28T23:47:42.014Z",
+  "generated": "2026-12-29T21:12:29.898Z",
   "model": "deterministic-rules",
   "goal": "Public fund research and source coverage",
   "status": "PARTIAL_RESEARCH",
@@ -93,14 +93,14 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-28T23:47:29.213Z",
+      "date": "2026-12-29T21:10:42.660Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
           {
             "company": "Reliance Industries",
-            "status": "SOURCE_UNAVAILABLE",
-            "links": 0
+            "status": "UNVERIFIED_LEADS",
+            "links": 20
           },
           {
             "company": "Tata Consultancy Services",
@@ -119,8 +119,8 @@
           },
           {
             "company": "HDFC Bank",
-            "status": "SOURCE_UNAVAILABLE",
-            "links": 0
+            "status": "UNVERIFIED_LEADS",
+            "links": 20
           }
         ]
       },
