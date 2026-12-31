@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-30T20:44:43.300Z",
+  "generated": "2026-12-31T20:55:43.573Z",
   "model": "deterministic-rules",
   "goal": "Public fund research and source coverage",
   "status": "PARTIAL_RESEARCH",
@@ -93,7 +93,7 @@
     {
       "id": "company_sources",
       "source": "Daily public company research",
-      "date": "2026-12-30T20:44:31.232Z",
+      "date": "2026-12-31T20:54:48.696Z",
       "kind": "source_coverage",
       "values": {
         "companies": [
@@ -119,8 +119,8 @@
           },
           {
             "company": "HDFC Bank",
-            "status": "SOURCE_UNAVAILABLE",
-            "links": 0
+            "status": "UNVERIFIED_LEADS",
+            "links": 20
           }
         ]
       },

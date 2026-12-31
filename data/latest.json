@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-30T20:44:31.232Z",
+  "generated": "2026-12-31T20:54:48.696Z",
   "purpose": "Public company headline research; no investment recommendations",
   "source": "GDELT DOC 2.0 / Infosys official RSS",
   "dataStatus": "PARTIAL_OR_UNAVAILABLE",
@@ -11,7 +11,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active"
+        "HTTP 429"
       ],
       "agents": {
         "discovery": {
@@ -513,7 +513,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "HTTP 429",
+        "GDELT cooldown active",
         "Issuer feed unavailable",
         "Issuer feed unavailable"
       ],
@@ -545,7 +545,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active"
+        "GDELT request failed"
       ],
       "agents": {
         "discovery": {
@@ -782,11 +782,210 @@
     },
     {
       "company": "HDFC Bank",
-      "status": "SOURCE_UNAVAILABLE",
-      "articles": [],
-      "errors": [
-        "GDELT cooldown active"
+      "status": "UNVERIFIED_LEADS",
+      "articles": [
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.trinidadtimes.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T18:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "2026 के आखिरी दिन बाजार गुलजार , सेंसेक्स 703 अंक चढ़कर बंद - Naya India - Hindi News , Latest Hindi News , Breaking News , Hindi Samachar",
+          "url": "https://www.nayaindia.com/business/market-buzzing-on-last-day-of-2026-sensex-closed-703-points-higher/526730.html",
+          "seen": "2026-12-31T17:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.londonmercury.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T17:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.newyorkstatesman.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T16:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.shanghainews.net/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T16:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.asiabulletin.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T16:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.ohiostandard.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T16:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.newzealandstar.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T16:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "ICICI Bank digital services down : How to process transactions amid outage ? Check precautions , alternate ways to pay",
+          "url": "https://www.livemint.com/money/personal-finance/icici-bank-digital-services-down-how-to-process-transactions-amid-outage-check-precautions-alternate-ways-to-pay-11798729493997.html",
+          "seen": "2026-12-31T16:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Markets wrap up last trading session of 2026 on bullish note ; Sensex , Nifty down over 3 pc annually",
+          "url": "https://dailypioneer.com/business/markets-wrap-up-last-trading-session-of-2026-on-bullish-note-sensex-nifty-down-over-3-pc-annually",
+          "seen": "2026-12-31T16:00:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.europesun.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T15:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.orlandoecho.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T15:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.kenyastar.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T15:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.britainnews.net/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T15:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "Non - food bank credit growth tops 20 % mark for the first time in FY27 in November",
+          "url": "https://www.thehindubusinessline.com/money-and-banking/non-food-bank-credit-growth-tops-20-mark-for-the-first-time-in-fy27-in-november/article71877230.ece",
+          "seen": "2026-12-31T15:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.middleeaststar.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T15:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.northkoreatimes.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T15:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.brazilsun.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T15:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.thailandnews.net/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T15:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        },
+        {
+          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
+          "url": "http://www.heraldglobe.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
+          "seen": "2026-12-31T15:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ]
+        }
       ],
+      "errors": [],
       "agents": {
         "discovery": {
           "catalystLinks": []
@@ -808,236 +1007,14 @@
           ]
         }
       },
-      "previousLeads": [
-        {
-          "title": "HDFC Bank lawsuit : US court picks Dutch fund as lead plaintiff over alleged MSRDC payments - What is the case ? ",
-          "url": "https://www.livemint.com/companies/news/hdfc-banks-alleged-msrdc-deal-under-us-scrutiny-dutch-fund-to-lead-investor-class-action-11798554173580.html",
-          "seen": "2026-12-29T17:00:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Potential risk"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Alleged extra payments to MSRDC : US Court appoints Dutch investment firm as the lead plaintiff in lawsuit against HDFC Bank",
-          "url": "https://www.thehindubusinessline.com/money-and-banking/alleged-extra-payments-to-msrdc-us-court-appoints-dutch-investment-firm-as-the-lead-plaintiff-in-lawsuit-against-hdfc-bank/article71869511.ece",
-          "seen": "2026-12-29T16:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Potential business development",
-            "Potential risk"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Oppo Find X10 vs Xiaomi 17 Ultra : Which one is a better deal with a free photography kit ? ",
-          "url": "https://www.digit.in/news/mobile-phones/oppo-find-x10-vs-xiaomi-17-ultra-which-one-is-a-better-deal-with-a-free-photography-kit.html",
-          "seen": "2026-12-29T15:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Markets fall amid rising crude oil prices ; Sensex declines 337 points , Nifty ends below 25 , 300",
-          "url": "https://dailypioneer.com/business/markets-fall-amid-rising-crude-oil-prices-sensex-declines-337-points-nifty-ends-below-25300",
-          "seen": "2026-12-29T14:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Markets fall amid rising crude oil prices ; Sensex declines 337 points , Nifty ends below 25 , 300",
-          "url": "https://www.dailyexcelsior.com/markets-fall-amid-rising-crude-oil-prices-sensex-declines-337-points-nifty-ends-below-25300/",
-          "seen": "2026-12-29T14:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "HDFC Bank US Lawsuit : HDFC बैंक के खिलाफ अमेरिका में मुकदमा , 45 करोड़ रुपये के कथित भुगतान का क्या है मामला ? ",
-          "url": "https://hindi.business-standard.com/companies/news-companies/hdfc-bank-faces-us-class-action-lawsuit-court-appoints-dutch-fund-as-lead-plaintiff-id-17950538843/",
-          "seen": "2026-12-29T14:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Potential risk"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "US court names Dutch fund lead plaintiff in securities lawsuit against HDFC Bank",
-          "url": "https://www.morungexpress.com/us-court-names-dutch-fund-lead-plaintiff-in-securities-lawsuit-against-hdfc-bank",
-          "seen": "2026-12-29T14:00:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Potential risk"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Markets decline as rising crude prices weigh on sentiment ; Sensex falls 337 points , Nifty slips below 25 , 300",
-          "url": "https://www.tribuneindia.com/news/business/markets-decline-as-rising-crude-prices-weigh-on-sentiment-sensex-falls-337-points-nifty-slips-below-25300/",
-          "seen": "2026-12-29T13:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Potential risk"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Markets fall amid rising crude oil prices ; Sensex declines 337 points , Nifty ends below 25 , 300",
-          "url": "https://www.orissapost.com/markets-fall-amid-rising-crude-oil-prices-sensex-declines-337-points-nifty-ends-below-25300/",
-          "seen": "2026-12-29T11:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Credit card boom ! Banks record biggest monthly addition in 3 years , here what data shows",
-          "url": "https://www.businesstoday.in/india/story/credit-card-boom-banks-record-biggest-monthly-addition-in-3-years-heres-what-data-shows-576205-2026-12-29",
-          "seen": "2026-12-29T10:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "5 वजह और बुल्स की पकड़ से निकल गया मार्केट ! Sensex डे - हाई से टूटा 857 प्वाइंट्स , Nifty आया 25200 के नीचे",
-          "url": "https://hindi.moneycontrol.com/news/markets/sensex-falls-over-550-points-from-day-high-nifty-near-25250-check-5-key-reasons-behind-market-decline-2493510.html",
-          "seen": "2026-12-29T09:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "बैंकों पर साइबर हमलों की बाढ़ , एक्सिस बैंक भी निशाने पर ; 11 वित्तीय संस्थानों में मची हलचल | cyber - attacks - on - indian - banks - axis - bank - 11 - financial - institutions - security - alert",
-          "url": "https://www.deshbandhu.co.in/business/cyber-attacks-on-indian-banks-axis-bank-11-financial-institutions-security-alert-338652",
-          "seen": "2026-12-29T09:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "US court names Dutch fund lead plaintiff in securities lawsuit against HDFC Bank",
-          "url": "https://www.prokerala.com/news/articles/a1854857.html",
-          "seen": "2026-12-29T09:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Potential risk"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "HDFC Bank shares falls , annual streak at risk - The HinduBusinessLine",
-          "url": "https://www.thehindubusinessline.com/markets/stock-markets/hdfc-bank-falls-annual-streak-at-risk/article71867749.ece",
-          "seen": "2026-12-29T08:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "WhatsApp SIM Binding , Bank SMS And Aadhaar : 3 Things Changing On Your Phone From January 1 , 2027",
-          "url": "https://www.gizbot.com/news/whatsapp-sim-binding-bank-sms-and-aadhaar-3-things-changing-on-your-phone-from-january-1-2027-130729.html",
-          "seen": "2026-12-29T08:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "South Korea visa rules 2027 : HDFC Infinia , ICICI Emeralde and SBI Aurum cardholders get ITR exemption",
-          "url": "https://www.moneycontrol.com/news/business/personal-finance/beyond-rewards-and-lounge-access-hdfc-infinia-icici-emeralde-and-sbi-aurum-can-now-simplify-south-korea-visa-applications-14112957.html",
-          "seen": "2026-12-29T08:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Foreign cap isnt PSU bank problem , returns are",
-          "url": "https://www.moneycontrol.com/news/business/markets/foreign-cap-isn-t-psu-banks-problem-returns-are-14112972.html",
-          "seen": "2026-12-29T08:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "HDFC Bank Merchant Soundboxes Hit by SaaS Glitch , Core Banking Normal - Trak . in - Indian Business of Tech , Mobile & Startups",
-          "url": "https://trak.in/stories/hdfc-bank-merchant-services-hit-saas-glitch-core-banking-normal/",
-          "seen": "2026-12-29T06:00:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "New UPI Rules From Jan 1 , 2027 : SMS Alerts End For Under Rs 500 Payments - Trak . in - Indian Business of Tech , Mobile & Startups",
-          "url": "https://trak.in/stories/new-rbi-upi-sms-alert-rules-january-2027/",
-          "seen": "2026-12-29T06:00:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Day Trading Guide for December 29 : Intraday supports , resistances for Nifty 50 stocks",
-          "url": "https://www.thehindubusinessline.com/portfolio/day-trading-guide/day-trading-guide-for-december-29/article71865079.ece",
-          "seen": "2026-12-29T06:00:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        }
-      ]
+      "previousLeads": []
     }
   ],
   "providerHealth": {
     "provider": "GDELT",
     "status": "COOLDOWN",
-    "attempts": 1,
-    "retryAfter": "2026-12-31T02:44:31.232Z",
-    "nextOffset": 3
+    "attempts": 3,
+    "retryAfter": "2027-01-01T02:54:48.696Z",
+    "nextOffset": 1
   }
 }
