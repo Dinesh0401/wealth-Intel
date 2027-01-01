@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-31T20:55:42.415Z",
+  "generated": "2027-01-01T21:18:27.451Z",
   "source": "MFapi.in historical NAV (not intraday prices)",
   "model": "deterministic-rules",
   "metrics": [

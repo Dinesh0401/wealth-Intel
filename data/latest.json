@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-31T20:54:48.696Z",
+  "generated": "2027-01-01T21:18:13.814Z",
   "purpose": "Public company headline research; no investment recommendations",
   "source": "GDELT DOC 2.0 / Infosys official RSS",
   "dataStatus": "PARTIAL_OR_UNAVAILABLE",
@@ -11,7 +11,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "HTTP 429"
+        "GDELT cooldown active"
       ],
       "agents": {
         "discovery": {
@@ -262,7 +262,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT cooldown active"
+        "HTTP 429"
       ],
       "agents": {
         "discovery": {
@@ -483,28 +483,6 @@
             "Potential business development"
           ],
           "previousOnly": true
-        },
-        {
-          "title": "India Economy Is Good ; Im a Big Modi fan : Donald Trump",
-          "url": "https://www.oneindia.com/international/india-s-economy-is-good-im-a-big-modi-fan-donald-trump-8274075.html",
-          "seen": "2026-11-30T06:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "Stock to buy today : TCS ( ₹2 , 575 ) - The HinduBusinessLine",
-          "url": "https://www.thehindubusinessline.com/portfolio/technical-analysis/stock-to-buy-today-tcs2575/article71753654.ece",
-          "seen": "2026-11-30T05:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
         }
       ]
     },
@@ -545,7 +523,7 @@
       "status": "SOURCE_UNAVAILABLE",
       "articles": [],
       "errors": [
-        "GDELT request failed"
+        "GDELT cooldown active"
       ],
       "agents": {
         "discovery": {
@@ -733,259 +711,16 @@
             "Needs review"
           ],
           "previousOnly": true
-        },
-        {
-          "title": "India GDP grows 7 . 9 % in Q2 FY27 as manufacturing , services stay strong",
-          "url": "https://www.business-standard.com/economy/news/india-gdp-gross-domestic-product-q2-fy27-rate-economy-growth-west-asia-crisis-126113000710_1.html",
-          "seen": "2026-11-30T11:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "UP Election 2027 LIVE : स्वगणना का आज आखिरी दिन , गोरखपुर में सीएम योगी का जनता दर्शन",
-          "url": "https://www.livehindustan.com/uttar-pradesh/up-news-live-30-november-yogi-adityanath-gorakhpur-akhilesh-yadav-brajesh-pathak-assembly-elections-bjp-congress-weather-live-blog-201796007740890.html",
-          "seen": "2026-11-30T04:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "50 - bps RBI hike on the cards ? Inflation and growth fuel debate",
-          "url": "https://economictimes.indiatimes.com/markets/stocks/news/50-bps-rbi-hike-on-the-cards-inflation-and-growth-fuel-debate/articleshow/136278706.cms",
-          "seen": "2026-11-30T03:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
-        },
-        {
-          "title": "एसबीआई ग्राहकों के खातों से लाखों उड़ाए , कैशियर और 2 CSP संचालकों पर एफआईआर",
-          "url": "https://www.livehindustan.com/uttar-pradesh/lakhs-siphoned-from-sbi-customer-accounts-in-gorakhpur-fir-lodged-against-cashier-and-2-csp-operators-201796006282434.html",
-          "seen": "2026-11-30T03:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ],
-          "previousOnly": true
         }
       ]
     },
     {
       "company": "HDFC Bank",
-      "status": "UNVERIFIED_LEADS",
-      "articles": [
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.trinidadtimes.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T18:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "2026 के आखिरी दिन बाजार गुलजार , सेंसेक्स 703 अंक चढ़कर बंद - Naya India - Hindi News , Latest Hindi News , Breaking News , Hindi Samachar",
-          "url": "https://www.nayaindia.com/business/market-buzzing-on-last-day-of-2026-sensex-closed-703-points-higher/526730.html",
-          "seen": "2026-12-31T17:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.londonmercury.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T17:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.newyorkstatesman.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T16:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.shanghainews.net/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T16:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.asiabulletin.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T16:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.ohiostandard.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T16:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.newzealandstar.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T16:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "ICICI Bank digital services down : How to process transactions amid outage ? Check precautions , alternate ways to pay",
-          "url": "https://www.livemint.com/money/personal-finance/icici-bank-digital-services-down-how-to-process-transactions-amid-outage-check-precautions-alternate-ways-to-pay-11798729493997.html",
-          "seen": "2026-12-31T16:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Markets wrap up last trading session of 2026 on bullish note ; Sensex , Nifty down over 3 pc annually",
-          "url": "https://dailypioneer.com/business/markets-wrap-up-last-trading-session-of-2026-on-bullish-note-sensex-nifty-down-over-3-pc-annually",
-          "seen": "2026-12-31T16:00:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.europesun.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T15:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.orlandoecho.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T15:45:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.kenyastar.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T15:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.britainnews.net/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T15:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "Non - food bank credit growth tops 20 % mark for the first time in FY27 in November",
-          "url": "https://www.thehindubusinessline.com/money-and-banking/non-food-bank-credit-growth-tops-20-mark-for-the-first-time-in-fy27-in-november/article71877230.ece",
-          "seen": "2026-12-31T15:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.middleeaststar.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T15:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.northkoreatimes.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T15:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.brazilsun.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T15:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.thailandnews.net/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T15:30:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        },
-        {
-          "title": "10 Dynamic Leaders Who Shaped 2026 and Are Worth Watching in 2027",
-          "url": "http://www.heraldglobe.com/news/279535434/10-dynamic-leaders-who-shaped-2026-and-are-worth-watching-in-2027",
-          "seen": "2026-12-31T15:15:00Z",
-          "dateType": "indexed_seen_time",
-          "source": "GDELT DOC 2.0",
-          "labels": [
-            "Needs review"
-          ]
-        }
+      "status": "SOURCE_UNAVAILABLE",
+      "articles": [],
+      "errors": [
+        "GDELT cooldown active"
       ],
-      "errors": [],
       "agents": {
         "discovery": {
           "catalystLinks": []
@@ -1007,14 +742,59 @@
           ]
         }
       },
-      "previousLeads": []
+      "previousLeads": [
+        {
+          "title": "2026 के आखिरी दिन बाजार गुलजार , सेंसेक्स 703 अंक चढ़कर बंद - Naya India - Hindi News , Latest Hindi News , Breaking News , Hindi Samachar",
+          "url": "https://www.nayaindia.com/business/market-buzzing-on-last-day-of-2026-sensex-closed-703-points-higher/526730.html",
+          "seen": "2026-12-31T17:45:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "ICICI Bank digital services down : How to process transactions amid outage ? Check precautions , alternate ways to pay",
+          "url": "https://www.livemint.com/money/personal-finance/icici-bank-digital-services-down-how-to-process-transactions-amid-outage-check-precautions-alternate-ways-to-pay-11798729493997.html",
+          "seen": "2026-12-31T16:15:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Markets wrap up last trading session of 2026 on bullish note ; Sensex , Nifty down over 3 pc annually",
+          "url": "https://dailypioneer.com/business/markets-wrap-up-last-trading-session-of-2026-on-bullish-note-sensex-nifty-down-over-3-pc-annually",
+          "seen": "2026-12-31T16:00:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        },
+        {
+          "title": "Non - food bank credit growth tops 20 % mark for the first time in FY27 in November",
+          "url": "https://www.thehindubusinessline.com/money-and-banking/non-food-bank-credit-growth-tops-20-mark-for-the-first-time-in-fy27-in-november/article71877230.ece",
+          "seen": "2026-12-31T15:30:00Z",
+          "dateType": "indexed_seen_time",
+          "source": "GDELT DOC 2.0",
+          "labels": [
+            "Needs review"
+          ],
+          "previousOnly": true
+        }
+      ]
     }
   ],
   "providerHealth": {
     "provider": "GDELT",
     "status": "COOLDOWN",
-    "attempts": 3,
-    "retryAfter": "2027-01-01T02:54:48.696Z",
-    "nextOffset": 1
+    "attempts": 1,
+    "retryAfter": "2027-01-02T03:18:13.814Z",
+    "nextOffset": 2
   }
 }
